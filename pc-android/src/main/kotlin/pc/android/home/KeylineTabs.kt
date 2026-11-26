@@ -238,7 +238,7 @@ private fun PortField(label: String, value: String, onValue: (String) -> Unit, t
 // ---------------- Settings ----------------
 
 data class SettingsUi(val displayName: String, val handle: String, val visibility: ProfileVisibility, val plusStatus: String?, val notif: NotifChoice,
-                      val relaysSummary: String, val version: String = "Keyline 1.3.7", val showPreviews: Boolean = false)
+                      val relaysSummary: String, val version: String = "Keyline 1.0", val showPreviews: Boolean = false)
 
 class SettingsActions(
     val onProfile: () -> Unit = {}, val onVisibility: (ProfileVisibility) -> Unit = {}, val onPlus: () -> Unit = {}, val onNotifications: () -> Unit = {},
@@ -561,7 +561,7 @@ val OPEN_SOURCE_CREDITS = listOf(
 )
 
 @Composable
-fun LegalCreditsScreen(onBack: () -> Unit, onFullLicense: (() -> Unit)? = null, version: String = "Keyline 1.3.7", onRelayConditions: (() -> Unit)? = null) {
+fun LegalCreditsScreen(onBack: () -> Unit, onFullLicense: (() -> Unit)? = null, version: String = "Keyline 1.0", onRelayConditions: (() -> Unit)? = null) {
     Column(Modifier.fillMaxSize().background(KeylineColors.Obsidian).systemBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp).testTag("kl-legal"),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) { IconButton(onBack) { Icon(Icons.Default.ArrowBack, "Back", tint = KeylineColors.Text) }

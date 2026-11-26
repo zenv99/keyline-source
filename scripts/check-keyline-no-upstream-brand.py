@@ -1,5 +1,5 @@
-#!/usr/bin/env python3
 import os
+#!/usr/bin/env python3
 """Keyline 1.3.7 brand guard: fail the build if the upstream brand ("SimpleX", "Simple X", any case) is user-visible
 anywhere outside Settings → Legal.
 

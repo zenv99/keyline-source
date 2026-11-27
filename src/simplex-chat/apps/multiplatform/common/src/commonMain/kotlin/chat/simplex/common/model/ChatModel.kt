@@ -1565,8 +1565,8 @@ sealed class ChatInfo: SomeChat, NamedChat {
     override val updatedAt get() = contact.updatedAt
     override val displayName get() = contact.displayName
     override val fullName get() = contact.fullName
-    override val shortDescr get() = chat.simplex.common.KeylineBrand.text(contact.profile.shortDescr)
-    override val profileDescription get() = chat.simplex.common.KeylineBrand.text(contact.profile.description)
+    override val shortDescr get() = contact.profile.shortDescr
+    override val profileDescription get() = contact.profile.description
     override val image get() = contact.image
     override val localAlias: String get() = contact.localAlias
     override fun anyNameContains(searchAnyCase: String): Boolean = contact.anyNameContains(searchAnyCase)
@@ -1594,7 +1594,7 @@ sealed class ChatInfo: SomeChat, NamedChat {
     override val updatedAt get() = groupInfo.updatedAt
     override val displayName get() = groupInfo.displayName
     override val fullName get() = groupInfo.fullName
-    override val shortDescr get() = chat.simplex.common.KeylineBrand.text(groupInfo.groupProfile.shortDescr)
+    override val shortDescr get() = groupInfo.groupProfile.shortDescr
     override val profileDescription get() = groupInfo.profileDescription
     override val image get() = groupInfo.image
     override val localAlias get() = groupInfo.localAlias
@@ -1963,8 +1963,8 @@ data class Contact(
   override val timedMessagesTTL: Int? get() = with(mergedPreferences.timedMessages) { if (enabled.forUser) userPreference.pref.ttl else null }
   override val displayName get() = chat.simplex.common.KeylineBrand.name(localAlias.ifEmpty { profile.displayName })
   override val fullName get() = chat.simplex.common.KeylineBrand.name(profile.fullName)
-  override val shortDescr get() = chat.simplex.common.KeylineBrand.text(profile.shortDescr)
-  override val profileDescription get() = chat.simplex.common.KeylineBrand.text(profile.description)
+  override val shortDescr get() = profile.shortDescr
+  override val profileDescription get() = profile.description
   override val image get() = profile.image
   val contactLink: String? = profile.contactLink
   override val localAlias get() = profile.localAlias
@@ -2689,7 +2689,7 @@ data class GroupInfo (
   val isChannel: Boolean get() = groupProfile.isChannel
   override val displayName get() = chat.simplex.common.KeylineBrand.name(localAlias.ifEmpty { groupProfile.displayName })
   override val fullName get() = chat.simplex.common.KeylineBrand.name(groupProfile.fullName)
-  override val shortDescr get() = chat.simplex.common.KeylineBrand.text(groupProfile.shortDescr)
+  override val shortDescr get() = groupProfile.shortDescr
   override val profileDescription get() = if (businessChat != null) groupProfile.description else null
   override val image get() = groupProfile.image
 
@@ -3023,7 +3023,8 @@ data class GroupMember (
   override val fullName: String get() = chat.simplex.common.KeylineBrand.name(memberProfile.fullName)
   override val shortDescr: String? get() = memberProfile.shortDescr
   override val profileDescription: String? get() = memberProfile.description
-  override val image: String? get() = memberProfile.image
+  // Keyline 1.0.5: the preset relays join channels with the upstream logo as avatar (core simplexChatImage); not drawn.
+  override val image: String? get() = chat.simplex.common.KeylineBrand.presetImage(memberProfile.image)
   val contactLink: String? = memberProfile.contactLink
   val verified get() = memberVerifiedCode != null || activeConn?.connectionCode != null
   // the badge shown for a member's name; a badge that expired over a month ago (ExpiredOld) is not shown

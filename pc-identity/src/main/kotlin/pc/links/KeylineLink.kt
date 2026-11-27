@@ -9,11 +9,11 @@ import java.net.URLDecoder
  *   keyline://connect?handle=@alice&pubkey=<hex|b64>&link=<url-encoded simplex: or https contact link>&source=aplussocial
  *   keyline://group?id=<id>&name=<name>&link=<url-encoded group link>&source=aplussocial
  *   keyline://plus?key=KL-PLUS-...     (Unlock Plus; key is prefilled, never unlocked until the user confirms)
- *   https://keyline.tech/u/<handle>?link=...&source=...        https://keyline.tech/g/<id>?name=...&link=...
+ *   https://keyline.tech/g/<id>?name=...&link=...   (1.1.0: the /u/<handle> web link was removed with usernames)
  *
  * Parsing never connects or unlocks anything: the app shows a confirmation screen and only acts on the user's tap.
  * Plus keys must not be logged. Plus.toString() redacts the key.
- * Without a `link` the app can show who it is but can't connect (no public directory yet), and says so.
+ * Without a `link` the app can show who it is but can't connect (there is no directory), and says so.
  */
 sealed class KeylineLink {
     abstract val source: String?
@@ -45,7 +45,7 @@ sealed class KeylineLink {
             val host = u.host
             u.scheme.equals(SCHEME, true) && (host.equals("connect", true) || host.equals("group", true) || host.equals("plus", true)) ||
                 (u.scheme.equals("https", true) && u.host.equals(WEB_HOST, true) &&
-                (u.rawPath.startsWith("/u/") || u.rawPath.startsWith("/g/")))
+                u.rawPath.startsWith("/g/"))
         }.getOrDefault(false)
 
         fun parse(uri: String): KeylineLink? = runCatching {
@@ -63,7 +63,6 @@ sealed class KeylineLink {
                     val parts = u.rawPath.trim('/').split('/')
                     val seg = parts.getOrNull(1)?.let { URLDecoder.decode(it, "UTF-8") }
                     when (parts.firstOrNull()) {
-                        "u" -> Connect(handle(seg), clean(q["pubkey"], 128), safeLink(q["link"]), src)
                         "g" -> Group(clean(seg, 64), clean(q["name"], 64), safeLink(q["link"]), src)
                         else -> null
                     }

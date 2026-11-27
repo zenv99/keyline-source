@@ -49,8 +49,18 @@ class SimplexApp: Application(), LifecycleEventObserver {
 
   val chatController: ChatController = ChatController
 
+  // Keyline 2.0: under memory pressure, stop the embedded Tor if nothing needs it (never during a ringing or ongoing call).
+  override fun onTrimMemory(level: Int) {
+    super.onTrimMemory(level)
+    runCatching { chat.simplex.common.views.call.PcCallFlow.torDemand()?.onTrimMemory(level) }
+  }
+
   override fun onCreate() {
     super.onCreate()
+    // Keyline 2.0 jank audit: debug builds log main-thread disk/network work (log only, never in release builds).
+    if (BuildConfig.DEBUG) android.os.StrictMode.setThreadPolicy(
+      android.os.StrictMode.ThreadPolicy.Builder().detectDiskReads().detectDiskWrites().detectNetwork().penaltyLog().build())
+    pc.support.Donations.configure(KeylineSupportAddresses.BTC, KeylineSupportAddresses.XMR) // Keyline 2.0: foss only (empty on google)
     runCatching { chat.simplex.common.views.call.PcCallFlow.install(this) } // private calling: onion-first calls (embedded Tor)
     chat.simplex.common.views.keyline.KeylineAppUi.install() // Keyline UI: welcome, one-step setup, WhatsApp-style home
     AppContextProvider.initialize(this)
@@ -82,6 +92,12 @@ class SimplexApp: Application(), LifecycleEventObserver {
     tmpDir.deleteRecursively()
     tmpDir.mkdir()
     deleteOldChatArchive()
+    // Keyline 1.0.5: Tor ON by default (messaging via the embedded Tor's SOCKS port; calls Tor-only). Before the chat core starts.
+    chat.simplex.common.views.keyline.KeylineTor.applyDefault(this)
+    // Keyline 1.1.0: Tor is held for messaging only while Tor is on for messages and Instant is on (or the app is open)
+    chat.simplex.common.views.call.PcCallFlow.embeddedTor()?.let { tor ->
+      chat.simplex.common.views.call.PcCallFlow.torDemand()?.let { chat.simplex.common.views.keyline.KeylineTor.start(this, tor, it) }
+    }
 
     // Present screen for continue migration if it wasn't finished yet
     if (chatModel.migrationState.value != null) {
@@ -95,6 +111,10 @@ class SimplexApp: Application(), LifecycleEventObserver {
 
   override fun onStateChanged(source: LifecycleOwner, event: Lifecycle.Event) {
     Log.d(TAG, "onStateChanged: $event")
+    if (event == Lifecycle.Event.ON_START || event == Lifecycle.Event.ON_STOP) {
+      isAppOnForeground = event == Lifecycle.Event.ON_START
+      chat.simplex.common.views.keyline.KeylineTor.appForegroundTick?.invoke() // Keyline 1.1.0: Tor hold follows foreground
+    }
     withLongRunningApi {
       when (event) {
         Lifecycle.Event.ON_START -> {

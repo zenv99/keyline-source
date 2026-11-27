@@ -24,6 +24,9 @@ import kotlin.random.Random
 @RunWith(RobolectricTestRunner::class) @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class Keyline137Test {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
+    // Keyline 2.0: Get a number is hidden in the app (KeylineFeatures.GET_A_NUMBER off); these tests still cover the hidden code.
+    @org.junit.Before fun showHiddenGetANumber() { pc.android.KeylineFeatures.getANumberForTests = true }
+    @org.junit.After fun hideGetANumberAgain() { pc.android.KeylineFeatures.getANumberForTests = false }
     private fun back() = rule.runOnIdle { rule.activity.onBackPressedDispatcher.onBackPressed() }
     private fun handled() = rule.runOnIdle { rule.activity.onBackPressedDispatcher.hasEnabledCallbacks() }
 
@@ -61,11 +64,11 @@ class Keyline137Test {
         rule.runOnIdle { tab = HomeTab.CONTACTS }; back(); rule.onNodeWithText("tab:CHATS").assertExists()
     }
 
-    @Test fun backup_roundtrip_identity_username_chats_contacts_media() {
+    @Test fun backup_roundtrip_identity_chats_contacts_media() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         val base = File(ctx.noBackupFilesDir, "b" + System.nanoTime()); base.mkdirs()
         val repo = IdentityRepository(File(base, "id"), SoftWrapper())
-        val s = repo.create(); repo.claimUsername(s, "maya_demo")
+        val s = repo.create()
         // A chat archive shaped like the core's export: both databases, a large media file, wallpapers.
         val chatDb = Random(1).nextBytes(300_000); val agentDb = Random(2).nextBytes(120_000); val media = Random(3).nextBytes(6 * 1024 * 1024)
         val archive = File(base, "simplex-chat.zip")
@@ -84,14 +87,13 @@ class Keyline137Test {
         }
         // identity entry is not readable without the password
         val blob = KeylineFullBackup.readIdentity(archive)!!
-        assertFalse(String(blob, Charsets.ISO_8859_1).contains("maya_demo"))
+        assertFalse(String(blob, Charsets.ISO_8859_1).contains(s.publicKey.fullNumber))
         // new phone
         val repo2 = IdentityRepository(File(base, "id2"), SoftWrapper())
         try { KeylineFullBackup.restoreIdentity(repo2, archive, "wrong-password-123456".toCharArray()); fail() } catch (e: BackupException) {}
         val r = KeylineFullBackup.restoreIdentity(repo2, archive, pass.toCharArray())
-        assertTrue(r.identity); assertEquals("maya_demo", r.username)
+        assertTrue(r.identity)
         assertEquals(s.publicKey, repo2.load()!!.publicKey)
-        assertEquals("maya_demo", repo2.settings().username!!.username)
         // adding again replaces the entry (no duplicates)
         KeylineFullBackup.addIdentityInPlace(archive, KeylineFullBackup.identityBlob(repo2, pass.toCharArray())!!)
         assertEquals(1, KeylineFullBackup.entries(archive).count { it == KeylineFullBackup.IDENTITY_ENTRY })

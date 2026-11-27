@@ -307,7 +307,7 @@ class SimplexService: Service() {
   companion object {
     const val TAG = "SIMPLEX_SERVICE"
     const val NOTIFICATION_CHANNEL_ID = "chat.simplex.app.SIMPLEX_SERVICE_NOTIFICATION"
-    const val NOTIFICATION_CHANNEL_NAME = "Keyline service"
+    const val NOTIFICATION_CHANNEL_NAME = "KeyLine service"
     const val SIMPLEX_SERVICE_ID = 6789
     const val SERVICE_START_WORKER_VERSION = BuildConfig.VERSION_CODE
     const val SERVICE_START_WORKER_INTERVAL_MINUTES = 3 * 60L
@@ -434,7 +434,13 @@ class SimplexService: Service() {
       // Nothing to do if mode is OFF. Can be selected on on-boarding stage
       if (mode == NotificationsMode.OFF) return
 
-      if (!appPrefs.backgroundServiceNoticeShown.get()) {
+      if (chat.simplex.common.PcBranding.KEYLINE && appPrefs.backgroundServiceBatteryNoticeShown.get() &&
+        mode.requiresIgnoringBattery && !isBackgroundAllowed()) {
+        // Keyline 1.1.0: ask once. Upstream re-showed this alert on every app open while battery stayed optimized (the
+        // ColorOS "keeps sending me to battery settings" loop, upstream issue #6818). After the first ask, Keyline shows the
+        // state as a row instead: Settings > Notifications (Advanced) and the privacy status sheet, each with a one-tap fix.
+        Log.d(TAG, "battery not unrestricted; already asked once, status row only")
+      } else if (!appPrefs.backgroundServiceNoticeShown.get()) {
         // the branch for the new users who have never seen service notice
         if (!mode.requiresIgnoringBattery || isBackgroundAllowed()) {
           showBGServiceNotice(mode)
@@ -521,7 +527,8 @@ class SimplexService: Service() {
           disableNotifications(mode, showOffAlert)
         }
         AlertDialog(
-          onDismissRequest = disableNotifications,
+          // Keyline 1.0.5: tapping outside / Back only closes the notice. Upstream silently set notifications to Off here.
+          onDismissRequest = if (chat.simplex.common.PcBranding.KEYLINE) ({ AlertManager.shared.hideAlert(); showingIgnoreNotification = false }) else disableNotifications,
           title = {
             Row {
               Icon(
@@ -572,7 +579,8 @@ class SimplexService: Service() {
         disableNotifications(mode, showOffAlert)
       }
       AlertDialog(
-        onDismissRequest = disableNotifications,
+        // Keyline 1.0.5: tapping outside / Back only closes the notice. Upstream silently set notifications to Off here.
+        onDismissRequest = if (chat.simplex.common.PcBranding.KEYLINE) AlertManager.shared::hideAlert else disableNotifications,
         title = {
           Row {
             Icon(

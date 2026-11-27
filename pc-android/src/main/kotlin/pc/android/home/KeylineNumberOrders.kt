@@ -34,7 +34,7 @@ class NumberOrderStore(private val file: File) {
 }
 
 const val BURN_CONFIRM_TITLE = "Remove this number?"
-const val BURN_CONFIRM_BODY = "This removes the number from your Keyline list. It does not cancel the number or eSIM with the partner. You would need to do that on the partner's site."
+const val BURN_CONFIRM_BODY = "This removes the number from your KeyLine list. It does not cancel the number or eSIM with the partner. You would need to do that on the partner's site."
 const val BURN_DONE_TITLE = "Removed from this list"
 const val BURN_DONE_BODY = "It's been removed from this list. You can get a different number from a partner."
 
@@ -49,7 +49,7 @@ fun NumberOrdersCard(orders: List<NumberOrder>, onBurn: (String) -> Unit, onAdd:
     Box(Modifier.fillMaxWidth().testTag("kl-numbers-list")) {
         Column(Modifier.fillMaxWidth()) {
             if (orders.isEmpty()) {
-                Text("You don't have a number on this account yet. A number is optional — Keyline-to-Keyline calls never need one.", color = KeylineColors.Muted, fontSize = 14.sp)
+                Text("You don't have a number on this account yet. A number is optional — KeyLine-to-KeyLine calls never need one.", color = KeylineColors.Muted, fontSize = 14.sp)
             } else {
                 SectionCard("Your numbers", Icons.Default.Phone) {
                     orders.forEach { o -> NumberRow(o, onBurnRequest = { pendingBurn = o }, onHelpInstall = onHelpInstall) }
@@ -84,7 +84,7 @@ private fun NumberRow(o: NumberOrder, onBurnRequest: () -> Unit, onHelpInstall: 
             Column(Modifier.weight(1f)) {
                 Text(o.displayArea, color = KeylineColors.Text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, modifier = Modifier.testTag("kl-order-row-number-${o.id}"))
                 o.poweredBy?.let { Text(it, color = KeylineColors.Accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("kl-order-row-powered-${o.id}")) }
-                Text("On this list only. Sold by the partner, not by Keyline.", color = KeylineColors.Muted, fontSize = 12.sp)
+                Text("On this list only. Sold by the partner, not by KeyLine.", color = KeylineColors.Muted, fontSize = 12.sp)
                 if (o.isPartner && onHelpInstall != null) {
                     Text("Need help installing?", color = KeylineColors.Accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(top = 4.dp).clickable { onHelpInstall(o) }.testTag("kl-esim-help-${o.id}"))
@@ -152,7 +152,7 @@ fun AddNumberButton(hasNumbers: Boolean, fromPrice: String? = null, onClick: () 
             Icon(Icons.Default.Add, null, modifier = Modifier.size(22.dp)); Spacer(Modifier.width(8.dp))
             Text("$title · Partner sites", fontWeight = FontWeight.Bold, fontSize = 17.sp)
         }
-        Text("Open a partner to get a number or eSIM. Price shown on their site. Sold by the partner, not by Keyline.",
+        Text("Open a partner to get a number or eSIM. Price shown on their site. Sold by the partner, not by KeyLine.",
             color = KeylineColors.Muted, fontSize = 13.sp)
     }
 }

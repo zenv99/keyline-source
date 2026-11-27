@@ -107,6 +107,13 @@ configure(subprojects) {
             if (jvmVersion.isPresent) jvmTarget = jvmVersion.get()
         }
     }
+
+    // Reproducible JVM archives: zero timestamps, sorted entries.
+    // https://reproducible-builds.org/docs/jvm/
+    tasks.withType<org.gradle.api.tasks.bundling.AbstractArchiveTask>().configureEach {
+        isPreserveFileTimestamps = false
+        isReproducibleFileOrder = true
+    }
 }
 
 tasks.register("clean", Delete::class) {

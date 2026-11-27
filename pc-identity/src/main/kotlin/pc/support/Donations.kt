@@ -1,7 +1,7 @@
 package pc.support
 
 /**
- * Voluntary donations (Settings → Support / Donate, web/index.html). Not a purchase, not tax-deductible, never required
+ * Voluntary support (Settings → Support, web/index.html). Not a purchase, not tax-deductible, never required
  * for free Keyline-to-Keyline calling. Addresses are configured here only; an empty address is simply not shown.
  * Both addresses are checksum-validated at runtime (bech32 / Monero Keccak), so a typo is never shown. Never put a placeholder here.
  */
@@ -11,15 +11,26 @@ object Donations {
         val uri: String get() = "$uriScheme:$address"
     }
 
-    const val BTC_ADDRESS = "bc1qgj3ce8qeq22s37py9s6m2ksjpz9v3zhls5re3a"
-    const val XMR_ADDRESS = "42yot1mtHB1hj4763eugvF4iTFHDhc6F4M7BAHWiuRgtWEaZaqoR48YGHsTQPoVckH7SkaM1KupXaPcUXu32NaHzDUEnAzq"
+    /*
+     * Keyline 2.0 (Legal 27 Nov 2026): the BTC/XMR addresses are not in this shared code any more. They live only in
+     * the foss flavor (apps/multiplatform/android/src/foss/.../KeylineSupportAddresses.kt), which calls [configure] at app start.
+     * The google (Play) flavor configures nothing, so it has no addresses, no Support row and no Support screen.
+     */
+    @Volatile private var btcAddress: String = ""
+    @Volatile private var xmrAddress: String = ""
+
+    fun configure(btc: String, xmr: String) { btcAddress = btc; xmrAddress = xmr }
 
     val wallets: List<Wallet> get() = listOf(
-        Wallet("Bitcoin", "BTC", BTC_ADDRESS, "bitcoin"),
-        Wallet("Monero", "XMR", XMR_ADDRESS, "monero"),
+        Wallet("Bitcoin", "BTC", btcAddress, "bitcoin"),
+        Wallet("Monero", "XMR", xmrAddress, "monero"),
     ).filter { it.address.isNotBlank() && valid(it) }
 
-    const val DISCLAIMER = "Voluntary support. Not a purchase, not tax-deductible, and never required: Keyline-to-Keyline calls stay free."
+    /** Settings shows Support only when a flavor configured at least one valid address. */
+    val available: Boolean get() = wallets.isNotEmpty()
+
+    const val TITLE = "Support"
+    const val DISCLAIMER = "Voluntary support to the developer. Not a purchase, not a donation, not tax-deductible, and never required."
 
     private val BECH32 = Regex("^bc1[02-9ac-hj-np-z]{11,71}$")
     private val XMR = Regex("^[48][1-9A-HJ-NP-Za-km-z]{94}$")

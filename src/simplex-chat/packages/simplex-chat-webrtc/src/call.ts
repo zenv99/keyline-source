@@ -19,6 +19,7 @@ type WCallCommand =
   | WCDescription
   | WCLayout
   | WCEndCall
+  | WCKlDirect
 
 type WCallResponse =
   | WRCapabilities
@@ -33,6 +34,7 @@ type WCallResponse =
   | WROk
   | WRError
   | WCAcceptOffer
+  | WRKlDirect
 
 type WCallCommandTag =
   | "capabilities"
@@ -46,6 +48,7 @@ type WCallCommandTag =
   | "description"
   | "layout"
   | "end"
+  | "klDirect"
 
 type WCallResponseTag =
   | "capabilities"
@@ -59,6 +62,7 @@ type WCallResponseTag =
   | "ended"
   | "ok"
   | "error"
+  | "klDirect"
 
 enum CallMediaType {
   Audio = "audio",
@@ -115,6 +119,11 @@ interface WCStartCall extends IWCallCommand {
 
 interface WCEndCall extends IWCallCommand {
   type: "end"
+}
+
+// Keyline 1.0.5 "Faster call (shows your IP)": this call only, ICE all + ICE restart
+interface WCKlDirect extends IWCallCommand {
+  type: "klDirect"
 }
 
 interface WCAcceptOffer extends IWCallCommand {
@@ -223,6 +232,14 @@ interface WRError extends IWCallResponse {
   message: string
 }
 
+interface WRKlDirect extends IWCallResponse {
+  type: "klDirect"
+  ok: boolean
+  sent?: boolean
+  relay?: boolean | null
+  reason?: string
+}
+
 interface ConnectionInfo {
   iceCandidatePair: RTCIceCandidatePairStats
   localCandidate?: RTCIceCandidate
@@ -285,6 +302,7 @@ interface Call {
   cameraTrackWasSetBefore: boolean
   peerHasOldVersion: boolean
   receiveRestartSession: (session: string, iceCandidates: RTCIceCandidateInit[]) => Promise<void>
+  goDirect: () => Promise<WRKlDirect>
 }
 
 interface NotConnectedCall {
@@ -494,6 +512,7 @@ const processCommand = (function () {
       cameraTrackWasSetBefore: localStream.getVideoTracks().length > 0,
       peerHasOldVersion: false,
       receiveRestartSession,
+      goDirect,
     }
     localOrPeerMediaSourcesChanged(call)
     await setupMediaStreams(call)
@@ -501,6 +520,8 @@ const processCommand = (function () {
     let reconnectingTimeout: number | undefined
     let iceRestartTimeout: number | undefined
     let wasConnected = false
+    // Keyline 1.0.5 "Faster call": resolves the pending direct-switch restart offer (true = answered, false = gave way)
+    let klDirectPending: ((ok: boolean) => void) | null = null
     if (pc.connectionState) {
       pc.addEventListener("connectionstatechange", connectionStateChange)
     } else {
@@ -568,6 +589,10 @@ const processCommand = (function () {
           const {type, state} = stat
           if (type === "candidate-pair" && state === "succeeded") {
             const iceCandidatePair = stat as RTCIceCandidatePairStats
+            const lc = stats.get(iceCandidatePair.localCandidateId),
+              rc = stats.get(iceCandidatePair.remoteCandidateId)
+            pcOnRelay = lc?.candidateType == "relay" || rc?.candidateType == "relay"
+            pcTuneSenders(pc)
             const resp: WRCallConnected = {
               type: "connected",
               connectionInfo: {
@@ -620,21 +645,98 @@ const processCommand = (function () {
     async function receiveRestartSession(session: string, iceCandidates: RTCIceCandidateInit[]) {
       const desc: RTCSessionDescriptionInit = parse(session)
       const remoteDesc = new RTCSessionDescription(!webView69Or70() ? desc : adaptSdpToOldWebView(desc))
-      if (desc.type == "offer" && !isIceRestarter()) {
+      // Keyline 1.0.5: also answer a restart offer while stable (a peer that pressed "Faster call" can be the original
+      // answerer); if our own "Faster call" offer is pending, give way (rollback) and answer theirs.
+      const klYield = klDirectPending !== null && pc.signalingState == "have-local-offer"
+      if (desc.type == "offer" && (!isIceRestarter() || pc.signalingState == "stable" || klYield)) {
+        if (klYield) {
+          await pc.setLocalDescription({type: "rollback"})
+          klDirectPending!(false)
+        }
         await pc.setRemoteDescription(remoteDesc)
         const localIceCandidates = getIceCandidates(pc, config)
         const answer = await pc.createAnswer()
         await pc.setLocalDescription(answer)
         addIceCandidates(pc, iceCandidates)
         sendMessageToNative({resp: {type: "ice", session: serialize(answer), iceCandidates: await localIceCandidates}})
+        klReportPath()
       } else if (desc.type == "answer" && pc.signalingState == "have-local-offer") {
         await pc.setRemoteDescription(remoteDesc)
         addIceCandidates(pc, iceCandidates)
+        if (klDirectPending) klDirectPending(true)
       } else {
         throw new Error(`unexpected ICE restart ${desc.type} in ${pc.signalingState} state`)
       }
     }
+
+    async function goDirect(): Promise<WRKlDirect> {
+      if (activeCall !== call) return {type: "klDirect", ok: false, reason: "no call"}
+      const prev = pc.getConfiguration()
+      if (prev.iceTransportPolicy == "all") return {type: "klDirect", ok: true, sent: true, relay: pcOnRelay}
+      if (pc.signalingState != "stable" || klDirectPending !== null) return {type: "klDirect", ok: false, reason: "busy"}
+      let sent = false // once the restart offer (with our candidates) went out, the peer may have our IP
+      async function undo() {
+        try {
+          if (pc.signalingState == "have-local-offer") await pc.setLocalDescription({type: "rollback"})
+          pc.setConfiguration(prev)
+        } catch (e) {
+          console.log("klDirect undo error", e)
+        }
+      }
+      try {
+        pc.setConfiguration({...prev, iceTransportPolicy: "all"})
+        const answered = new Promise<boolean>((resolve) => (klDirectPending = resolve))
+        const iceCandidates = getIceCandidates(pc, config)
+        const offer = await pc.createOffer({iceRestart: true})
+        await pc.setLocalDescription(offer)
+        sendMessageToNative({resp: {type: "ice", session: serialize(offer), iceCandidates: await iceCandidates}})
+        sent = true
+        const ok = await Promise.race([answered, new Promise<boolean>((r) => setTimeout(() => r(false), KL_DIRECT_ANSWER_MS))])
+        klDirectPending = null
+        if (!ok) {
+          await undo()
+          return {type: "klDirect", ok: false, sent, reason: "no answer"}
+        }
+        return {type: "klDirect", ok: true, sent, relay: await klReportPath()}
+      } catch (e) {
+        klDirectPending = null
+        await undo()
+        return {type: "klDirect", ok: false, sent, reason: "" + e}
+      }
+    }
+
+    // After a restart: report the pair ICE actually selected (badge + video tuning), like the "connected" handler does.
+    async function klReportPath(): Promise<boolean | null> {
+      for (let i = 0; i < 20; i++) {
+        await new Promise((r) => setTimeout(r, 500))
+        if (activeCall !== call) return pcOnRelay
+        if (i < 3 || (pc.iceConnectionState != "connected" && pc.iceConnectionState != "completed")) continue
+        const stats = (await pc.getStats()) as Map<string, any>
+        let pair: any
+        for (const st of stats.values()) {
+          if (st.type == "transport" && st.selectedCandidatePairId) pair = stats.get(st.selectedCandidatePairId)
+        }
+        if (!pair) {
+          for (const st of stats.values()) if (st.type == "candidate-pair" && st.state == "succeeded" && st.nominated) pair = st
+        }
+        if (!pair) continue
+        const lc = stats.get(pair.localCandidateId),
+          rc = stats.get(pair.remoteCandidateId)
+        pcOnRelay = lc?.candidateType == "relay" || rc?.candidateType == "relay"
+        pcTuneSenders(pc)
+        sendMessageToNative({resp: {type: "connected", connectionInfo: {iceCandidatePair: pair, localCandidate: lc, remoteCandidate: rc}}})
+        return pcOnRelay
+      }
+      return null // no selected pair seen in 10 s: path unknown
+    }
   }
+
+  // ---- Keyline 1.0.5 "Faster call (shows your IP)" ----
+  // For THIS call only: allow all ICE candidates (host, srflx, relay) and renegotiate with an ICE restart, the same
+  // restart signalling upstream uses to reconnect (x.call.extra with a session). The peer answers with its own policy, so
+  // its IP stays as hidden as before. ICE still has the relay candidates, so if a direct path can't connect the call
+  // stays on a relay. No answer in time: roll back and keep the relay-only configuration.
+  const KL_DIRECT_ANSWER_MS = 15000
 
   function serialize<T>(x: T): string {
     return LZString.compressToBase64(JSON.stringify(x))
@@ -890,6 +992,15 @@ const processCommand = (function () {
           endCall()
           resp = {type: "ok"}
           break
+        case "klDirect":
+          // Keyline 1.0.5 "Faster call": the result comes later as a separate "klDirect" response
+          if (activeCall) {
+            activeCall.goDirect().then((r) => sendMessageToNative({resp: r}))
+            resp = {type: "ok"}
+          } else {
+            resp = {type: "klDirect", ok: false, reason: "no call"}
+          }
+          break
         case "permission":
           failedToGetPermissions(command.title, permissionDescription(command))
           resp = {type: "ok"}
@@ -1005,6 +1116,7 @@ const processCommand = (function () {
     }
     // Without doing it manually Firefox shows black screen but video can be played in Picture-in-Picture
     videos.local.play().catch((e) => console.log(e))
+    pcTuneSenders(pc)
   }
 
   function setupLocalVideoRatio(local: HTMLVideoElement) {
@@ -1243,6 +1355,7 @@ const processCommand = (function () {
 
     replaceTracks(pc, CallMediaSource.Mic, audioTracks)
     replaceTracks(pc, CallMediaSource.Camera, videoTracks)
+    pcTuneSenders(pc)
 
     videos.local.play().catch((e) => console.log("replace media: local play", JSON.stringify(e)))
 
@@ -1557,7 +1670,7 @@ const processCommand = (function () {
           (t.kind == CallMediaType.Video && mediaSourceFromTransceiverMid(transceiver.mid) == CallMediaSource.Camera)
         ) {
           if (enable) {
-            transceiver.sender.replaceTrack(t)
+            transceiver.sender.replaceTrack(t).then(() => pcTuneSenders(activeCall?.connection))
           } else {
             if (isDesktop || t.kind == CallMediaType.Video || stopTrackOnAndroid) t.stop()
             else t.enabled = false
@@ -1609,6 +1722,46 @@ const processCommand = (function () {
         sendMessageToNative({resp: {type: "ok"}, command: {type: "media", source: CallMediaSource.Camera, enable: false}})
         localOrPeerMediaSourcesChanged(activeCall)
         changeLayout(activeCall.layout)
+      }
+    }
+  }
+
+  // Keyline 1.0.5 (PC-67): sender parameters per WebRTC best practice (RTCRtpSender.setParameters, W3C webrtc-priority):
+  // audio first on a congested link (priority/networkPriority "high"), video capped at ~700 kb/s with "balanced"
+  // degradation, and 640x480 when the call runs through the TURN relay (single TCP relay path). Opus in-band FEC is the
+  // WebView's default (useinbandfec=1) and is left as is. Servers unchanged. Failures are logged, never fatal.
+  const PC_VIDEO_MAX_BITRATE = 700000
+  let pcOnRelay = false
+  async function pcTuneSenders(pc: RTCPeerConnection | undefined) {
+    if (!pc) return
+    for (const t of pc.getTransceivers()) {
+      const s = t.sender
+      if (!s || !s.track) continue
+      const kind = s.track.kind
+      try {
+        const p: any = s.getParameters()
+        if (!p.encodings || p.encodings.length == 0) continue // not negotiated yet: retried on connect / track change
+        for (const e of p.encodings) {
+          if (kind == "audio") {
+            e.priority = "high"
+            e.networkPriority = "high"
+          } else {
+            e.maxBitrate = PC_VIDEO_MAX_BITRATE
+          }
+        }
+        if (kind == "video") p.degradationPreference = "balanced"
+        try {
+          await s.setParameters(p)
+        } catch (e) {
+          // older WebViews reject degradationPreference: retry without it
+          delete p.degradationPreference
+          await s.setParameters(p)
+        }
+      } catch (e) {
+        console.log("pcTuneSenders " + kind + ": " + e)
+      }
+      if (kind == "video" && pcOnRelay && s.track.readyState == "live") {
+        s.track.applyConstraints({width: {ideal: 640}, height: {ideal: 480}, frameRate: 24}).catch((e) => console.log("pc relay 640x480: " + e))
       }
     }
   }

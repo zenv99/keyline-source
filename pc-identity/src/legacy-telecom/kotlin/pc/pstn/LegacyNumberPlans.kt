@@ -112,7 +112,7 @@ object NumberPricing {
 }
 
 /**
- * Number checkout. Payment for numbers is taken by the hosted checkout once it is live (PC-16, owner go-live OK).
+ * Number checkout. Payment for numbers is taken by the hosted checkout once it is live (PC-16, after go-live approval).
  * Until then [CHECKOUT_BASE] is null: orders are saved with nothing charged, and payment is requested at activation.
  */
 object NumberCheckout {

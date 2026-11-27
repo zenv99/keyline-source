@@ -59,6 +59,28 @@ fun chatEventText(eventText: String, ts: AnnotatedString): AnnotatedString =
     withStyle(chatEventStyle) { append(chat.simplex.common.KeylineBrand.text(eventText)); append(ts) }
   }
 
+/** Same conditions as the Reply row in the message long-press menu. */
+fun chatItemCanReply(cItem: ChatItem, cInfo: ChatInfo, live: Boolean): Boolean =
+  cItem.content.msgContent != null &&
+    cItem.id >= 0 &&
+    !cItem.isReport &&
+    cItem.meta.itemDeleted == null &&
+    !cItem.meta.isLive &&
+    !live &&
+    !cItem.localNote &&
+    cInfo !is ChatInfo.Local &&
+    cInfo.sendMsgEnabled
+
+/** Sets the composer quoted-reply state (same path as the Reply menu item). */
+fun applyQuoteReply(cItem: ChatItem, composeState: MutableState<ComposeState>, useLinkPreviews: Boolean) {
+  if (composeState.value.editing) {
+    composeState.value = ComposeState(contextItem = ComposeContextItem.QuotedItem(cItem), useLinkPreviews = useLinkPreviews)
+  } else {
+    composeState.value = composeState.value.copy(contextItem = ComposeContextItem.QuotedItem(cItem))
+  }
+}
+
+
 data class ChatItemReactionMenuItem (
   val name: String,
   val image: String?,
@@ -312,8 +334,7 @@ fun ChatItemView(
     }
 
     Column(horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start) {
-      val canReply = (cItem.content is CIContent.SndMsgContent || cItem.content is CIContent.RcvMsgContent) &&
-          cInfo !is ChatInfo.Local && !cItem.isReport && !cItem.meta.isLive && cItem.meta.itemDeleted == null
+      val canReply = chatItemCanReply(cItem, cInfo, live)
       Box {
         Row(verticalAlignment = Alignment.CenterVertically) {
         val bubbleHovered = bubbleInteractionSource.collectIsHoveredAsState()
@@ -414,13 +435,9 @@ fun ChatItemView(
                     if (cInfo.featureEnabled(ChatFeature.Reactions) && cItem.allowAddReaction) {
                       MsgReactionsMenu()
                     }
-                    if (cItem.meta.itemDeleted == null && !live && !cItem.localNote && cInfo.sendMsgEnabled) {
+                    if (chatItemCanReply(cItem, cInfo, live)) {
                       ItemAction(stringResource(MR.strings.reply_verb), painterResource(MR.images.ic_reply), onClick = {
-                        if (composeState.value.editing) {
-                          composeState.value = ComposeState(contextItem = ComposeContextItem.QuotedItem(cItem), useLinkPreviews = useLinkPreviews)
-                        } else {
-                          composeState.value = composeState.value.copy(contextItem = ComposeContextItem.QuotedItem(cItem))
-                        }
+                        applyQuoteReply(cItem, composeState, useLinkPreviews)
                         showMenu.value = false
                       })
                     }
@@ -823,11 +840,14 @@ fun ChatItemView(
           GoToItemButton(false, bubbleHovered)
         }
         }
-        if (canReply && swipeOffset < 0) {
+        // LTR: swipe right (offset > 0) reveals the reply icon on the start edge.
+        // RTL: SwipeToDismissModifier uses reverseDirection, so the same positive offset
+        // is a start-to-end gesture and CenterStart / offset(-26.dp) stay on the start edge.
+        if (canReply && swipeOffset > 0) {
           Icon(
             painterResource(MR.images.ic_reply),
             contentDescription = null,
-            modifier = Modifier.align(Alignment.CenterEnd).offset(x = 26.dp).size(18.dp).alpha(minOf(1f, -swipeOffset / 30f)),
+            modifier = Modifier.align(Alignment.CenterStart).offset(x = (-26).dp).size(18.dp).alpha(minOf(1f, swipeOffset / 30f)),
             tint = MaterialTheme.colors.secondary
           )
         }

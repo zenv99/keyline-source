@@ -244,6 +244,10 @@ actual fun ActiveCallView() {
           is WCallResponse.Error -> {
             Log.e(TAG, "ActiveCallView: command error ${r.message}")
           }
+          is WCallResponse.KlDirect -> {
+            Log.d(TAG, "ActiveCallView: faster call ok=${r.ok} relay=${r.relay} ${r.reason ?: ""}")
+            PcFasterCall.onResult(call, r)
+          }
         }
       }
     }
@@ -403,7 +407,10 @@ private fun ActiveCallOverlayLayout(
         }
       }
       Box(Modifier.fillMaxWidth().fillMaxHeight().weight(1f), contentAlignment = Alignment.BottomCenter) {
-        DisabledBackgroundCallsButton()
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+          PcFasterCallButton(call) // Keyline 1.0.5
+          DisabledBackgroundCallsButton()
+        }
       }
 
       BoxWithConstraints(Modifier.navigationBarsPadding().padding(start = 6.dp, end = 6.dp, bottom = DEFAULT_PADDING).align(Alignment.CenterHorizontally)) {

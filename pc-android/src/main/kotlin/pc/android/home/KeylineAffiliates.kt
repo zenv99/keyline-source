@@ -33,10 +33,10 @@ import pc.android.net.AffiliatePartner
 
 /** Legal-approved line for optional partner numbers and eSIMs (launch-plan-v2). */
 const val PARTNER_NUMBERS_LINE =
-    "Optional phone numbers and travel eSIMs are sold by partner providers, not by Keyline. They are not anonymous or \"burnable.\" In many countries a SIM or eSIM is registered to your identity."
+    "Optional phone numbers and travel eSIMs are sold by partner providers, not by KeyLine. They are not anonymous or \"burnable.\" In many countries a SIM or eSIM is registered to your identity."
 
 const val ADD_NUMBER_TITLE = "Add your new number"
-const val ADD_NUMBER_BODY = "If you bought a number from this partner, enter or paste it here so it shows on your Keyline list. Keyline did not sell or provide the number."
+const val ADD_NUMBER_BODY = "If you bought a number from this partner, enter or paste it here so it shows on your KeyLine list. KeyLine did not sell or provide the number."
 
 /**
  * Partner cards that open the provider's site in a Keyline-colored Custom Tab.
@@ -50,7 +50,10 @@ fun GetANumberScreen(
     catalog: AffiliateCatalog? = null,
     openPartner: ((AffiliatePartner) -> Boolean)? = null,
     initialAddPartnerId: String? = null,
+    enabled: Boolean = pc.android.KeylineFeatures.getANumber(),
 ) {
+    // Keyline 2.0 (Legal): hidden while KeylineFeatures.GET_A_NUMBER is off; leaves at once if reached.
+    if (!enabled) { LaunchedEffect(Unit) { onBack() }; return }
     val ctx = LocalContext.current
     val catalog = catalog ?: AffiliateLinks.catalog(ctx)
     val openPartner = openPartner ?: { p: AffiliatePartner -> AffiliateLinks.openInCustomTab(ctx, p.url) }

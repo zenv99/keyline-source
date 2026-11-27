@@ -653,8 +653,17 @@ private fun ConnectView(rhId: Long?, showQRCodeScanner: MutableState<Boolean>, p
     Spacer(Modifier.height(10.dp))
 
     SectionView(stringResource(MR.strings.or_scan_qr_code), headerBottomPadding = 5.dp) {
+      if (chat.simplex.common.PcBranding.KEYLINE) {
+        Text(chat.simplex.common.views.keyline.PcUiHooks.SCAN_SUBTITLE, Modifier.padding(horizontal = DEFAULT_PADDING).padding(bottom = 8.dp),
+          color = MaterialTheme.colors.secondary, style = MaterialTheme.typography.body2)
+      }
       QRCodeScanner(showQRCodeScanner) { text ->
         val linkVerified = verifyOnly(text)
+        // Keyline 1.1.0: phone-number QR codes were rejected here as "Invalid QR code" (this scanner only knew SimpleX links).
+        if (!linkVerified && chat.simplex.common.PcBranding.KEYLINE) {
+          val hook = chat.simplex.common.views.keyline.PcUiHooks.scannedNonLink
+          if (hook != null) return@QRCodeScanner withContext(Dispatchers.Main) { hook(text) }
+        }
         if (!linkVerified) {
           AlertManager.shared.showAlertMsg(
             title = generalGetString(MR.strings.invalid_qr_code),

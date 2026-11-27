@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import chat.simplex.common.model.*
+import chat.simplex.common.views.keyline.KeylinePrivacyFlags
 import chat.simplex.common.model.ChatController.appPrefs
 import chat.simplex.common.platform.*
 import chat.simplex.common.ui.theme.*
@@ -259,6 +260,26 @@ fun ChatLockItem(
     iconColor = if (performLA.value) SimplexGreen else MaterialTheme.colors.secondary
   ) {
     Text(if (performLA.value) remember { currentLAMode.state }.value.text else generalGetString(MR.strings.la_mode_off), color = MaterialTheme.colors.secondary)
+  }
+}
+
+@Composable
+fun PanicWipePinItem(
+  showSettingsModal: (@Composable (ChatModel) -> Unit) -> (() -> Unit),
+  setPerformLA: (Boolean) -> Unit
+) {
+  if (!KeylinePrivacyFlags.enabled()) return
+  val performLA = remember { appPrefs.performLA.state }
+  val currentLAMode = remember { ChatModel.controller.appPrefs.laMode }
+  val selfDestruct = remember { ChatModel.controller.appPrefs.selfDestruct.state }
+  val on = performLA.value && currentLAMode.state.value == LAMode.PASSCODE && selfDestruct.value
+  SettingsActionItemWithContent(
+    click = showSettingsModal { SimplexLockView(ChatModel, currentLAMode, setPerformLA) },
+    icon = painterResource(if (on) MR.images.ic_delete_forever_filled else MR.images.ic_delete_forever),
+    text = stringResource(MR.strings.panic_wipe_pin),
+    iconColor = if (on) MaterialTheme.colors.primary else MaterialTheme.colors.secondary
+  ) {
+    Text(stringResource(if (on) MR.strings.panic_wipe_pin_on else MR.strings.panic_wipe_pin_off), color = MaterialTheme.colors.secondary)
   }
 }
 

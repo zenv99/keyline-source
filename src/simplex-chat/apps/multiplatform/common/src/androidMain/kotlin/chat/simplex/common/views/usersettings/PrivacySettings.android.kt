@@ -17,6 +17,7 @@ actual fun PrivacyDeviceSection(
 ) {
   SectionView(stringResource(MR.strings.settings_section_title_device)) {
     ChatLockItem(showSettingsModal, setPerformLA)
+    PanicWipePinItem(showSettingsModal, setPerformLA)
     val context = LocalContext.current
     SettingsPreferenceItem(painterResource(MR.images.ic_visibility_off), stringResource(MR.strings.protect_app_screen), ChatModel.controller.appPrefs.privacyProtectScreen) { on ->
       if (on) {

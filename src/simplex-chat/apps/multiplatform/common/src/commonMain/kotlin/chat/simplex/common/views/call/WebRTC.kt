@@ -99,6 +99,8 @@ sealed class WCallCommand {
   @Serializable @SerialName("description") data class Description(val state: String, val description: String): WCallCommand()
   @Serializable @SerialName("layout") data class Layout(val layout: LayoutType): WCallCommand()
   @Serializable @SerialName("end") object End: WCallCommand()
+  /** Keyline 1.0.5 "Faster call": this call only, ICE all + ICE restart (call.js goDirect). */
+  @Serializable @SerialName("klDirect") object KlDirect: WCallCommand()
 }
 
 @Serializable
@@ -114,6 +116,8 @@ sealed class WCallResponse {
   @Serializable @SerialName("ended") object Ended: WCallResponse()
   @Serializable @SerialName("ok") object Ok: WCallResponse()
   @Serializable @SerialName("error") data class Error(val message: String): WCallResponse()
+  /** Keyline 1.0.5 "Faster call" result: ok = the peer answered the restart; relay = the selected path still uses a relay (null = unknown); sent = our candidates went out. */
+  @Serializable @SerialName("klDirect") data class KlDirect(val ok: Boolean, val relay: Boolean? = null, val sent: Boolean = false, val reason: String? = null): WCallResponse()
 }
 
 @Serializable data class WebRTCCallOffer(val callType: CallType, val rtcSession: WebRTCSession)

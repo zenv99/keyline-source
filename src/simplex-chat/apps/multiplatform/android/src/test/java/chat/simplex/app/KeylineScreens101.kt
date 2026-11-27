@@ -48,7 +48,7 @@ class KeylineScreens101 {
 
   @Test fun lockPrompt_wording() {
     assertEquals("Enable biometrics?", str("la_notice_title_simplex_lock"))
-    assertEquals("Protect Keyline with your fingerprint, face or phone PIN, or a Keyline passcode. You'll confirm once to turn it on.",
+    assertEquals("Protect KeyLine with your fingerprint, face or phone PIN, or a KeyLine passcode. You'll confirm once to turn it on.",
       str("la_notice_to_protect_your_information_turn_on_simplex_lock_you_will_be_prompted_to_complete_authentication_before_this_feature_is_enabled"))
     assertEquals("Enable biometrics", str("la_notice_turn_on"))
     assertEquals("Not now", str("la_notice_not_now"))

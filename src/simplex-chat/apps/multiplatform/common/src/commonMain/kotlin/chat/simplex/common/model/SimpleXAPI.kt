@@ -119,12 +119,25 @@ class AppPreferences {
   val keylineBrandMigrationDone = mkBoolPreference("KeylineBrandMigrationV1", false)
   /** Keyline 1.0.1: set after the first start-up sweep that deleted the upstream team card from every profile (the sweep keeps running on every start). */
   val keylineTeamCardSweepV2 = mkBoolPreference("KeylineTeamCardSweepV2", false)
+  /** 1.0.5: auto-written brand aliases from KeylineBrandMigrationV1 cleared (names shown as their owners set them). */
+  val keylineAliasUndoV1 = mkBoolPreference("KeylineAliasUndoV1", false)
+  /** 1.0.5: Legal's one-time correction about the upstream support chat was shown (upgrades only). */
+  val keylineCorrection105Shown = mkBoolPreference("KeylineCorrection105Shown", false)
   val keylineChatLayoutV1 = mkBoolPreference("KeylineChatLayoutV1", false)
   /** Keyline 1.3.7: Settings → Appearance → "Message fade-in" (default on; kept across updates in the app preferences). */
   val keylineMessageFadeIn = mkBoolPreference("KeylineMessageFadeIn", true)
   val backgroundServiceBatteryNoticeShown = mkBoolPreference(SHARED_PREFS_SERVICE_BATTERY_NOTICE_SHOWN, false)
   val autoRestartWorkerVersion = mkIntPreference(SHARED_PREFS_AUTO_RESTART_WORKER_VERSION, 0)
-  val webrtcPolicyRelay = mkBoolPreference(SHARED_PREFS_WEBRTC_POLICY_RELAY, true)
+  // Keyline 2.0 (27 Nov 2026): relay OFF by default for new installs; the no-VPN prompt offers it before a call.
+  // Existing installs keep relay ON through the one-time migration in runMigrations (keylineMigrateRelayDefault).
+  val webrtcPolicyRelay = mkBoolPreference(SHARED_PREFS_WEBRTC_POLICY_RELAY, false)
+  /** True when the relay setting was ever written (by the user, an import, or the migration). */
+  fun webrtcPolicyRelayStored(): Boolean = settings.hasKey(SHARED_PREFS_WEBRTC_POLICY_RELAY)
+  val keylineRelayDefaultMigrated = mkBoolPreference("KeylineRelayDefault20Migrated", false)
+  /** No-VPN call prompt: "Not now" while the VPN is off; cleared when a VPN is seen on, so it shows again after VPN on -> off. */
+  val keylineNoVpnPromptDismissed = mkBoolPreference("KeylineNoVpnPromptDismissed", false)
+  /** KeyLine 2.0 consent record, on this device only: "conditionsId;termsVersion;privacyVersion;acceptedAtMs" (pc.android.home.KeylineConsent.Record). */
+  val keylineConsentRecord = mkStrPreference("KeylineConsent20", null)
   val callOnLockScreen: SharedPreference<CallOnLockScreen> = mkSafeEnumPreference(SHARED_PREFS_WEBRTC_CALLS_ON_LOCK_SCREEN, CallOnLockScreen.default)
   val performLA = mkBoolPreference(SHARED_PREFS_PERFORM_LA, false)
   val laMode = mkEnumPreference(SHARED_PREFS_LA_MODE, LAMode.default) { LAMode.values().firstOrNull { it.name == this } }
@@ -199,6 +212,8 @@ class AppPreferences {
   val networkTCPKeepIdle = mkIntPreference(SHARED_PREFS_NETWORK_TCP_KEEP_IDLE, KeepAliveOpts.defaults.keepIdle)
   val networkTCPKeepIntvl = mkIntPreference(SHARED_PREFS_NETWORK_TCP_KEEP_INTVL, KeepAliveOpts.defaults.keepIntvl)
   val networkTCPKeepCnt = mkIntPreference(SHARED_PREFS_NETWORK_TCP_KEEP_CNT, KeepAliveOpts.defaults.keepCnt)
+  /** Keyline 2.0: one-time move of a saved upstream 30/15/4 keepalive to 120/15/4 (see [keylineMigrateKeepAlive]). */
+  val keylineKeepAlive120Migrated = mkBoolPreference("KeylineKeepAlive120Migrated", false)
   val incognito = mkBoolPreference(SHARED_PREFS_INCOGNITO, false)
   val liveMessageAlertShown = mkBoolPreference(SHARED_PREFS_LIVE_MESSAGE_ALERT_SHOWN, false)
   val signMessageAlertShown = mkBoolPreference(SHARED_PREFS_SIGN_MESSAGE_ALERT_SHOWN, false)
@@ -719,6 +734,8 @@ object ChatController {
 
   suspend fun startChat(user: User) {
     Log.d(TAG, "user: $user")
+    // KeyLine 2.0: no relay, Tor or TURN contact before "Agree and continue" (every start path goes through here)
+    if (keylineConsentBlocksStart()) { keylineChatWaitingForConsent.value = true; Log.d(TAG, "startChat: waiting for consent"); return }
     try {
       apiSetNetworkConfig(getNetCfg())
       val chatRunning = apiCheckChatRunning()
@@ -746,9 +763,19 @@ object ChatController {
       }
       apiStartChat()
       appPrefs.chatStopped.set(false)
+      // Keyline 1.0.5: an install that ran an earlier Keyline version has one of these set (fresh installs have neither).
+      val keylineUpgraded = appPrefs.keylineBrandMigrationDone.get() || appPrefs.keylineTeamCardSweepV2.get()
       if (chat.simplex.common.PcBranding.KEYLINE) {
         blockUpstreamTeamCard(null)
-        sweepUpstreamTeamContacts(null)
+        val presetChatsRemoved = sweepUpstreamTeamContacts(null)
+        if (!appPrefs.keylineCorrection105Shown.get()) {
+          if (keylineUpgraded || presetChatsRemoved > 0) withContext(Dispatchers.Main) {
+            chat.simplex.common.KeylineCorrection.show { appPrefs.keylineCorrection105Shown.set(true) }
+          } else {
+            // fresh install: nothing to correct; mark it so a later start (when the sweep pref is set) doesn't show it
+            appPrefs.keylineCorrection105Shown.set(true)
+          }
+        }
         // Keyline 1.0.2: WhatsApp-style chat screen = chat header on top, not the upstream one-hand bottom toolbar.
         if (!appPrefs.keylineChatLayoutV1.get()) {
           appPrefs.oneHandUI.set(false)
@@ -756,7 +783,7 @@ object ChatController {
           appPrefs.keylineChatLayoutV1.set(true)
         }
       }
-      if (chat.simplex.common.PcBranding.KEYLINE && !appPrefs.keylineBrandMigrationDone.get()) withLongRunningApi { keylineBrandMigration(null) }
+      if (chat.simplex.common.PcBranding.KEYLINE && !appPrefs.keylineAliasUndoV1.get()) withLongRunningApi { keylineBrandMigration(null) }
       withLongRunningApi { BadgeStore.presentUnfinished() }
       if (appPrefs.shouldDeleteDatabaseBackups.get()) {
         deleteDatabaseBackups()
@@ -846,14 +873,18 @@ object ChatController {
       val presetCards = if (chat.simplex.common.PcBranding.KEYLINE) allChats.filter(::isUpstreamTeamPresetCard) else emptyList()
       val chats = if (presetCards.isEmpty()) allChats else allChats.filterNot(::isUpstreamTeamPresetCard)
       chatModel.chatsContext.updateChats(chats, keepingChatId = keepingChatId)
-      presetCards.forEach { c ->
-        runCatching { sendCmd(rhId, CC.ApiDeleteChat(ChatType.Direct, c.chatInfo.apiId, ChatDeleteMode.Full(notify = false))) }
-      }
+      presetCards.forEach { c -> runCatching { deleteUpstreamPresetChat(rhId, c.chatInfo, null) } }
     }
     chatModel.userTags.value = if (hasUser) apiGetChatTags(rhId) ?: emptyList() else emptyList()
     chatModel.activeChatTagFilter.value = null
     chatModel.updateChatTags(rhId)
     if (hasUser) loadBadgeState(rhId)
+  }
+
+  /** Keyline 2.0: events that drive an incoming or ongoing call keep the full upstream 30 s wake-lock hold. */
+  private fun isCallSignal(msg: API?): Boolean = when (msg?.result) {
+    is CR.CallInvitation, is CR.CallOffer, is CR.CallAnswer, is CR.CallExtraInfo, is CR.CallEnded -> true
+    else -> false // incl. an empty poll (recvMsg returned null): nothing to show
   }
 
   // Spec: spec/api.md#startReceiver
@@ -862,6 +893,7 @@ object ChatController {
     if (receiverJob != null || chatCtrl == null) return
     receiverJob = CoroutineScope(Dispatchers.IO).launch {
       var releaseLock: (() -> Unit) = {}
+      var releaseHoldMs = chat.simplex.common.KeylineWakePolicy.RECEIVE_HOLD_CALL_MS
       while (isActive) {
         /** Global [ctrl] can be null. It's needed for having the same [ChatModel] that already made in [ChatController] without the need
          * to change it everywhere in code after changing a database.
@@ -876,12 +908,15 @@ object ChatController {
           // delaying the release of wake lock in order to:
           // 1. avoid race condition with the incoming call activity that fails to show if called after wake lock release (primary reason),
           // 2. allow any other necessary processing for a bit of time with wakelock held.
+          // Keyline 2.0: 30 s after call signalling (unchanged), 10 s after other events (KeylineWakePolicy).
+          val holdMs = releaseHoldMs
           launch {
-            delay(30000)
+            delay(holdMs)
             release()
           }
           val msg = recvMsg(ctrl)
-          releaseLock = getWakeLock(timeout = 60000)
+          releaseLock = getWakeLock(timeout = chat.simplex.common.KeylineWakePolicy.RECEIVE_LOCK_TIMEOUT_MS)
+          releaseHoldMs = chat.simplex.common.KeylineWakePolicy.receiveHoldMs(isCallSignal(msg))
           if (msg != null) {
             val finishedWithoutTimeout = withTimeoutOrNull(60_000L) {
               processReceivedMsg(msg)
@@ -1084,19 +1119,50 @@ object ChatController {
     return null
   }
 
-  /** Keyline: deletes the upstream team contact (card or connected) from a profile. Local only: notify = false, nothing is sent. */
+  /**
+   * Keyline: deletes every upstream preset bot chat from a profile through the core's own API (nothing is written to the
+   * database directly): the team contact (card or connected), the directory / crowdfunding bot contacts, and (1.0.5) the
+   * business GROUP chat that the upstream team address creates when someone taps the card ("Ask <brand> Team" support bot).
+   * Matched only by link ids, preset avatar bytes or the bot member's own address link, never by display name.
+   * A group the user is still a member of is left first (the core refuses to delete it otherwise); that one leave message
+   * goes to the upstream bot, exactly as when the user taps "Leave". Contacts are deleted locally (notify = false).
+   */
   suspend fun deleteUpstreamTeamContacts(rh: Long?, userId: Long, ctrl: ChatCtrl? = null): Int {
     var deleted = 0
     runCatching {
       val r = sendCmd(rh, CC.ApiGetChats(userId), ctrl)
       val chats = if (r is API.Result && r.res is CR.ApiChats) r.res.chats else return 0
-      chats.filter(::isUpstreamTeamPresetCard).forEach { c ->
-        val d = sendCmd(rh, CC.ApiDeleteChat(ChatType.Direct, c.chatInfo.apiId, ChatDeleteMode.Full(notify = false)), ctrl)
-        if (d is API.Error) Log.e(TAG, "deleteUpstreamTeamContacts: user $userId chat ${c.chatInfo.apiId}: ${d.responseType} ${d.details}") else deleted++
+      for (c in chats) {
+        val ci = c.chatInfo
+        val match = when (ci) {
+          is ChatInfo.Direct -> isUpstreamTeamContact(ci.contact)
+          is ChatInfo.Group -> isUpstreamPresetGroup(ci.groupInfo) || ci.groupInfo.businessChat != null && businessGroupHasUpstreamBot(rh, ci.groupInfo.groupId, ctrl)
+          else -> false
+        }
+        if (match && deleteUpstreamPresetChat(rh, ci, ctrl)) deleted++
       }
     }.onFailure { Log.e(TAG, "deleteUpstreamTeamContacts: ${it.message}") }
     return deleted
   }
+
+  /** Deletes one upstream preset bot chat through the core API; a group the user is still in is left first. */
+  suspend fun deleteUpstreamPresetChat(rh: Long?, ci: ChatInfo, ctrl: ChatCtrl?): Boolean {
+    val type = when (ci) { is ChatInfo.Direct -> ChatType.Direct; is ChatInfo.Group -> ChatType.Group; else -> return false }
+    if (ci is ChatInfo.Group && ci.groupInfo.membership.memberCurrent) {
+      val l = sendCmd(rh, CC.ApiLeaveGroup(ci.groupInfo.groupId), ctrl)
+      if (l is API.Error) Log.e(TAG, "deleteUpstreamPresetChat: leave group ${ci.apiId}: ${l.responseType} ${l.details}")
+    }
+    val d = sendCmd(rh, CC.ApiDeleteChat(type, ci.apiId, ChatDeleteMode.Full(notify = false)), ctrl)
+    if (d is API.Error) Log.e(TAG, "deleteUpstreamPresetChat: ${ci.id}: ${d.responseType} ${d.details}")
+    return d !is API.Error
+  }
+
+  /** A business chat whose business member (the bot) carries an upstream preset bot address link or the preset avatar. */
+  private suspend fun businessGroupHasUpstreamBot(rh: Long?, groupId: Long, ctrl: ChatCtrl?): Boolean = runCatching {
+    val r = sendCmd(rh, CC.ApiListMembers(groupId), ctrl)
+    val members = if (r is API.Result && r.res is CR.GroupMembers) r.res.group.members else return false
+    members.any { m -> chat.simplex.common.KeylineBrand.isUpstreamBotLink(m.memberProfile.contactLink) || chat.simplex.common.KeylineBrand.isUpstreamPresetImage(m.memberProfile.image) }
+  }.getOrDefault(false)
 
   /**
    * Keyline 1.0.1: the upstream core adds its team contact card to EVERY profile it creates (Commands.hs CreateActiveUser ->
@@ -1120,35 +1186,33 @@ object ChatController {
   }
 
   /** Keyline 1.0.1: on every start, delete the upstream team contact from every profile (hidden ones too). Local only. */
-  suspend fun sweepUpstreamTeamContacts(rh: Long?) {
+  suspend fun sweepUpstreamTeamContacts(rh: Long?): Int {
+    var deleted = 0
     runCatching {
-      var deleted = 0
       val users = listUsers(rh)
       for (u in users) deleted += deleteUpstreamTeamContacts(rh, u.user.userId)
       appPrefs.keylineTeamCardSweepV2.set(true)
-      // Leftover team profile rows (name, avatar image = the upstream logo) that no contact uses any more.
-      if (rh == null) {
-        val cond = chat.simplex.common.KeylineBrand.TEAM_LINK_IDS.joinToString(" OR ") { "contact_link LIKE '%$it%'" }
-        val r = sendCmd(rh, CC.Console("/sql chat DELETE FROM contact_profiles WHERE ($cond) AND contact_profile_id NOT IN (SELECT contact_profile_id FROM contacts)"))
-        if (r is API.Error) Log.e(TAG, "keyline team profile cleanup: ${r.responseType} ${r.details}")
-      }
+      // 1.0.5: no direct database writes here any more (the earlier raw DELETE of leftover team profile rows was removed);
+      // the core removes a contact's profile itself when the contact is deleted through ApiDeleteChat.
       Log.d(TAG, "keyline team card sweep: ${users.size} profiles, deleted $deleted")
       if (deleted > 0 && chatModel.currentUser.value != null) withContext(Dispatchers.Main) {
         chatModel.chatsContext.updateChats(apiGetChats(rh))
       }
     }.onFailure { Log.e(TAG, "sweepUpstreamTeamContacts: ${it.message}") }
+    return deleted
   }
 
   /**
-   * Keyline, once per install after upgrading from an earlier version (local only, nothing is sent to anyone):
-   *  - deletes the upstream team contact from every profile (card, or connected contact and its messages);
-   *  - stores a Keyline local name for contacts and groups whose own name carries the upstream brand (for example a directory
-   *    bot or a group joined in an earlier version), so every screen and the database show the Keyline name.
-   * Operator and relay names are not stored by the app: they are shown through KeylineBrand ("Preset relays", "Keyline relay smpN").
+   * Keyline 1.0.5, once per install (local only, nothing is sent):
+   *  - deletes the upstream preset bot chats from every profile (see [deleteUpstreamTeamContacts]);
+   *  - clears the local names that the 1.3.6 .. 1.0.4 brand migration wrote automatically for contacts and groups whose own
+   *    name carries the upstream brand (alias == the old automatic "Keyline" rename of that name). Rewriting other people's
+   *    names was wrong (it turned "Ask <brand> Team" into "Ask Keyline Team"); their names are shown as their owners set them.
+   *    An alias the user typed themselves is never touched.
    */
   suspend fun keylineBrandMigration(rh: Long?) {
     runCatching {
-      var renamed = 0
+      var cleared = 0
       for (u in listUsers(rh)) {
         val userId = u.user.userId
         deleteUpstreamTeamContacts(rh, userId)
@@ -1158,22 +1222,19 @@ object ChatController {
           when (val ci = c.chatInfo) {
             is ChatInfo.Direct -> {
               val p = ci.contact.profile
-              if (p.localAlias.isEmpty() && chat.simplex.common.KeylineBrand.containsBrand(p.displayName + " " + p.fullName) && !isUpstreamTeamContact(ci.contact)) {
-                if (apiSetContactAlias(rh, ci.contact.contactId, chat.simplex.common.KeylineBrand.name(p.displayName)) != null) renamed++
-              }
+              if (isAutoBrandAlias(p.localAlias, p.displayName)) { if (apiSetContactAlias(rh, ci.contact.contactId, "") != null) cleared++ }
             }
             is ChatInfo.Group -> {
               val g = ci.groupInfo
-              if (g.localAlias.isEmpty() && chat.simplex.common.KeylineBrand.containsBrand(g.groupProfile.displayName + " " + g.groupProfile.fullName)) {
-                if (apiSetGroupAlias(rh, g.groupId, chat.simplex.common.KeylineBrand.name(g.groupProfile.displayName)) != null) renamed++
-              }
+              if (isAutoBrandAlias(g.localAlias, g.groupProfile.displayName)) { if (apiSetGroupAlias(rh, g.groupId, "") != null) cleared++ }
             }
             else -> {}
           }
         }
       }
       appPrefs.keylineBrandMigrationDone.set(true)
-      Log.d(TAG, "keylineBrandMigration: done, renamed $renamed")
+      appPrefs.keylineAliasUndoV1.set(true)
+      Log.d(TAG, "keylineBrandMigration 1.0.5: done, cleared $cleared automatic aliases")
       if (chatModel.currentUser.value != null) withContext(Dispatchers.Main) {
         chatModel.chatsContext.updateChats(apiGetChats(rh).filterNot(::isUpstreamTeamPresetCard))
       }
@@ -3605,6 +3666,7 @@ object ChatController {
           chatModel.callManager.reportCallRemoteEnded(invitation = invitation)
         }
         withCall(r, r.contact) { call ->
+          chat.simplex.common.views.call.PcCallHooks.onRemoteEnded?.invoke(call.contact.contactId)
           withBGApi { chatModel.callManager.endCall(call) }
         }
       }
@@ -3846,7 +3908,7 @@ object ChatController {
   }
 
   private fun processCallOffer(r: CR.CallOffer) {
-    val useRelay = appPrefs.webrtcPolicyRelay.get()
+    val useRelay = appPrefs.webrtcPolicyRelay.get() || chat.simplex.common.views.call.PcCallHooks.forceRelay?.invoke() == true // Keyline 1.1.0
     val iceServers = getIceServers()
     chatModel.callCommand.add(WCallCommand.Offer(
       offer = r.offer.rtcSession,
@@ -5680,8 +5742,15 @@ data class KeepAliveOpts(
   val keepCnt: Int // times
 ) {
   companion object {
+    // Keyline 1.1.0: first TCP keepalive after 120 s idle instead of 30 s (each probe wakes the cellular radio). 120 s stays under
+    // the shortest carrier NAT/firewall idle timeout measured across 73 carriers (255 s; Wang et al., SIGCOMM 2011); AT&T documents
+    // 1800 s. Dead connections are still detected within 120 + 4 x 15 s. Users who changed it in Advanced network settings keep theirs.
     val defaults: KeepAliveOpts =
-      KeepAliveOpts(keepIdle = 30, keepIntvl = 15, keepCnt = 4)
+      KeepAliveOpts(keepIdle = 120, keepIntvl = 15, keepCnt = 4)
+    /** Upstream / simplexmq defaultKeepAliveOpts (30/15/4). Builds before 1.1.0 saved these into prefs on any network change. */
+    val upstreamDefaults: KeepAliveOpts = KeepAliveOpts(keepIdle = 30, keepIntvl = 15, keepCnt = 4)
+    /** Keyline 2.0: an exact upstream-default value is moved to Keyline's 120 s; anything else (a user's own choice, or off) is kept. */
+    fun keylineUpgrade(o: KeepAliveOpts?): KeepAliveOpts? = if (o == upstreamDefaults) defaults else o
   }
 }
 
@@ -8988,6 +9057,7 @@ data class AppSettings(
       if (net.socksProxy != null) {
         net = net.copy(socksProxy = networkProxy?.toProxyString())
       }
+      net = net.copy(tcpKeepAlive = KeepAliveOpts.keylineUpgrade(net.tcpKeepAlive)) // Keyline 2.0: imported upstream 30 s -> 120 s
       setNetCfg(net)
     }
     networkProxy?.let { def.networkProxy.set(it) }
@@ -9302,12 +9372,28 @@ fun showClientNoticeAlert(server: String, preset: Boolean, expiresAt: Instant?) 
 /** Keyline 1.0.1: name of the chat-database trigger that stops the core from creating the upstream team card. */
 const val KEYLINE_TEAM_CARD_TRIGGER = "keyline_no_upstream_team_card"
 
-fun isUpstreamTeamPresetCard(chat: Chat): Boolean {
-  val ci = chat.chatInfo as? ChatInfo.Direct ?: return false
-  return isUpstreamTeamContact(ci.contact)
+fun isUpstreamTeamPresetCard(chat: Chat): Boolean = when (val ci = chat.chatInfo) {
+  is ChatInfo.Direct -> isUpstreamTeamContact(ci.contact)
+  // 1.0.5: the business group the upstream team address creates once the card was tapped (the owner's "Ask Keyline Team" chat)
+  is ChatInfo.Group -> isUpstreamPresetGroup(ci.groupInfo)
+  else -> false
 }
+
+/** 1.0.5: a group created from an upstream preset bot address: by the link it was prepared from, or a business chat with the preset avatar. */
+fun isUpstreamPresetGroup(g: GroupInfo): Boolean {
+  if (!chat.simplex.common.PcBranding.KEYLINE) return false
+  val link = g.preparedGroup?.connLinkToConnect
+  if (link != null && (chat.simplex.common.KeylineBrand.isUpstreamBotLink(link.connFullLink) || chat.simplex.common.KeylineBrand.isUpstreamBotLink(link.connShortLink))) return true
+  return g.businessChat != null && chat.simplex.common.KeylineBrand.isUpstreamPresetImage(g.groupProfile.image)
+}
+
+/** 1.0.5: a local alias written by the old automatic brand migration (not typed by the user). */
+fun isAutoBrandAlias(alias: String, name: String): Boolean =
+  alias.isNotEmpty() && alias != name && chat.simplex.common.KeylineBrand.containsBrand(name) && alias == chat.simplex.common.KeylineBrand.legacyRename(name)
 
 fun isUpstreamTeamContact(ct: Contact): Boolean {
   val p = ct.profile
+  val prepared = ct.preparedContact?.connLinkToConnect
+  if (prepared != null && (chat.simplex.common.KeylineBrand.isUpstreamBotLink(prepared.connFullLink) || chat.simplex.common.KeylineBrand.isUpstreamBotLink(prepared.connShortLink))) return true
   return chat.simplex.common.KeylineBrand.isUpstreamTeamContact(p.displayName, p.fullName, p.shortDescr, p.contactLink, p.image)
 }

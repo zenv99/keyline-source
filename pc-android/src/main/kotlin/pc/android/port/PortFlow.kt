@@ -48,10 +48,10 @@ data class PortStep(val id: String, val title: String, val detail: String)
 val PORT_FIELDS = listOf("phoneNumber", "losingCarrier", "accountNumber", "portOutPin", "authorizedName", "serviceAddress", "loaAccepted")
 
 const val LOA_STATEMENT =
-    "I am the account holder, or I am allowed to act for them. I authorize Keyline to ask the current carrier to move this number. Keyline will not send this request to a carrier until a carrier porting connection is configured."
+    "I am the account holder, or I am allowed to act for them. I authorize KeyLine to ask the current carrier to move this number. KeyLine will not send this request to a carrier until a carrier porting connection is configured."
 
 val PORT_TIMELINE = listOf(
-    PortStep("check", "Check the number", "Keyline checks the number, the carrier account, and the port-out PIN before the request is stored."),
+    PortStep("check", "Check the number", "KeyLine checks the number, the carrier account, and the port-out PIN before the request is stored."),
     PortStep("loa", "Letter of authorization", "You accept the letter of authorization. The acceptance is stored with the request."),
     PortStep("submit", "Submit", "You get a port reference as soon as the request is saved."),
     PortStep("carrier", "Carrier processing", "After a carrier porting API is connected, the losing carrier usually takes 1 to 10 business days. Wireless ports are often shorter. Nothing is sent to a carrier before that connection exists."),
@@ -119,7 +119,7 @@ fun nextStepsFor(status: PortStatus, carrierReference: String?): List<String> = 
         "Correct the carrier credentials and submit the saved request again.",
     )
     PortStatus.SAVED -> listOf(
-        "Keep the Keyline port reference.",
+        "Keep the KeyLine port reference.",
         "The request is saved on this device.",
         "It has not been sent to a carrier, because no carrier porting API is configured.",
         "The number stays with the current carrier until a carrier accepts the port.",

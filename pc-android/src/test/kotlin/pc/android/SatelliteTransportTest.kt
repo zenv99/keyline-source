@@ -94,7 +94,7 @@ class SatelliteTransportUiTest {
 
     @Test fun settings_network_opens_tsatellite_setup() {
         rule.setContent { KeylineTheme {
-            ProfileQrSheet(KeylineSamples.me, initialTab = ProfileSheetTab.SETTINGS, onCopy = { _, _ -> }, onShare = {}, onVisibility = {}, onCreateLink = {}, onClose = {},
+            ProfileQrSheet(KeylineSamples.me, initialTab = ProfileSheetTab.SETTINGS, onCopy = { _, _ -> }, onShare = {}, onCreateLink = {}, onClose = {},
                 settings = {
                     var sat by remember { mutableStateOf(false) }
                     if (sat) TSatelliteSetupScreen(onBack = { sat = false }, onOpenEnrollment = {})

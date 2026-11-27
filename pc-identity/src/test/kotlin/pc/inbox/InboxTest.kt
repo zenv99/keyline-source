@@ -78,6 +78,14 @@ class InboxTest {
         assertEquals(inbox.blocked, back.blocked); assertEquals(1, back.reports.size); assertEquals(easy, back.params)
     }
 
+    @Test fun invite_is_single_use_by_default_110() {
+        val inbox = RequestInbox(PowParams.DEFAULT, me = me.publicKey) { now }
+        val inv = Invite.create(me, now); assertEquals(1, inv.maxUses)
+        val parsed = Invite.parseText(inv.toText())!!.second!!
+        assertEquals(RequestInbox.Outcome.ACCEPTED_INVITED, inbox.receive(ContactRequest.createInvited(IdentityKeyPair.generate(), parsed, "B", "", "x", now).encode()).outcome)
+        assertEquals(ContactRequest.Check.BAD_INVITE, inbox.receive(ContactRequest.createInvited(IdentityKeyPair.generate(), parsed, "C", "", "x", now).encode()).check)
+    }
+
     @Test fun invited_contacts_stay_friction_free_strangers_need_no_pow() {
         val inbox = RequestInbox(PowParams.DEFAULT, me = me.publicKey) { now }
         val inv = Invite.create(me, now, maxUses = 2)

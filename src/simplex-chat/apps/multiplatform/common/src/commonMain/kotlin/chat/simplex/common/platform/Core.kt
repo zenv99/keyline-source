@@ -180,6 +180,13 @@ suspend fun initChatController(useKey: String? = null, confirmMigrations: Migrat
       } else {
         chatController.appPrefs.onboardingStage.set(OnboardingStage.Step1_SimpleXInfo)
       }
+    } else if (keylineConsentBlocksStart()) {
+      // KeyLine 2.0: an existing (1.x) install has no consent record yet. The engine stays stopped (no relay, Tor or TURN
+      // contact) until the one-time sheet's "Agree and continue" (keylineStartAfterConsent). Data stays on the phone.
+      chatController.getUserChatData(null)
+      chatModel.localUserCreated.value = true
+      chatModel.chatRunning.value = false
+      keylineChatWaitingForConsent.value = true
     } else if (startChat().await()) {
       val savedOnboardingStage = appPreferences.onboardingStage.get()
       val newStage = if (listOf(OnboardingStage.Step1_SimpleXInfo, OnboardingStage.Step2_CreateProfile).contains(savedOnboardingStage) && chatModel.users.size == 1) {
@@ -246,4 +253,20 @@ fun showStartChatAfterRestartAlert(): CompletableDeferred<Boolean> {
     onDismissRequest = { deferred.complete(false) }
   )
   return deferred
+}
+
+/** KeyLine 2.0: true while an existing install waits for the one-time consent before its chat engine may start. */
+val keylineChatWaitingForConsent = androidx.compose.runtime.mutableStateOf(false)
+
+/** KeyLine 2.0: no consent record = the engine must not start (fresh installs never get here: no profile, no start). */
+fun keylineConsentBlocksStart(): Boolean =
+  chat.simplex.common.PcBranding.KEYLINE && appPlatform.isAndroid && chatController.appPrefs.keylineConsentRecord.get().isNullOrEmpty()
+
+/** KeyLine 2.0: after "Agree and continue" on the 1.x sheet, start the engine the way initChatController would have. */
+suspend fun keylineStartAfterConsent() {
+  if (!keylineChatWaitingForConsent.value) return
+  val user = chatModel.currentUser.value ?: chatController.apiGetActiveUser(null) ?: return
+  keylineChatWaitingForConsent.value = false
+  chatController.startChat(user)
+  platform.androidChatInitializedAndStarted()
 }

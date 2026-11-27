@@ -49,6 +49,9 @@ class PortFlowLogicTest {
 @RunWith(RobolectricTestRunner::class) @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class PortFlowUiTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
+    // Keyline 2.0: Get a number is hidden in the app (KeylineFeatures.GET_A_NUMBER off); these tests still cover the hidden code.
+    @org.junit.Before fun showHiddenGetANumber() { pc.android.KeylineFeatures.getANumberForTests = true }
+    @org.junit.After fun hideGetANumberAgain() { pc.android.KeylineFeatures.getANumberForTests = false }
 
     @Test fun numbers_tab_runs_interactive_port_form() {
         rule.setContent { KeylineTheme { NumbersTab(initialPage = "port") } }

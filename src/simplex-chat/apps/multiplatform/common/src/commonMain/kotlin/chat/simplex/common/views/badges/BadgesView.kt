@@ -13,6 +13,9 @@ import chat.simplex.res.*
 
 @Composable
 fun BadgesView(modalManager: ModalManager, close: () -> Unit) {
+  // Keyline 2.0 (Legal 27 Nov 2026): the upstream paid supporter-badge screens are never shown in Keyline.
+  // Every entry point (badge tap, chat list banners, settings, what's new) goes through here, so the modal closes at once.
+  if (chat.simplex.common.PcBranding.KEYLINE) { LaunchedEffect(Unit) { close() }; return }
   val shownBadge = currentShownBadge()
   val purchaseState = BadgeStore.purchaseState(chatModel.currentUser.value?.userId)
   val unwindToDepth = remember { modalManager.openModalCount() }

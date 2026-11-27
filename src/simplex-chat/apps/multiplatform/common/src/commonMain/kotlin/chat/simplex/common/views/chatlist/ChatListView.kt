@@ -37,6 +37,7 @@ import chat.simplex.common.model.ChatController.appPrefs
 import chat.simplex.common.model.ChatController.stopRemoteHostAndReloadHosts
 import chat.simplex.common.ui.theme.*
 import SectionItemView
+import chat.simplex.common.views.keyline.PcUiHooks
 import chat.simplex.common.views.helpers.*
 import chat.simplex.common.platform.*
 import chat.simplex.common.views.call.Call
@@ -654,31 +655,42 @@ private fun ChatListToolbar(userPickerState: MutableStateFlow<AnimatedViewState>
     },
     title = {
       if (!shouldShowOnboarding()) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DEFAULT_SPACE_AFTER_ICON)) {
+        val largeFont = LocalDensity.current.fontScale >= 1.6f
+        val titleAndStatus: @Composable () -> Unit = {
           Text(
             stringResource(MR.strings.your_chats),
             color = MaterialTheme.colors.onBackground,
             fontWeight = FontWeight.SemiBold,
           )
-          SubscriptionStatusIndicator(
-            click = {
-              ModalManager.start.closeModals()
-              val summary = serversSummary.value
-              ModalManager.start.showModalCloseable(
-                endButtons = {
-                  if (summary != null) {
-                    ShareButton {
-                      val json = Json {
-                        prettyPrint = true
+          val privacy = PcUiHooks.privacyTitle
+          if (privacy != null) {
+            privacy()
+          } else {
+            SubscriptionStatusIndicator(
+              click = {
+                ModalManager.start.closeModals()
+                val summary = serversSummary.value
+                ModalManager.start.showModalCloseable(
+                  endButtons = {
+                    if (summary != null) {
+                      ShareButton {
+                        val json = Json {
+                          prettyPrint = true
+                        }
+                        val text = json.encodeToString(PresentedServersSummary.serializer(), summary)
+                        clipboard.shareText(text)
                       }
-                      val text = json.encodeToString(PresentedServersSummary.serializer(), summary)
-                      clipboard.shareText(text)
                     }
                   }
-                }
-              ) { ServersSummaryView(chatModel.currentRemoteHost.value, serversSummary) }
-            }
-          )
+                ) { ServersSummaryView(chatModel.currentRemoteHost.value, serversSummary) }
+              }
+            )
+          }
+        }
+        if (largeFont) {
+          Column(horizontalAlignment = Alignment.Start) { titleAndStatus() }
+        } else {
+          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DEFAULT_SPACE_AFTER_ICON)) { titleAndStatus() }
         }
       }
     },
@@ -1099,7 +1111,7 @@ private fun BoxScope.ChatList(searchText: MutableState<TextFieldValue>, listStat
       }
     }
     // one slot: an alert about a badge the user paid for outranks the pitch to get one
-    val alert = bannerBadgeAlert()
+    val alert = if (chat.simplex.common.PcBranding.KEYLINE) null else bannerBadgeAlert() // Keyline 2.0: no upstream badge banners
     if (alert != null) {
       item {
         SideEffect { chatModel.chatListBanner = ChatListBanner.BadgeAlert }

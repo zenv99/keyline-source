@@ -72,22 +72,34 @@ class NetworkObserver {
     setNetworkInfo(none)
   }
 
+  // Keyline 2.0 (KeylineWakePolicy): one network wake lock at a time, sized to the reconnect, and flap backoff.
+  private var releaseNetworkLock: () -> Unit = {}
+  private val flapBackoff = chat.simplex.common.NetworkFlapBackoff()
+
   private fun setNetworkInfo(info: UserNetworkInfo) {
-    getWakeLock(timeout = 180000)
-    Log.d(TAG, "Network changed: $info")
+    val viaProxy = runCatching { controller.appPrefs.networkUseSocksProxy.get() }.getOrDefault(false)
+    releaseNetworkLock() // upstream stacked a new 180 s lock on every change
+    val release = getWakeLock(timeout = chat.simplex.common.KeylineWakePolicy.networkLockMs(info.online, viaProxy))
+    releaseNetworkLock = release
+    val backoff = flapBackoff.delayFor(android.os.SystemClock.elapsedRealtime())
+    Log.d(TAG, "Network changed: $info (apply in ${backoff} ms)")
     noNetworkJob.cancel()
     if (info.online) {
-      withBGApi {
+      // a lone change applies at once; only flapping networks wait (only the latest state is applied)
+      noNetworkJob = withBGApi {
+        if (backoff > 0) delay(backoff)
         if (controller.hasChatCtrl() && controller.apiSetNetworkInfo(info)) {
           chatModel.networkInfo.value = info
         }
+        // the lock then runs out on its timeout while the core reconnects (60 s direct, 180 s via Tor)
       }
     } else {
       noNetworkJob = withBGApi {
-        delay(3000)
+        delay(maxOf(chat.simplex.common.KeylineWakePolicy.OFFLINE_REPORT_DELAY_MS, backoff))
         if (controller.hasChatCtrl() && controller.apiSetNetworkInfo(info)) {
           chatModel.networkInfo.value = info
         }
+        release() // offline: nothing to reconnect, so no reason to keep the CPU awake
       }
     }
   }

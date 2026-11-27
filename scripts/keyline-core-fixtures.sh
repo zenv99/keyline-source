@@ -7,7 +7,7 @@
 #      profiles with the links exactly as the app hands them to the core:   keyline-core-fixtures.sh connect
 # Needs: sudo (unshare -mn), curl.
 set -euo pipefail
-WORK=${WORK:-/tmp/keyline-core-fixtures}
+WORK=${WORK:-$PWD/keyline-core-work}
 MP=$(cd "$(dirname "$0")/../src/simplex-chat/apps/multiplatform" && pwd)
 FIX=$MP/android/src/test/resources/keyline-core-fixtures
 mkdir -p "$WORK"; cd "$WORK"

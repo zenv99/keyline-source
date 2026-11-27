@@ -58,6 +58,10 @@ fun BadgeExplanation(result: BadgeResult, contactName: String, verifiedOn: Strin
             Spacer(Modifier.width(12.dp)); Text(BadgeEngine.Copy.badgeLabel(result), style = MaterialTheme.typography.headlineSmall, color = c)
         }
         Text(BadgeEngine.Copy.sentence(result, contactName), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("pc-badge-sentence"))
+        // Keyline 1.0.5: every reason behind the verdict (existing Copy.reason text), so nothing is hidden behind one sentence.
+        BadgeEngine.Copy.reasonLines(result, contactName).forEachIndexed { i, line ->
+            Text("• $line", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("pc-badge-reason-$i"))
+        }
     }
 }
 

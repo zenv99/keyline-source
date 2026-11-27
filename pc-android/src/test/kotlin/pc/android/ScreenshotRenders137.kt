@@ -23,8 +23,8 @@ import java.io.File
 object Demo137 {
     // A made-up one-time invitation in Keyline form (random-looking, not a real link).
     const val ONE_TIME_LINK = "https://keyline.tech/c#i/demo-only-7Qx2Lm9ZpR4tW8vK1nB6yH3jF5sD0aGc"
-    val me = MeUi("Maya Demo", "@maya.demo", "+0 1111 2222 3333 4444", ONE_TIME_LINK)
-    val settings = SettingsUi("Maya Demo", "@maya.demo", ProfileVisibility.PUBLIC, null, NotifChoice.INSTANT, "Recommended: 2 relay operators", "Keyline 1.3.7")
+    val me = MeUi("Maya Demo", "ID +0 1111 2222 3333 4444", "+0 1111 2222 3333 4444", ONE_TIME_LINK)
+    val settings = SettingsUi("Maya Demo", "ID +0 1111 2222 3333 4444", null, NotifChoice.INSTANT, "Recommended: 2 relay operators", "KeyLine 1.3.7")
 }
 
 /** Keyline 1.3.7 renders (same Robolectric NATIVE method as the 1.3.6 screens). Written only when PC_SCREENSHOT_DIR is set. */
@@ -47,18 +47,19 @@ class ScreenshotRenders137 {
     }
     private fun back() = rule.runOnIdle { rule.activity.onBackPressedDispatcher.onBackPressed() }
 
-    @Test fun s01_settings_edit_username() { set { KeylineTheme { KeylineSettingsTab(Demo137.settings, SettingsActions(onUsername = {})) } }
-        rule.onNodeWithText("Edit username").assertExists(); capture("1.3.7-01-settings-edit-username") }
+    // s01 (Settings -> Edit username): retired by the owner 27 Nov 2026 (usernames removed in 1.1.0).
+    @Test fun s01_settings_no_username_row() { set { KeylineTheme { KeylineSettingsTab(Demo137.settings, SettingsActions()) } }
+        rule.onNodeWithText("Edit username").assertDoesNotExist(); rule.onNodeWithText("Public profile").assertDoesNotExist() }
 
-    @Test fun s02_settings_aplus_row() { set { KeylineTheme { KeylineSettingsTab(Demo137.settings, SettingsActions(onUsername = {})) } }
+    @Test fun s02_settings_aplus_row() { set { KeylineTheme { KeylineSettingsTab(Demo137.settings, SettingsActions()) } }
         rule.onNodeWithTag("kl-set-aplus-social", useUnmergedTree = true).performScrollTo(); capture("1.3.7-02-settings-aplus-social-row") }
 
     @Test fun s03_backup() { set { KeylineTheme { KeylineBackupScreen("", "", {}, {}, onSave = {}, onBack = {}) } }; capture("1.3.7-03-backup") }
 
-    @Test fun s04_invite_qr_onetime() { set { KeylineTheme { ProfileQrSheet(Demo137.me, onCopy = { _, _ -> }, onShare = {}, onVisibility = {}, onCreateLink = {}, onClose = {}) {} } }
+    @Test fun s04_invite_qr_onetime() { set { KeylineTheme { ProfileQrSheet(Demo137.me, onCopy = { _, _ -> }, onShare = {}, onCreateLink = {}, onClose = {}) {} } }
         runCatching { rule.onNodeWithTag("kl-onetime-hint", useUnmergedTree = true).performScrollTo() }; capture("1.3.7-04-invite-qr-one-time") }
 
-    @Test fun s05_already_used() { set { KeylineTheme { UsedInviteDialog(onDismiss = {}, onSearchUsername = {}) } }
+    @Test fun s05_already_used() { set { KeylineTheme { UsedInviteDialog(onDismiss = {}) } }
         rule.onNodeWithText("This invite was already used").assertExists(); capture("1.3.7-05-invite-already-used") }
 
     /** Home with the same back wiring as the app (HomeHost tab handler + ModalManager-style modal handler on top). */
@@ -71,7 +72,7 @@ class ScreenshotRenders137 {
             numbers = { NumbersTab() }, contacts = { query -> ContactsTab(DemoRows.contacts, query) }, settings = {})
         if (profile) {
             androidx.activity.compose.BackHandler { profile = false }
-            ProfileQrSheet(Demo137.me, onCopy = { _, _ -> }, onShare = {}, onVisibility = {}, onCreateLink = {}, onClose = { profile = false }) {}
+            ProfileQrSheet(Demo137.me, onCopy = { _, _ -> }, onShare = {}, onCreateLink = {}, onClose = { profile = false }) {}
         }
     }
 

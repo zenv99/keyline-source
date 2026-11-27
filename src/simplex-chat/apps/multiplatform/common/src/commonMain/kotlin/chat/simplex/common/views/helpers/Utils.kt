@@ -607,12 +607,12 @@ fun UriHandler.openVerifiedSimplexUri(uri: String) {
 
 fun uriCreateOrNull(uri: String) = try { URI.create(uri) } catch (e: Exception) { null }
 
-fun UriHandler.openUriCatching(uri: String) {
+fun UriHandler.openUriCatching(uri: String, keylineHelpRedirect: Boolean = true) {
   // Keyline connection links open the connect flow in the app, not the browser.
   if (chat.simplex.common.KeylineLinks.isKeylineConnLink(uri)) { openVerifiedSimplexUri(chat.simplex.common.KeylineLinks.toCore(uri)); return }
   try {
     // Keyline: upstream docs / blog / help / crowdfunding pages open keyline.tech; connection links are unchanged.
-    openUri(chat.simplex.common.KeylineBrand.helpLink(uri))
+    openUri(if (keylineHelpRedirect) chat.simplex.common.KeylineBrand.helpLink(uri) else uri)
   } catch (e: Exception/*ActivityNotFoundException*/) {
     Log.e(TAG, e.stackTraceToString())
   }
@@ -620,7 +620,8 @@ fun UriHandler.openUriCatching(uri: String) {
 
 fun UriHandler.openExternalLink(link: String) {
   val uriHandler = this
-  val uri = chat.simplex.common.KeylineBrand.helpLink(link)
+  // Keyline 1.0.5: a link inside a message opens where its sender pointed it (no redirect of upstream pages to keyline.tech).
+  val uri = link
   if (chat.simplex.common.KeylineLinks.isKeylineConnLink(uri)) {
     uriHandler.openVerifiedSimplexUri(chat.simplex.common.KeylineLinks.toCore(uri))
   } else if (uri.startsWith("https://simplex.chat/contact#") || (uri.startsWith("https://smp") && ".simplex.im/a#" in uri)) {
@@ -630,7 +631,7 @@ fun UriHandler.openExternalLink(link: String) {
       title = generalGetString(MR.strings.open_external_link_title),
       text = displayedUri(uri),
       confirmText = generalGetString(MR.strings.open_verb),
-      onConfirm = { uriHandler.openUriCatching(uri) },
+      onConfirm = { uriHandler.openUriCatching(uri, keylineHelpRedirect = false) },
       parseHtml = false
     )
   }

@@ -26,7 +26,7 @@ class MayaTravelEsimCopyTest {
         assertEquals("Travel eSIM", MayaTravelEsim.PILL)
         assertFalse(MayaTravelEsim.PILL.contains("Affiliate"))
         assertTrue(MayaTravelEsim.CARD_LINE.contains("Data-only"))
-        assertTrue(MayaTravelEsim.CARD_LINE.contains("Sold by Maya Mobile, not by Keyline"))
+        assertTrue(MayaTravelEsim.CARD_LINE.contains("Sold by Maya Mobile, not by KeyLine"))
         assertFalse(MayaTravelEsim.CARD_LINE.contains("commission"))
         assertFalse(MayaTravelEsim.CARD_LINE.contains("Affiliate link"))
         assertFalse(MayaTravelEsim.CARD_LINE.contains("SimpleX"))
@@ -37,6 +37,9 @@ class MayaTravelEsimCopyTest {
 @RunWith(RobolectricTestRunner::class) @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class MayaTravelEsimUiTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
+    // Keyline 2.0: Get a number is hidden in the app (KeylineFeatures.GET_A_NUMBER off); these tests still cover the hidden code.
+    @org.junit.Before fun showHiddenGetANumber() { pc.android.KeylineFeatures.getANumberForTests = true }
+    @org.junit.After fun hideGetANumberAgain() { pc.android.KeylineFeatures.getANumberForTests = false }
 
     @Test fun numbers_tab_shows_both_esim_cards() {
         rule.setContent { KeylineTheme { NumbersTab() } }

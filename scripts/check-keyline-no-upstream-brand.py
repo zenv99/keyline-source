@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import os
 """Keyline 1.3.7 brand guard: fail the build if the upstream brand ("SimpleX", "Simple X", any case) is user-visible
 anywhere outside Settings → Legal.
 
@@ -22,7 +21,7 @@ from pathlib import Path
 BRAND = re.compile(r"simple\s?x", re.I)
 ROOT = Path(__file__).resolve().parents[1]
 MP = ROOT / "src/simplex-chat/apps/multiplatform"
-AAPT2 = sorted(glob.glob((Path(os.environ.get("ANDROID_HOME", "/opt/android-sdk")) / "build-tools/*/aapt2").as_posix()))[-1:]
+AAPT2 = sorted(glob.glob(__import__("os").path.join(__import__("os").environ.get("ANDROID_HOME", ""), "build-tools/*/aapt2")))[-1:]
 
 # (file name, substring of the literal) -> reason
 ALLOW = {
@@ -30,17 +29,44 @@ ALLOW = {
     ("KeylineTabs.kt", "SimpleX relays (preset operator)"): "Settings → Legal: preset operator attribution",
     ("WhatsNewView.kt", ""): "upstream release notes / crowdfunding: never shown, shouldShowWhatsNew and shouldShowInvest return false when PcBranding.KEYLINE",
     ("SimpleXAPI.kt", "SimpleX Chat"): "ServerOperator.sampleData1: compose preview / test sample, never drawn in the app",
+    ("SecurityBadge.kt", "SimpleX Chat relay (third party)"): "Legal ruling 1.0.5: in-call badge names the WebRTC relay operator (third party)",
+    ("KeylineCorrection.kt", ""): "Legal 27 Nov 2026: the one-time correction about the upstream support chat must name SimpleX Chat",
+    # KeyLine 2.0 (27 Nov 2026): this exact notice line, on the consent screen and at the top of Settings → Legal / About
+    ("KeylineConsent.kt", "KeyLine is an app for using the SimpleX network."): "2.0 notice line (consent, Legal, About), exact string only",
+    ("KeylineConsent.kt", "the app connects to relay servers run by third parties (SimpleX Chat Ltd and Flux), not by KeyLine."): "14.1 Legal consent copy (legal-2.0/consent.txt A): names the relay operators",
 }
+# 1.0.5 (Legal 27 Nov): string values the old blanket rebrand had turned into FALSE Keyline claims (Trail of Bits audit,
+# crowdfunding / investment, supporter badges, network governance) are restored to the upstream wording in every locale.
+# They belong to upstream screens Keyline never shows (What's new, invest, badge purchase, gated by PcBranding.KEYLINE);
+# the two reachable badge alerts use Keyline's own neutral text instead.
+RESTORED_UPSTREAM_KEYS = ["v4_2_security_assessment_desc", "v6_1_better_security_descr", "v6_5_non_profit_governance_descr", "badge_invested",
+    "settings_section_title_support", "invest_banner_title", "invest_settings_title", "badge_supports_simplex", "badge_supported_simplex",
+    "badges_support_simplex_title", "badges_banner_title", "badges_banner_dismiss_message", "badges_larger_files_longer", "v7_1_invest", "v7_1_supporter_badge_get",
+    # Keyline 2.0 (Legal, 27 Nov 2026): the relay help text under Always use relay must name the relay operator
+    "keyline_relay_help"]
+
+def restored_values() -> set[str]:
+    vals: set[str] = set()
+    inner = ROOT / "src/simplex-chat"
+    for p in sorted(glob.glob(str(MP / "common/src/commonMain/moko-resources/*/strings.xml"))):
+        raw = Path(p).read_text(encoding="utf-8", errors="replace")
+        for k in RESTORED_UPSTREAM_KEYS:
+            m = re.search(r'<string name="%s"[^>]*>([\s\S]*?)</string>' % k, raw)
+            if m: vals.add(re.sub(r"\s+", " ", m.group(1)).strip())
+    return vals
 # dex string literals allowed (same reasons as above)
 DEX_ALLOW_SUBSTR = [
-    "SimpleX Chat Ltd and contributors", "modified version of the SimpleX Chat app", "SimpleX relays (preset operator)",
+    "SimpleX Chat Ltd and contributors", "Based on SimpleX Chat, copyright SimpleX Chat Ltd, licensed AGPLv3. Not affiliated with or endorsed by SimpleX Chat Ltd.", "SimpleX Chat relay (third party)", "modified version of the SimpleX Chat app", "SimpleX relays (preset operator)",
     "Operated by SimpleX Chat Ltd", "perated by SimpleX Chat Ltd",
     # WhatsNewView crowdfunding block (never shown in Keyline)
     "SimpleX users have been more than doubling", "Developers already bet on SimpleX", "Every service developers build on SimpleX",
     "SimpleX Chat plans to earn", "make SimpleX Chat and network profitable", "Own a part of", "or ask SimpleX team",
+    # Legal 27 Nov 2026 correction notice (KeylineCorrection.kt)
+    "relay servers run by third parties (SimpleX Chat Ltd and Flux), not by KeyLine.",  # 2.0 consent (Legal)
+    "carried over from SimpleX Chat", "SimpleX Chat's own fundraising", "SimpleX Chat's support team", "endorsed by SimpleX Chat Ltd",
 ]
 # exact dex literals allowed: the Settings → Legal credits title (KeylineTabsKt.OPEN_SOURCE_CREDITS)
-DEX_ALLOW_EXACT = {"SimpleX Chat"}
+DEX_ALLOW_EXACT = {"SimpleX Chat", "KeyLine is an app for using the SimpleX network."}  # 2.0 notice line, exact
 CODE_IDENT = re.compile(r"^[A-Za-z0-9_$.:/\\-]*$")  # identifiers, keys, schemes, paths: no spaces
 
 def allowed(fname: str, lit: str) -> bool:
@@ -49,6 +75,13 @@ def allowed(fname: str, lit: str) -> bool:
 def strip_kotlin_comments(t: str) -> str:
     t = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), t, flags=re.S)
     return "\n".join(re.sub(r"(?<![:\"])//.*$", "", l) for l in t.splitlines())
+
+# KeyLine 2.0 (27 Nov 2026: "everything changes to KeyLine"): the old spelling must not be user-visible anywhere.
+# Capital K + lowercase "line" as a word; identifiers (KeylineTabs), pref keys (KeylineKeepAlive120Migrated), keyline.tech
+# and keyline-2.0-*.apk do not match.
+OLD_NAME = re.compile(r"(?<![A-Za-z0-9_./:@${])Keyline(?![A-Za-z0-9_])|(?<=\\[nt])Keyline(?![A-Za-z0-9_])")  # ASCII boundaries: "Keylineについて" counts; so does "\nKeyline" (escaped newline)
+# dex literals from libraries, not KeyLine UI: androidx CoordinatorLayout's "Keyline index N not found" log message
+DEX_OLD_NAME_ALLOW = {"Keyline index "}
 
 WORD_BRAND = re.compile(r"(?<![\w./:@$-])simple\s?x(?![\w./:@-])", re.I)
 
@@ -67,6 +100,10 @@ def scan_sources() -> list[str]:
              sorted(glob.glob(str(ROOT / "pc-android/src/main/res/values*/strings.xml"))):
         raw = re.sub(r"<!--.*?-->", "", Path(p).read_text(encoding="utf-8", errors="replace"), flags=re.S)
         for m in re.finditer(r'<(string|item)\b([^>]*)>([\s\S]*?)</\1>', raw):
+            if any(f'name="{k}"' in m.group(2) for k in RESTORED_UPSTREAM_KEYS):
+                continue
+            if OLD_NAME.search(m.group(3)):
+                hits.append(f"{p}:{raw[:m.start()].count(chr(10)) + 1}: resource value shows the old name Keyline (use KeyLine): {re.sub(r'\s+', ' ', m.group(3))[:140]}")
             if BRAND.search(m.group(3)):
                 line = raw[:m.start()].count("\n") + 1
                 hits.append(f"{p}:{line}: resource value shows the brand: {re.sub(r'\\s+', ' ', m.group(3))[:140]}")
@@ -83,19 +120,38 @@ def scan_sources() -> list[str]:
                     continue
                 for m in lit_re.finditer(line):
                     lit = m.group(1)
+                    if OLD_NAME.search(lit):
+                        hits.append(f"{p}:{i}: Kotlin literal shows the old name Keyline (use KeyLine): {lit[:140]}")
                     if looks_visible(lit) and not allowed(p.name, lit):
                         hits.append(f"{p}:{i}: Kotlin literal shows the brand: {lit[:140]}")
+    # 3. KeyLine 2.0: launcher label / manifest labels, the app_name placeholder, bundled text assets
+    for p in [MP / "android/src/main/AndroidManifest.xml", ROOT / "pc-android/src/main/AndroidManifest.xml"]:
+        raw = re.sub(r"<!--.*?-->", "", p.read_text(encoding="utf-8"), flags=re.S)
+        for m in re.finditer(r'android:label="([^"]*)"', raw):
+            if OLD_NAME.search(m.group(1)): hits.append(f"{p}: android:label shows the old name Keyline: {m.group(1)}")
+    for l in (MP / "android/build.gradle.kts").read_text(encoding="utf-8").splitlines():
+        if 'manifestPlaceholders["app_name"]' in l and OLD_NAME.search(l): hits.append(f"android/build.gradle.kts: app_name shows the old name Keyline: {l.strip()}")
+    for p in sorted((ROOT / "pc-android/src/main/assets").rglob("*")):
+        if p.suffix in (".txt", ".json", ".html"):
+            for i, l in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+                if OLD_NAME.search(l) and '"comment"' not in l: hits.append(f"{p}:{i}: bundled text shows the old name Keyline: {l.strip()[:120]}")
     return hits
 
 def scan_apk(apk: Path) -> list[str]:
     hits: list[str] = []
     if not apk.exists():
         return [f"APK missing: {apk}"]
+    # aapt2 prints 4-byte characters (emoji) as replacement bytes, so compare without them
+    def norm(x: str) -> str: return re.sub(r"\s+", " ", re.sub(r"[\ufffd\U00010000-\U0010ffff]", "", x)).strip()
+    allowed_vals = {norm(v.replace("\\'", "'").replace("&amp;", "&")) for v in restored_values()}
     if AAPT2:
         out = subprocess.run([AAPT2[0], "dump", "strings", str(apk)], capture_output=True).stdout.decode("utf-8", "replace")
         for l in out.splitlines():
             v = l.split(" : ", 1)[-1]
-            if BRAND.search(v) and not CODE_IDENT.match(v.strip()):
+            vn = norm(v)
+            if OLD_NAME.search(v):
+                hits.append(f"{apk}: resources.arsc shows the old name Keyline (use KeyLine): {v[:140]}")
+            if BRAND.search(v) and not CODE_IDENT.match(v.strip()) and not any(vn == a or vn in a or a in vn for a in allowed_vals if len(a) > 8):
                 hits.append(f"{apk}: resources.arsc shows the brand: {v[:140]}")
     with zipfile.ZipFile(apk) as z:
         for n in z.namelist():
@@ -103,6 +159,8 @@ def scan_apk(apk: Path) -> list[str]:
             if n.endswith(".dex"):
                 for s in re.findall(rb"[\x20-\x7e]{6,}", data):
                     t = s.decode("ascii", "ignore")
+                    if " " in t and OLD_NAME.search(t) and t not in DEX_OLD_NAME_ALLOW and not re.search(r"https?://", t):
+                        hits.append(f"{apk}: {n} UI literal shows the old name Keyline (use KeyLine): {t[:140]}")
                     if " " in t and WORD_BRAND.search(t) and t not in DEX_ALLOW_EXACT and t[1:] not in DEX_ALLOW_EXACT \
                             and not any(a in t for a in DEX_ALLOW_SUBSTR) \
                             and not re.search(r"https?://|cannot be cast|data-simplex|Simplex service (created|destroyed)", t):
@@ -111,6 +169,8 @@ def scan_apk(apk: Path) -> list[str]:
                 for needle in (b"Ask SimpleX Team", b"\x00SimpleX links\x00", b"Send questions about SimpleX Chat app"):
                     if needle in data:
                         hits.append(f"{apk}: {n} still contains core display string {needle!r}")
+            elif n == "assets/keyline-licenses.txt":
+                pass  # Legal review: "View full licenses", opened only from Settings → Legal (the AGPL/third-party notices must name upstream)
             elif n.startswith("assets/") and n.endswith((".html", ".json", ".txt")):
                 t = data.decode("utf-8", "ignore")
                 for m in re.finditer(r">([^<]*)<", t):

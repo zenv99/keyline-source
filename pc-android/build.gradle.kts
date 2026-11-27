@@ -13,6 +13,10 @@ android {
     defaultConfig {
         minSdk = 26
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Paid/affiliate URLs on Get connected. ON (27 Nov 2026: "Yes, turn on Get connected in the
+        // next public build"), debug and release. Off only for a build made with -PkeylinePaidLinks=false.
+        val paidLinks = project.findProperty("keylinePaidLinks")?.toString() != "false"
+        buildConfigField("boolean", "KEYLINE_PAID_LINKS", if (paidLinks) "true" else "false")
     }
     sourceSets["main"].java.srcDirs("src/main/kotlin", "../pc-identity/src/main/kotlin")
     // Withdrawn Keyline-sold number plans: test-only, never compiled into the customer APK. See docs/internal/legacy-plans.md.
@@ -26,7 +30,7 @@ android {
 
     compileOptions { sourceCompatibility = JavaVersion.VERSION_11; targetCompatibility = JavaVersion.VERSION_11 }
     kotlinOptions { jvmTarget = "11" }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     testOptions { unitTests.isIncludeAndroidResources = true }
     packaging { resources { excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "META-INF/versions/9/OSGI-INF/MANIFEST.MF") } }
 }
@@ -75,6 +79,6 @@ listOf("debugUnitTestRuntimeClasspath", "releaseUnitTestRuntimeClasspath").forEa
 // Fails the unit-test run if customer-visible strings contain banned Plus / price / SimpleX-menu phrases.
 tasks.register<Exec>("checkKeylineCustomerStrings") {
     workingDir = rootProject.projectDir // apps/multiplatform
-    commandLine("python3", file("REPO_ROOT_SCRIPTS_PLACEHOLDER/check-keyline-customer-strings.py").absolutePath, "--skip-apk")
+    commandLine("python3", file("../scripts/check-keyline-customer-strings.py").absolutePath, "--skip-apk")
 }
 tasks.matching { it.name.startsWith("test") }.configureEach { dependsOn("checkKeylineCustomerStrings") }

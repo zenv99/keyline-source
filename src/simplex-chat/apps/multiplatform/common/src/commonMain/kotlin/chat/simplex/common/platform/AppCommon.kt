@@ -44,8 +44,41 @@ class FifoQueue<E>(private var capacity: Int) : LinkedList<E>() {
   }
 }
 
+/**
+ * Keyline 2.0: builds before 1.1.0 (and upstream) saved keepalive 30/15/4 into prefs whenever any network setting was written
+ * (e.g. the 1.0.5 Tor default on first start), so an upgraded phone kept sending 30 s to the core although the default is 120 s.
+ * Runs once; a value the user picked themselves (anything but exactly 30/15/4) is kept.
+ */
+fun keylineMigrateKeepAlive(prefs: AppPreferences = ChatController.appPrefs) {
+  if (prefs.keylineKeepAlive120Migrated.get()) return
+  val stored = KeepAliveOpts(prefs.networkTCPKeepIdle.get(), prefs.networkTCPKeepIntvl.get(), prefs.networkTCPKeepCnt.get())
+  val upgraded = KeepAliveOpts.keylineUpgrade(stored)
+  if (upgraded != null && upgraded != stored) {
+    prefs.networkTCPKeepIdle.set(upgraded.keepIdle); prefs.networkTCPKeepIntvl.set(upgraded.keepIntvl); prefs.networkTCPKeepCnt.set(upgraded.keepCnt)
+  }
+  prefs.keylineKeepAlive120Migrated.set(true)
+}
+
+/** Keyline 2.0: relay default for an install. Returns the value to write, or null to leave the setting alone. */
+fun keylineRelayMigrationValue(appRanBefore: Boolean, relayStored: Boolean): Boolean? =
+  if (appRanBefore && !relayStored) true else null
+
+/**
+ * Keyline 2.0: Always use relay is OFF by default for new installs. An install that already ran (so it already has a profile)
+ * and never touched the setting was relayed under the old default (true), so it is written as true once: nobody is silently
+ * moved to direct calls. Runs before the version-code loop below, which is what marks an install as "ran before".
+ */
+fun keylineMigrateRelayDefault(prefs: AppPreferences = ChatController.appPrefs) {
+  if (prefs.keylineRelayDefaultMigrated.get()) return
+  keylineRelayMigrationValue(appRanBefore = prefs.lastMigratedVersionCode.get() > 0, relayStored = prefs.webrtcPolicyRelayStored())
+    ?.let { prefs.webrtcPolicyRelay.set(it) }
+  prefs.keylineRelayDefaultMigrated.set(true)
+}
+
 // LALAL VERSION CODE
 fun runMigrations() {
+  runCatching { keylineMigrateKeepAlive() }
+  runCatching { keylineMigrateRelayDefault() }
   val lastMigration = ChatController.appPrefs.lastMigratedVersionCode
   if (lastMigration.get() < BuildConfigCommon.ANDROID_VERSION_CODE) {
     while (true) {

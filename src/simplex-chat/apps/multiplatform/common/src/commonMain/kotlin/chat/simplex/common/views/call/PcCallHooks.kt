@@ -17,4 +17,14 @@ object PcCallHooks {
   var onAnswer: ((CR.CallAnswer) -> Boolean)? = null
   /** Call ended locally or remotely. */
   var onEnded: ((Call) -> Unit)? = null
+  /** Keyline 1.1.0: the user placed a call (contactId, media). Lets private calls start Tor while the other phone rings. */
+  var onOutgoing: ((Long, CallMediaType) -> Unit)? = null
+  /** Keyline 1.0.5: the other side ended the call (CR.CallEnded), called before onEnded. contactId. */
+  var onRemoteEnded: ((Long) -> Unit)? = null
+  /** Keyline 1.1.0: true = WebRTC calls must use the relay (Extra security: Tor on), whatever the relay preference says. */
+  var forceRelay: (() -> Boolean)? = null
+  /** Keyline 2.0: VPN on the active network (TRANSPORT_VPN): true / false, or null when Android can't tell. */
+  var vpnOn: (() -> Boolean?)? = null
+  /** Keyline 2.0: Settings → Calls status line under Always use relay (the privacy VPN row, same tone as the home chip). */
+  var relayStatusLine: (@androidx.compose.runtime.Composable () -> Unit)? = null
 }

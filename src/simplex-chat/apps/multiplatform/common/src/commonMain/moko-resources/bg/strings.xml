@@ -9,7 +9,7 @@
     <string name="button_add_welcome_message">Добави съобщение при посрещане</string>
     <string name="v5_1_self_destruct_passcode_descr">Всички данни се изтриват при въвеждане.</string>
     <string name="abort_switch_receiving_address">Откажи смяна на адрес</string>
-    <string name="learn_more_about_address">Повече за Keyline адреса</string>
+    <string name="learn_more_about_address">Повече за KeyLine адреса</string>
     <string name="users_delete_all_chats_deleted">Всички чатове и съобщения ще бъдат изтрити - това не може да бъде отменено!</string>
     <string name="above_then_preposition_continuation">по-горе, тогава:</string>
     <string name="color_primary">Акцент</string>
@@ -32,10 +32,10 @@
     <string name="abort_switch_receiving_address_desc">Промяната на адреса ще бъде прекъсната. Ще се използва старият адрес за получаване.</string>
     <string name="accept_contact_button">Приеми</string>
     <string name="accept_contact_incognito_button">Приеми инкогнито</string>
-    <string name="about_simplex_chat">За Keyline</string>
+    <string name="about_simplex_chat">За KeyLine</string>
     <string name="smp_servers_add_to_another_device">Добави към друго устройство</string>
     <string name="network_settings">Разширени мрежови настройки</string>
-    <string name="about_simplex">За Keyline</string>
+    <string name="about_simplex">За KeyLine</string>
     <string name="accept">Приеми</string>
     <string name="accept_call_on_lock_screen">Приеми</string>
     <string name="all_app_data_will_be_cleared">Всички данни от приложението бяха изтрити.</string>
@@ -47,7 +47,7 @@
     <string name="accept_feature">Приеми</string>
     <string name="color_primary_variant">Допълнителен акцент</string>
     <string name="v4_2_group_links_desc">Админите могат да създадат линкове за присъединяване към групи.</string>
-    <string name="open_simplex_chat_to_accept_call">Отворете Keyline, за да приемете повикването</string>
+    <string name="open_simplex_chat_to_accept_call">Отворете KeyLine, за да приемете повикването</string>
     <string name="v4_6_audio_video_calls_descr">Поддръжка на bluetooth и други подобрения.</string>
     <string name="relay_server_protects_ip">Relay сървърът защитава вашия IP адрес, но може да наблюдава продължителността на разговора.</string>
     <string name="periodic_notifications_desc">Приложението изтегля нови съобщения периодично - това използва няколко процента от батерията на ден. Приложението не използва push известия — данни от вашето устройство не се изпращат до сървърите.</string>
@@ -103,7 +103,7 @@
     <string name="callstatus_calling">повикване…</string>
     <string name="notifications_mode_service_desc">Услугата във фонов режим винаги работи – известията ще се показват веднага щом съобщенията са налични.</string>
     <string name="it_can_disabled_via_settings_notifications_still_shown"><![CDATA[<b>Може да бъде деактивирано през настройките</b> – известията ще продължат да се показват, докато приложението работи.]]></string>
-    <string name="ntf_channel_calls">Keyline разговори</string>
+    <string name="ntf_channel_calls">KeyLine разговори</string>
     <string name="notifications_mode_periodic">Започва периодично</string>
     <string name="database_initialization_error_title">Базата данни не може да се стартира</string>
     <string name="notification_preview_somebody">Контактът е скрит:</string>
@@ -209,9 +209,9 @@
     <string name="chat_is_stopped_indication">Чатът е спрян</string>
     <string name="v4_4_verify_connection_security_desc">Сравнете кодовете за сигурност с вашите контакти.</string>
     <string name="self_destruct_passcode_enabled">Кодът за достъп за самоунищожение е активиран!</string>
-    <string name="auth_device_authentication_is_disabled_turning_off">Идентификацията на устройството е деактивирано. Изключване на Keyline заключване.</string>
-    <string name="auth_device_authentication_is_not_enabled_you_can_turn_on_in_settings_once_enabled">Идентификацията на устройството не е активирана. Можете да включите Keyline заключване през Настройки, след като активирате идентификацията на устройството.</string>
-    <string name="auth_simplex_lock_turned_on">Keyline заключване е включено</string>
+    <string name="auth_device_authentication_is_disabled_turning_off">Идентификацията на устройството е деактивирано. Изключване на KeyLine заключване.</string>
+    <string name="auth_device_authentication_is_not_enabled_you_can_turn_on_in_settings_once_enabled">Идентификацията на устройството не е активирана. Можете да включите KeyLine заключване през Настройки, след като активирате идентификацията на устройството.</string>
+    <string name="auth_simplex_lock_turned_on">KeyLine заключване е включено</string>
     <string name="connection_error_auth">Грешка при свързване</string>
     <string name="display_name_connecting">свързване…</string>
     <string name="switch_receiving_address">Промени адреса за получаване</string>
@@ -258,12 +258,12 @@
     <string name="la_no_app_password">Приложението няма kод за достъп</string>
     <string name="la_lock_mode_passcode">Въвеждане на код за достъп</string>
     <string name="la_change_app_passcode">Промени kодa за достъп</string>
-    <string name="la_lock_mode">Режим на Keyline заключване</string>
+    <string name="la_lock_mode">Режим на KeyLine заключване</string>
     <string name="la_lock_mode_system">Системна идентификация</string>
-    <string name="auth_disable_simplex_lock">Деактивирай Keyline заключване</string>
-    <string name="auth_enable_simplex_lock">Активирай Keyline заключване</string>
-    <string name="lock_not_enabled">Keyline заключване не е активирано!</string>
-    <string name="you_can_turn_on_lock">Можете да включите Keyline заключване през Настройки.</string>
+    <string name="auth_disable_simplex_lock">Деактивирай KeyLine заключване</string>
+    <string name="auth_enable_simplex_lock">Активирай KeyLine заключване</string>
+    <string name="lock_not_enabled">KeyLine заключване не е активирано!</string>
+    <string name="you_can_turn_on_lock">Можете да включите KeyLine заключване през Настройки.</string>
     <string name="auth_confirm_credential">Потвърдете вашите идентификационни данни</string>
     <string name="your_chats">Чатове</string>
     <string name="chat_with_developers"></string>
@@ -281,7 +281,7 @@
     <string name="connection_request_sent">Заявката за връзка е изпратена!</string>
     <string name="smp_servers_check_address">Проверете адреса на сървъра и опитайте отново.</string>
     <string name="clear_verification">Изчисти проверката</string>
-    <string name="chat_lock">Keyline заключване</string>
+    <string name="chat_lock">KeyLine заключване</string>
     <string name="chat_console">Конзола</string>
     <string name="network_session_mode_user">Чат профил</string>
     <string name="configure_ICE_servers">Конфигурирай ICE сървъри</string>
@@ -349,7 +349,7 @@
     <string name="theme_dark">Тъмна</string>
     <string name="chat_preferences_default">по подразбиране (%s)</string>
     <string name="theme_light">Светла</string>
-    <string name="theme_simplex">Keyline</string>
+    <string name="theme_simplex">KeyLine</string>
     <string name="theme_system">Системна</string>
     <string name="theme">Тема</string>
     <string name="contact_preferences">Настройки за контакт</string>
@@ -388,7 +388,7 @@
     <string name="continue_to_next_step">Продължи</string>
     <string name="core_version">Версия на ядрото: v%s</string>
     <string name="create_address">Създай адрес</string>
-    <string name="create_simplex_address">Създай Keyline адрес</string>
+    <string name="create_simplex_address">Създай KeyLine адрес</string>
     <string name="customize_theme_title">Персонализирай темата</string>
     <string name="developer_options">Идентификатори в базата данни и опция за изолация на транспорта.</string>
     <string name="delete_address">Изтрий адрес</string>
@@ -413,7 +413,7 @@
     <string name="v5_1_custom_themes_descr">Персонализирайте и споделяйте цветови теми.</string>
     <string name="custom_time_unit_days">дни</string>
     <string name="choose_file_title">Избери файл</string>
-    <string name="if_you_received_simplex_invitation_link_you_can_open_in_browser">Ако сте получили линк за покана за Keyline, можете да го отворите във вашия браузър:</string>
+    <string name="if_you_received_simplex_invitation_link_you_can_open_in_browser">Ако сте получили линк за покана за KeyLine, можете да го отворите във вашия браузър:</string>
     <string name="desktop_scan_QR_code_from_app_via_scan_QR_code"><![CDATA[💻 настолно устройство: сканирай показания QR код от приложението чрез <b>Сканирай QR код</b>.]]></string>
     <string name="delete_pending_connection__question">Изтрий линк за чакаща връзка?</string>
     <string name="icon_descr_email">Електронна поща</string>
@@ -518,7 +518,7 @@
     <string name="v5_2_fix_encryption">Запазете връзките си</string>
     <string name="enable_receipts_all">Активирай</string>
     <string name="simplex_link_mode_description">Описание</string>
-    <string name="simplex_link_invitation">Еднократна покана за Keyline</string>
+    <string name="simplex_link_invitation">Еднократна покана за KeyLine</string>
     <string name="display_name_invited_to_connect">покана за свързване</string>
     <string name="smp_server_test_delete_queue">Изтрий опашка</string>
     <string name="smp_server_test_disconnect">Прекъсни връзката</string>
@@ -621,7 +621,7 @@
     <string name="group_members_can_send_dms">Членовете могат да изпращат лични съобщения.</string>
     <string name="icon_descr_help">помощ</string>
     <string name="settings_section_title_help">Помощ</string>
-    <string name="email_invite_body">Здравей, \nСвържи се с мен през Keyline: %s</string>
+    <string name="email_invite_body">Здравей, \nСвържи се с мен през KeyLine: %s</string>
     <string name="group_members_can_add_message_reactions">Членовете могат да добавят реакции към съобщенията.</string>
     <string name="group_members_can_delete">Членовете могат необратимо да изтриват изпратените съобщения. (24 часа)</string>
     <string name="group_members_can_send_voice">Членовете могат да изпращат гласови съобщения.</string>
@@ -734,7 +734,7 @@
     <string name="in_reply_to">В отговор на</string>
     <string name="gallery_image_button">Изображение</string>
     <string name="how_to">Информация</string>
-    <string name="install_simplex_chat_for_terminal">Инсталирай Keyline за терминал</string>
+    <string name="install_simplex_chat_for_terminal">Инсталирай KeyLine за терминал</string>
     <string name="how_it_works">Как работи</string>
     <string name="ignore">Игнорирай</string>
     <string name="button_add_members">Покани членове</string>
@@ -769,7 +769,7 @@
     <string name="network_use_onion_hosts_required_desc">За свързване ще са необходими Onion хостове. \nМоля, обърнете внимание: няма да можете да се свържете със сървърите без .onion адрес.</string>
     <string name="network_use_onion_hosts_prefer_desc">Ще се използват Onion хостове, когато са налични.</string>
     <string name="network_use_onion_hosts_no_desc">Няма се използват Onion хостове.</string>
-    <string name="email_invite_subject">Нека да поговорим в Keyline</string>
+    <string name="email_invite_subject">Нека да поговорим в KeyLine</string>
     <string name="password_to_show">Парола за показване</string>
     <string name="onboarding_notifications_mode_off">Когато приложението работи</string>
     <string name="onboarding_notifications_mode_periodic">Периодично</string>
@@ -903,7 +903,7 @@
     <string name="marked_deleted_description">маркирано като изтрито</string>
     <string name="moderated_description">модерирано</string>
     <string name="moderated_item_description">модерирано от %s</string>
-    <string name="simplex_link_mode_browser_warning">Отварянето на линка в браузъра може да намали поверителността и сигурността на връзката. Несигурните Keyline линкове ще бъдат червени.</string>
+    <string name="simplex_link_mode_browser_warning">Отварянето на линка в браузъра може да намали поверителността и сигурността на връзката. Несигурните KeyLine линкове ще бъдат червени.</string>
     <string name="contact_developers">Моля, актуализирайте приложението и се свържете с разработчиците.</string>
     <string name="network_error_desc">Моля, проверете мрежовата си връзка с %1$s и опитайте отново.</string>
     <string name="please_check_correct_link_and_maybe_ask_for_a_new_one">Моля, проверете дали сте използвали правилния линк или поискайте вашия контакт, за да ви изпрати друг.</string>
@@ -914,8 +914,8 @@
     <string name="periodic_notifications_disabled">Периодичните известия са деактивирани!</string>
     <string name="simplex_service_notification_text">Получаване на съобщения…</string>
     <string name="notifications_mode_off">Работи, когато приложението е отворено</string>
-    <string name="simplex_service_notification_title">Keyline Chat услуга</string>
-    <string name="to_preserve_privacy_simplex_has_background_service_instead_of_push_notifications_it_uses_a_few_pc_battery"><![CDATA[За подобряване на поверителността <b>Keyline работи във фонов режим</b> вместо да използва push известия.]]></string>
+    <string name="simplex_service_notification_title">KeyLine Chat услуга</string>
+    <string name="to_preserve_privacy_simplex_has_background_service_instead_of_push_notifications_it_uses_a_few_pc_battery"><![CDATA[За подобряване на поверителността <b>KeyLine работи във фонов режим</b> вместо да използва push известия.]]></string>
     <string name="enter_passphrase_notification_desc">За да получавате известия, моля, въведете паролата на базата данни</string>
     <string name="auth_log_in_using_credential">Влезте с вашите идентификационни данни</string>
     <string name="message_delivery_error_title">Грешка при доставката на съобщението</string>
@@ -969,7 +969,7 @@
     <string name="save_servers_button">Запази</string>
     <string name="network_socks_proxy_settings">SOCKS прокси настройки</string>
     <string name="show_developer_options">Покажи опциите за разработчици</string>
-    <string name="save_auto_accept_settings">Запази настройките за Keyline адрес</string>
+    <string name="save_auto_accept_settings">Запази настройките за KeyLine адрес</string>
     <string name="save_settings_question">Запази настройките?</string>
     <string name="save_profile_password">Запази паролата на профила</string>
     <string name="stop_chat_question">Спри чата?</string>
@@ -991,8 +991,8 @@
     <string name="icon_descr_send_message">Изпрати съобщение</string>
     <string name="skip_inviting_button">Пропусни покана на членове</string>
     <string name="info_row_sent_at">Изпратено на</string>
-    <string name="icon_descr_address">Keyline Адрес</string>
-    <string name="image_descr_simplex_logo">Keyline Лого</string>
+    <string name="icon_descr_address">KeyLine Адрес</string>
+    <string name="image_descr_simplex_logo">KeyLine Лого</string>
     <string name="share_address_with_contacts_question">Сподели адреса с контактите?</string>
     <string name="share_link">Сподели линк</string>
     <string name="share_with_contacts">Сподели с контактите</string>
@@ -1047,8 +1047,8 @@
     <string name="color_sent_message">Изпратено съобщение</string>
     <string name="set_group_preferences">Задай групови настройки</string>
     <string name="share_image">Сподели медия…</string>
-    <string name="simplex_address">Keyline адрес</string>
-    <string name="v4_2_security_assessment_desc">Сигурността на Keyline беше одитирана от Trail of Bits.</string>
+    <string name="simplex_address">KeyLine адрес</string>
+    <string name="v4_2_security_assessment_desc">Сигурността на SimpleX Chat беше одитирана от Trail of Bits.</string>
     <string name="settings_restart_app">Рестартиране</string>
     <string name="settings_shutdown">Изключване</string>
     <string name="restart_the_app_to_create_a_new_chat_profile">Рестартирайте приложението, за да създадете нов чат профил.</string>
@@ -1061,15 +1061,15 @@
     <string name="save_group_profile">Запази профила на групата</string>
     <string name="accept_feature_set_1_day">Задай 1 ден</string>
     <string name="sending_files_not_yet_supported">изпращането на файлове все още не се поддържа</string>
-    <string name="simplex_link_contact">Keyline адрес за контакт</string>
-    <string name="simplex_link_group">Keyline групов линк</string>
-    <string name="simplex_link_mode">Keyline линкове</string>
+    <string name="simplex_link_contact">KeyLine адрес за контакт</string>
+    <string name="simplex_link_group">KeyLine групов линк</string>
+    <string name="simplex_link_mode">KeyLine линкове</string>
     <string name="smp_server_test_secure_queue">Сигурна опашка</string>
     <string name="sender_cancelled_file_transfer">Подателят отмени прехвърлянето на файла.</string>
     <string name="sender_may_have_deleted_the_connection_request">Подателят може да е изтрил заявката за връзка.</string>
     <string name="error_smp_test_server_auth">Сървърът изисква оторизация за създаване на опашки, проверете паролата</string>
     <string name="error_xftp_test_server_auth">Сървърът изисква оторизация за качване, проверете паролата</string>
-    <string name="ntf_channel_messages">Keyline съобщения</string>
+    <string name="ntf_channel_messages">KeyLine съобщения</string>
     <string name="save_verb">Запази</string>
     <string name="search_verb">Търсене</string>
     <string name="sent_message">Изпратено съобщение</string>
@@ -1105,7 +1105,7 @@
     <string name="language_system">Системен</string>
     <string name="color_title">Заглавие</string>
     <string name="alert_message_no_group">Тази група вече не съществува.</string>
-    <string name="settings_section_title_support">Подкрепете Keyline</string>
+    <string name="settings_section_title_support">Подкрепете SimpleX Chat</string>
     <string name="contact_sent_large_file">Вашият контакт изпрати файл, който е по-голям от поддържания в момента максимален размер (%1$s).</string>
     <string name="in_developing_desc">Тази функция все още не се поддържа. Опитайте следващата версия.</string>
     <string name="images_limit_title">Твърде много изображения!</string>
@@ -1134,7 +1134,7 @@
     <string name="database_initialization_error_desc">Базата данни не работи правилно. Докоснете, за да научите повече</string>
     <string name="image_decoding_exception_desc">Изображението не може да бъде декодирано. Моля, опитайте с друго изображение или се свържете с разработчиците.</string>
     <string name="chat_help_tap_button">Докосни бутона</string>
-    <string name="thank_you_for_installing_simplex">Благодарим Ви, че инсталирахте Keyline!</string>
+    <string name="thank_you_for_installing_simplex">Благодарим Ви, че инсталирахте KeyLine!</string>
     <string name="save_and_notify_contacts">Запази и уведоми контактите</string>
     <string name="la_mode_system">Системна</string>
     <string name="alert_text_msg_bad_id">Неправилно ID на следващото съобщение (по-малко или еднакво с предишното). \nТова може да се случи поради някаква грешка или когато връзката е компрометирана.</string>
@@ -1146,7 +1146,7 @@
     <string name="you_will_be_connected_when_your_contacts_device_is_online">Ще бъдете свързани, когато устройството на вашия контакт е онлайн, моля, изчакайте или проверете по-късно!</string>
     <string name="you_wont_lose_your_contacts_if_delete_address">Няма да загубите контактите си, ако по-късно изтриете адреса си.</string>
     <string name="your_settings">Настройки</string>
-    <string name="your_simplex_contact_address">Keyline адрес</string>
+    <string name="your_simplex_contact_address">KeyLine адрес</string>
     <string name="smp_servers_use_server_for_new_conn">Използвай за нови връзки</string>
     <string name="your_ICE_servers">Вашите ICE сървъри</string>
     <string name="network_socks_toggle_use_socks_proxy">Използвай SOCKS прокси</string>
@@ -1258,7 +1258,7 @@
     <string name="connect_via_member_address_alert_title">Свързване директно?</string>
     <string name="connect_use_current_profile">Използвай текущия профил</string>
     <string name="connect__your_profile_will_be_shared">Вашият профил %1$s ще бъде споделен.</string>
-    <string name="system_restricted_background_desc">Keyline не може да работи във фонов режим. Ще получавате известията само когато приложението работи.</string>
+    <string name="system_restricted_background_desc">KeyLine не може да работи във фонов режим. Ще получавате известията само когато приложението работи.</string>
     <string name="system_restricted_background_in_call_desc">Приложението може да се затвори след 1 минута във фонов режим.</string>
     <string name="system_restricted_background_warn"><![CDATA[За да активирате известията, моля, изберете <b>Използване на батерията на приложението</b> / <b>Неограничено</b> в системните настройки на приложението.]]></string>
     <string name="connect_use_new_incognito_profile">Използвай нов инкогнито профил</string>
@@ -1354,7 +1354,7 @@
     <string name="contact_tap_to_connect">Докосни за свързване</string>
     <string name="this_device_name">Името на това устройство</string>
     <string name="connect_plan_you_are_already_in_group_vName"><![CDATA[Вече сте в група <b>%1$s</b>.]]></string>
-    <string name="connect_plan_this_is_your_own_simplex_address">Това е вашият личен Keyline адрес!</string>
+    <string name="connect_plan_this_is_your_own_simplex_address">Това е вашият личен KeyLine адрес!</string>
     <string name="loading_remote_file_title">Зареждане на файла</string>
     <string name="connecting_to_desktop">Свързване с настолно устройство</string>
     <string name="found_desktop">Намерено настолно устройство</string>
@@ -1431,8 +1431,8 @@
     <string name="error_showing_content">грешка при показване на съдържанието</string>
     <string name="or_show_this_qr_code">Или покажи този код</string>
     <string name="recent_history_is_sent_to_new_members">На новите членове се изпращат до последните 100 съобщения.</string>
-    <string name="code_you_scanned_is_not_simplex_link_qr_code">QR кодът, който сканирахте, не е Keyline линк за връзка.</string>
-    <string name="the_text_you_pasted_is_not_a_link">Текстът, който поставихте, не е Keyline линк за връзка.</string>
+    <string name="code_you_scanned_is_not_simplex_link_qr_code">QR кодът, който сканирахте, не е KeyLine линк за връзка.</string>
+    <string name="the_text_you_pasted_is_not_a_link">Текстът, който поставихте, не е KeyLine линк за връзка.</string>
     <string name="error_showing_message">грешка при показване на съобщението</string>
     <string name="enable_camera_access">Разреши достъпа до камерата</string>
     <string name="you_can_view_invitation_link_again">Можете да видите отново линкът за покана в подробностите за връзката.</string>
@@ -1450,7 +1450,7 @@
     <string name="tap_to_scan">Докосни за сканиране</string>
     <string name="keep_invitation_link">Запази</string>
     <string name="tap_to_paste_link">Докосни за поставяне на линк за връзка</string>
-    <string name="search_or_paste_simplex_link">Търси или постави Keyline линк</string>
+    <string name="search_or_paste_simplex_link">Търси или постави KeyLine линк</string>
     <string name="start_chat_question">Стартирай чата?</string>
     <string name="chat_is_stopped_you_should_transfer_database">Чатът е спрян. Ако вече сте използвали тази база данни на друго устройство, трябва да я прехвърлите обратно, преди да стартирате чата отново.</string>
     <string name="remote_ctrl_error_bad_invitation">Настолното устройство има грешен код за връзка</string>
@@ -1607,7 +1607,7 @@
     <string name="migrate_from_device_check_connection_and_try_again">Проверете вашата интернет връзка и опитайте отново</string>
     <string name="migrate_from_device_archive_will_be_deleted"><![CDATA[<b>Внимание</b>: архивът ще бъде изтрит.]]></string>
     <string name="v5_6_quantum_resistant_encryption_descr">Активиране в личните чатове (БЕТА)!</string>
-    <string name="allow_to_send_simplex_links">Разрешаване на изпращане на Keyline линкове.</string>
+    <string name="allow_to_send_simplex_links">Разрешаване на изпращане на KeyLine линкове.</string>
     <string name="forwarded_description">препратено</string>
     <string name="error_showing_desktop_notification">Грешка при показване на известие, свържете се с разработчиците.</string>
     <string name="permissions_open_settings">Отвори настройки</string>
@@ -1617,14 +1617,14 @@
     <string name="network_type_no_network_connection">Няма мрежова връзка</string>
     <string name="network_type_network_wifi">WiFi</string>
     <string name="network_type_ethernet">Кабелен Ethernet</string>
-    <string name="simplex_links_not_allowed">Keyline линковете не са разрешени</string>
+    <string name="simplex_links_not_allowed">KeyLine линковете не са разрешени</string>
     <string name="voice_messages_not_allowed">Гласовите съобщения не са разрешени</string>
     <string name="permissions_grant_in_settings">Предоставяне в настройките</string>
     <string name="settings_section_title_network_connection">Мрежова връзка</string>
-    <string name="simplex_links">Keyline линкове</string>
-    <string name="prohibit_sending_simplex_links">Забранете изпращането на Keyline линкове</string>
-    <string name="group_members_can_send_simplex_links">Членовете могат да изпращат Keyline линкове.</string>
-    <string name="simplex_links_are_prohibited_in_group">Keyline линкове са забранени.</string>
+    <string name="simplex_links">KeyLine линкове</string>
+    <string name="prohibit_sending_simplex_links">Забранете изпращането на KeyLine линкове</string>
+    <string name="group_members_can_send_simplex_links">Членовете могат да изпращат KeyLine линкове.</string>
+    <string name="simplex_links_are_prohibited_in_group">KeyLine линкове са забранени.</string>
     <string name="feature_enabled_for">Активирано за</string>
     <string name="feature_roles_owners">собственици</string>
     <string name="permissions_camera">Камера</string>
@@ -1892,7 +1892,7 @@
     <string name="v6_0_privacy_blur">Размазване за по-добра поверителност.</string>
     <string name="v6_0_delete_many_messages_descr">Изтрийте до 20 съобщения наведнъж.</string>
     <string name="v6_0_chat_list_media">Възпроизвеждане от чат списъка.</string>
-    <string name="v6_1_better_security_descr">Keyline протоколите, прегледани от Trail of Bits.</string>
+    <string name="v6_1_better_security_descr">SimpleX протоколите, прегледани от Trail of Bits.</string>
     <string name="v6_1_better_security">По-добра сигурност ✅</string>
     <string name="compose_save_messages_n">%1$s съобщения се запазват</string>
     <string name="keep_conversation">Запази разговора</string>
@@ -1908,7 +1908,7 @@
     <string name="chat_database_exported_not_all_files">Някои файлове не са били експортирани</string>
     <string name="chat_database_exported_title">Базата данни е експортирана</string>
     <string name="error_parsing_uri_title">Невалиден линк</string>
-    <string name="error_parsing_uri_desc">Моля, проверете, че Keyline линкът е правилен.</string>
+    <string name="error_parsing_uri_desc">Моля, проверете, че KeyLine линкът е правилен.</string>
     <string name="only_delete_conversation">Изтрий само разговора</string>
     <string name="network_socks_proxy">SOCKS прокси</string>
     <string name="v6_0_upgrade_app">Автоматични актуализации на приложението</string>
@@ -2016,11 +2016,11 @@
     <string name="errors_in_servers_configuration">Грешки в конфигурацията на сървърите.</string>
     <string name="connection_error_quota">Недоставени съобщения</string>
     <string name="connection_error_quota_desc">Връзката достигна лимита за недоставени съобщения, вашият контакт може да е офлайн.</string>
-    <string name="share_simplex_address_on_social_media">Сподели Keyline адресът в социалните мрежи.</string>
+    <string name="share_simplex_address_on_social_media">Сподели KeyLine адресът в социалните мрежи.</string>
     <string name="connection_security">Сигурност на връзката</string>
     <string name="to_protect_against_your_link_replaced_compare_codes">За да се предпазите от подмяна на вашия линк, можете да сравните кодовете за сигурност на контакта.</string>
     <string name="for_social_media">За социалните мрежи</string>
-    <string name="simplex_address_or_1_time_link">Keyline адрес или еднократен линк?</string>
+    <string name="simplex_address_or_1_time_link">KeyLine адрес или еднократен линк?</string>
     <string name="create_1_time_link">Създай еднократен линк</string>
     <string name="onboarding_network_operators_app_will_use_different_operators">Приложението защитава вашата поверителност, като използва различни оператори за всеки разговор.</string>
     <string name="onboarding_choose_server_operators">Сървърни оператори</string>
@@ -2077,7 +2077,7 @@
     <string name="operator_use_for_messages">Използвай за съобщения</string>
     <string name="direct_messages_are_prohibited">Личните съобщения между членовете са забранени.</string>
     <string name="connect_plan_you_are_already_connected_with_vName"><![CDATA[Вече сте свързани с <b>%1$s</b>.]]></string>
-    <string name="simplex_address_and_1_time_links_are_safe_to_share">Keyline адресът и еднократните линкове за връзки са безопасни за споделяне чрез всеки месинджър.</string>
+    <string name="simplex_address_and_1_time_links_are_safe_to_share">KeyLine адресът и еднократните линкове за връзки са безопасни за споделяне чрез всеки месинджър.</string>
     <string name="you_can_set_connection_name_to_remember">Можете да зададете име на връзка, за да запомните с кого е споделена.</string>
     <string name="server_added_to_operator__name">Сървърът е добавен към оператор %s.</string>
     <string name="error_updating_chat_tags">Грешка при актуализирането на чат списъка</string>
@@ -2202,7 +2202,7 @@
     <string name="bio_too_large">Биографията е твърде дълга</string>
     <string name="block_members_for_all_question">Блокиране на членовете за всички?</string>
     <string name="chat_banner_business_connection">Бизнес връзка</string>
-    <string name="onboarding_conditions_by_using_you_agree">С използването на Keyline вие се съгласявате със:\n- изпращане само на легално съдържание в публични групи.\n- уважение към другите потребители – без спам.</string>
+    <string name="onboarding_conditions_by_using_you_agree">С използването на KeyLine вие се съгласявате със:\n- изпращане само на легално съдържание в публични групи.\n- уважение към другите потребители – без спам.</string>
     <string name="context_user_picker_cant_change_profile_alert_title">Промяната на профила е невъзможна</string>
     <string name="cant_send_message_generic">съобщенията не могат да бъдат изпратени</string>
     <string name="v6_4_1_new_interface_languages_descr">Каталонски, индонезийски, румънски и виетнамски - благодарение на нашите потребители!</string>
@@ -2353,8 +2353,8 @@
     <string name="v6_4_1_short_address_share">Споделете адреса си</string>
     <string name="group_short_descr_field">Кратко описание:</string>
     <string name="short_link_button_text">Кратък линк</string>
-    <string name="v6_4_1_short_address">Кратък Keyline адрес</string>
-    <string name="simplex_link_channel">Линк за канала на Keyline</string>
+    <string name="v6_4_1_short_address">Кратък KeyLine адрес</string>
+    <string name="simplex_link_channel">Линк за канала на KeyLine</string>
     <string name="report_reason_spam">Спам</string>
     <string name="blocking_reason_spam">Спам</string>
     <string name="chat_banner_connect_to_chat">Докосни Свързване за чат</string>
@@ -2407,7 +2407,7 @@
     <string name="open_to_use_bot">Отвори за използване на бот</string>
     <string name="prohibit_sending_files_and_media">Забрани изпращането на файлове и медия.</string>
     <string name="sanitize_links_toggle">Премахни параметри за проследяване от линковете</string>
-    <string name="simplex_link_relay">Keyline реле линк</string>
+    <string name="simplex_link_relay">KeyLine реле линк</string>
     <string name="chat_banner_connect_to_use_bot">Натисни Свързване, за използване на бота</string>
     <string name="cant_send_commands_alert_text">За да изпращате команди, трябва да сте свързани.</string>
 </resources>

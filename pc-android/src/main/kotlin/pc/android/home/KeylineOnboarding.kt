@@ -22,24 +22,35 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pc.android.R
 
+/**
+ * Keyline 2.0 welcome bullets (Legal, 27 Nov 2026). Checked against the code: voice calls go over Tor only when
+ * both sides have Extra security: Tor on (MixedTorCall: one side on = relay with a note); video calls never use Tor (onion path is
+ * audio-only, video is WebRTC via the relay); messages and files use the chat core's network config, which Tor mode points at Tor.
+ */
+const val WELCOME_E2E = "End-to-end encrypted chats and private groups. Encrypted calls between phones."
+/** Legal's long version: 5 lines on a 360dp phone, orphaned "Tor." and pushed the last bullet into the button (RENDER 27 Nov). */
+const val WELCOME_TOR_LONG = "Optional Extra security: Tor hides your IP address for messages and files, and for voice calls when you both turn it on. Video calls don't use Tor."
+/** Shown: Legal's short version, used because the long one wrapped badly on small phones. */
+const val WELCOME_TOR = "Optional Tor mode hides your IP for messages, and for voice calls when you both use it."
+
 /** Opening screen: Keyline logo front and centre. No third-party names here (credits live in Settings → Legal). */
 @Composable
-fun KeylineWelcomeScreen(onGetStarted: () -> Unit, onRestore: (() -> Unit)? = null, versionLabel: String = "Keyline 1.0.2") {
+fun KeylineWelcomeScreen(onGetStarted: () -> Unit, onRestore: (() -> Unit)? = null, versionLabel: String = "KeyLine 1.0.2") {
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0F1A24), KeylineColors.Obsidian, KeylineColors.Obsidian))).systemBarsPadding().testTag("kl-welcome")) {
         Column(Modifier.fillMaxSize().padding(horizontal = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.weight(0.9f))
             Box(Modifier.size(168.dp).clip(RoundedCornerShape(40.dp)).background(KeylineColors.Surface).border(1.dp, KeylineColors.Outline, RoundedCornerShape(40.dp)), contentAlignment = Alignment.Center) {
-                Image(painterResource(R.drawable.keyline_logo), "Keyline logo", Modifier.size(150.dp).clip(RoundedCornerShape(34.dp)).testTag("kl-welcome-logo"))
+                Image(painterResource(R.drawable.keyline_logo), "KeyLine logo", Modifier.size(150.dp).clip(RoundedCornerShape(34.dp)).testTag("kl-welcome-logo"))
             }
             Spacer(Modifier.height(28.dp))
-            Text("Keyline", fontSize = 40.sp, fontWeight = FontWeight.Bold, color = KeylineColors.Text)
+            Text("KeyLine", fontSize = 40.sp, fontWeight = FontWeight.Bold, color = KeylineColors.Text)
             Spacer(Modifier.height(8.dp))
             Text("Private calls and chats.\nNo phone number. No account.", fontSize = 18.sp, lineHeight = 26.sp, textAlign = TextAlign.Center, color = KeylineColors.Muted)
             Spacer(Modifier.height(26.dp))
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Point("End-to-end encrypted messages, voice and video")
-                Point("Calls go over Tor first, so your IP stays hidden")
-                Point("You choose who can find you")
+                Point(WELCOME_E2E)
+                Point(WELCOME_TOR)
+                Point("You choose who can find you.")
             }
             Spacer(Modifier.weight(1f))
             Button(onGetStarted, Modifier.fillMaxWidth().height(56.dp).testTag("kl-get-started"), shape = CircleShape,
@@ -47,7 +58,7 @@ fun KeylineWelcomeScreen(onGetStarted: () -> Unit, onRestore: (() -> Unit)? = nu
                 Text("Create my account", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             }
             if (onRestore != null) {
-                Text("Already have Keyline? Restore", color = KeylineColors.Blue, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                Text("Already have KeyLine? Restore", color = KeylineColors.Blue, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(top = 14.dp).clickable(onClick = onRestore).testTag("kl-restore-link"))
             }
             Text(versionLabel, fontSize = 12.sp, color = KeylineColors.Dim, modifier = Modifier.padding(top = 8.dp, bottom = 18.dp))
@@ -68,10 +79,14 @@ private fun Point(t: String) = Row(verticalAlignment = Alignment.CenterVerticall
 data class RelayPresetUi(val id: Long, val name: String, val description: String, val recommended: Boolean, val enabled: Boolean)
 
 enum class NotifChoice(val title: String, val line: String, val recommended: Boolean) {
-    INSTANT("Always-on background", "Keeps a private connection open on this phone so calls and messages arrive immediately. No Google, no push servers.", true),
+    INSTANT("Instant", "Messages and calls usually arrive right away. No Google push service.", true),
     BATTERY_SAVER("Battery saver", "Wakes briefly every ~10 minutes to check. Calls and messages may be delayed. No Google, no push servers.", false),
-    OFF("Off", "Only notifies you while Keyline is open.", false),
+    OFF("Off", "Only notifies you while KeyLine is open.", false),
 }
+
+const val NOTIF_SETUP_INTRO = "Recommended: Instant. KeyLine stays connected for messages and calls, which uses some extra battery. Set battery to Unrestricted so Android doesn't stop it."
+const val NOTIF_SETUP_NEXT = "Next, Android asks to allow notifications and to let KeyLine run in the background. Tap Allow on both. You can change this later in Settings → Notifications (Advanced)."
+const val NOTIF_SETUP_OFF_NOTE = "With notifications off, KeyLine only tells you about messages and calls while it is open. You can change this later in Settings → Notifications (Advanced)."
 
 @Composable
 fun RecommendedPill(text: String = "Recommended", color: Color = KeylineColors.Accent): Unit =
@@ -104,8 +119,11 @@ fun KeylineSetupScreen(relays: List<RelayPresetUi>, notif: NotifChoice, onNotif:
             }
         }
         SectionCard("Notifications", KeylineIcons.Battery) {
-            Text("Always-on background is on, so calls and messages arrive even when Keyline is closed. It uses a private connection on this phone — no Google, no push servers.", color = KeylineColors.Muted, fontSize = 14.sp, lineHeight = 20.sp)
-            Text("You can change this later in Settings → Advanced.", color = KeylineColors.Dim, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+            // 1.0.5: upstream onboarding pattern (pick a mode, Instant preselected), then the system prompts on Continue.
+            Text(NOTIF_SETUP_INTRO, color = KeylineColors.Muted, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.testTag("kl-setup-notif-intro"))
+            NotifChoice.entries.forEach { NotifOption(it, it == notif) { onNotif(it) } }
+            Text(if (notif == NotifChoice.OFF) NOTIF_SETUP_OFF_NOTE else NOTIF_SETUP_NEXT, color = KeylineColors.Dim, fontSize = 13.sp, lineHeight = 18.sp,
+                modifier = Modifier.padding(top = 8.dp).testTag("kl-setup-notif-next"))
         }
         Text("Relay operators' privacy policy and conditions of use", color = KeylineColors.Blue, fontSize = 14.sp,
             modifier = Modifier.clickable(onClick = onConditions).padding(vertical = 4.dp).testTag("kl-conditions"))

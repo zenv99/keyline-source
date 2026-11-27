@@ -74,7 +74,7 @@ object BackupPassphrase {
 }
 
 const val RESTORE_EXPLANATION =
-    "Moving to a new phone? Keyline has no logins or passwords on any server. Your account lives only on your device. To bring it over, open Keyline on your old phone and scan the code shown here, or open a backup file you saved. Everything stays encrypted, and only you can unlock it."
+    "Moving to a new phone? KeyLine has no logins or passwords on any server. Your account lives only on your device. To bring it over, open KeyLine on your old phone and scan the code shown here, or open a backup file you saved. Everything stays encrypted, and only you can unlock it."
 
 const val BACKUP_EXPLANATION =
     "Saves your account into one encrypted file, locked with a password you choose. Keep it somewhere safe. Without the password, nobody can open it, not even us."
@@ -92,7 +92,7 @@ fun KeylineRestoreScreen(onTransfer: () -> Unit, onOpenBackup: () -> Unit, onBac
         }
         Text(RESTORE_EXPLANATION, color = KeylineColors.Muted, fontSize = 15.sp, lineHeight = 22.sp, modifier = Modifier.testTag("kl-restore-explain"))
         RestoreChoice(Icons.Default.Phone, "Transfer from old phone",
-            "Open Keyline on your old phone and scan the code shown next.", "kl-restore-transfer", onTransfer)
+            "Open KeyLine on your old phone and scan the code shown next.", "kl-restore-transfer", onTransfer)
         RestoreChoice(Icons.Default.Lock, "Open a backup file",
             "Choose an encrypted backup you saved, then enter the password.", "kl-restore-open-backup", onOpenBackup)
     }

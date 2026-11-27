@@ -12,8 +12,9 @@ class KeylineLinkTest {
     @Test fun groupSchemeAndWeb() {
         val g = KeylineLink.parse("keyline://group?id=g42&name=Night%20Owls&source=aplussocial") as KeylineLink.Group
         assertEquals("g42", g.id); assertEquals("Night Owls", g.name); assertFalse(g.connectable)
-        val u = KeylineLink.parse("https://keyline.tech/u/bob?link=https%3A%2F%2Fsimplex.chat%2Fcontact%23x") as KeylineLink.Connect
-        assertEquals("@bob", u.handle); assertTrue(u.connectable)
+        // 1.1.0: the /u/<name> username web link is gone (usernames removed 27 Nov 2026).
+        assertNull(KeylineLink.parse("https://keyline.tech/u/bob?link=https%3A%2F%2Fsimplex.chat%2Fcontact%23x"))
+        assertFalse(KeylineLink.isKeylineLink("https://keyline.tech/u/bob"))
         assertTrue(KeylineLink.parse("https://keyline.tech/g/abc") is KeylineLink.Group)
         assertTrue(KeylineLink.isKeylineLink("keyline://connect?handle=x1"))
         assertFalse(KeylineLink.isKeylineLink("https://example.com/u/bob"))

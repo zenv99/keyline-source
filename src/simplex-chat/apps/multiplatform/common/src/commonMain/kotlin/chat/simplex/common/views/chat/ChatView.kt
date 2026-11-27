@@ -29,6 +29,7 @@ import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.*
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.unit.*
 import chat.simplex.common.model.*
 import chat.simplex.common.model.CIDirection.GroupRcv
@@ -637,7 +638,7 @@ fun ChatView(
                 if (invitation == null) {
                   AlertManager.shared.showAlertMsg(generalGetString(MR.strings.call_already_ended))
                 } else {
-                  chatModel.callManager.acceptIncomingCall(invitation = invitation)
+                  keylineCallPrivacyGate(invitation.callType.media) { chatModel.callManager.acceptIncomingCall(invitation = invitation) }
                 }
               }
             },
@@ -921,7 +922,10 @@ private fun connectingText(chatInfo: ChatInfo): String? {
   }
 }
 
-fun startChatCall(remoteHostId: Long?, chatInfo: ChatInfo, media: CallMediaType) {
+fun startChatCall(remoteHostId: Long?, chatInfo: ChatInfo, media: CallMediaType) =
+  keylineCallPrivacyGate(media) { startChatCallNow(remoteHostId, chatInfo, media) } // Keyline 1.0.5: video relay notice first
+
+private fun startChatCallNow(remoteHostId: Long?, chatInfo: ChatInfo, media: CallMediaType) {
   withBGApi {
     if (chatInfo is ChatInfo.Direct) {
       val contactInfo = chatModel.controller.apiContactInfo(remoteHostId, chatInfo.contact.contactId)
@@ -930,9 +934,14 @@ fun startChatCall(remoteHostId: Long?, chatInfo: ChatInfo, media: CallMediaType)
       chatModel.activeCall.value = Call(remoteHostId = remoteHostId, contact = chatInfo.contact, callUUID = null, callState = CallState.WaitCapabilities, initialCallType = media, userProfile = profile, androidCallState = platform.androidCreateActiveCallState())
       chatModel.showCallView.value = true
       chatModel.callCommand.add(WCallCommand.Capabilities(media))
+      chat.simplex.common.views.call.PcCallHooks.onOutgoing?.invoke(chatInfo.contact.contactId, media) // Keyline 1.1.0: start Tor while it rings
     }
   }
 }
+
+/** Test hook: height in px of the Keyline attachment card (the compact Surface). */
+var keylineAttachCardHeightPx: Int = 0
+var keylineAttachReservedBelowPx: Int = 0
 
 @Composable
 fun ChatLayout(
@@ -1014,12 +1023,44 @@ fun ChatLayout(
       sheetElevation = 0.dp,
       sheetContent = {
         if (klSheet) {
-          // Keyline 1.0.2: the attachment options open ABOVE the input bar; the typing line stays visible and uncovered.
-          Column(Modifier.fillMaxWidth().testTag("kl-attach-sheet")) {
-            Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colors.surface, elevation = 4.dp, modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-              ChooseAttachmentView(attachmentOption, hide = { scope.launch { attachmentBottomSheetState.hide() } })
+          // Keyline: compact attachment card above the input bar. composeViewHeight already
+          // includes the compose bar's imePadding(), navigationBarsPadding() and
+          // keylineKeyboardGapFix (compose Box below). ChooseAttachmentView also used
+          // those insets, so the Surface was inflated by a second copy of the keyboard /
+          // nav-bar height: a tall empty card with Camera / Image / Video / File at the top,
+          // covering the Message bar. skipHalfExpanded = true then expanded to that full height.
+          // Reserve the compose bar (and its IME/nav padding) once, below the card.
+          val density = LocalDensity.current
+          val systemBottom = with(density) {
+            maxOf(WindowInsets.ime.getBottom(this), WindowInsets.navigationBars.getBottom(this)).toDp()
+          }
+          // composeViewHeight includes those insets when measured. Use the larger of
+          // that value and (system inset + a minimum Message-bar height) so a short
+          // first measurement cannot leave the card sitting on the input bar.
+          val reservedBelow = maxOf(composeViewHeight.value, systemBottom + 56.dp) + 4.dp
+          SideEffect { keylineAttachReservedBelowPx = with(density) { reservedBelow.roundToPx() } }
+          Column(
+            Modifier
+              .fillMaxWidth()
+              .wrapContentHeight()
+              .padding(bottom = reservedBelow)
+              .testTag("kl-attach-sheet")
+          ) {
+            Surface(
+              shape = RoundedCornerShape(18.dp),
+              color = MaterialTheme.colors.surface,
+              elevation = 4.dp,
+              modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp)
+                .onSizeChanged { keylineAttachCardHeightPx = it.height }
+            ) {
+              ChooseAttachmentView(
+                attachmentOption,
+                hide = { scope.launch { attachmentBottomSheetState.hide() } },
+                applySystemInsets = false,
+              )
             }
-            Spacer(Modifier.height(composeViewHeight.value + 4.dp))
           }
         } else {
           ChooseAttachmentView(
@@ -2062,25 +2103,39 @@ fun BoxScope.ChatItemsList(
 
       @Composable
       fun ChatItemView(cItem: ChatItem, range: State<IntRange?>, itemSeparation: ItemSeparation, previousItemSeparationLargeGap: Boolean) {
+        // Quote-reply swipe: StartToEnd (LTR swipe right), same path as the Reply menu.
+        // Horizontal swipeable does not consume vertical scroll or the bubble long-press menu.
+        // RTL is mirrored via SwipeToDismissModifier(reverseDirection = isRtl).
+        val live = composeState.value.liveMessage != null
+        val canSwipeReply = chatItemCanReply(cItem, chatInfo, live)
         val dismissState = rememberDismissState(initialValue = DismissValue.Default) {
-          if (it == DismissValue.DismissedToStart) {
-            itemScope.launch {
-              if ((cItem.content is CIContent.SndMsgContent || cItem.content is CIContent.RcvMsgContent) && chatInfo !is ChatInfo.Local && !cItem.isReport) {
-                if (composeState.value.editing) {
-                  composeState.value = ComposeState(contextItem = ComposeContextItem.QuotedItem(cItem), useLinkPreviews = useLinkPreviews)
-                } else if (cItem.id != ChatItem.TEMP_LIVE_CHAT_ITEM_ID) {
-                  composeState.value = composeState.value.copy(contextItem = ComposeContextItem.QuotedItem(cItem))
-                }
-              }
-            }
+          if (it == DismissValue.DismissedToEnd && chatItemCanReply(cItem, chatInfo, composeState.value.liveMessage != null)) {
+            itemScope.launch { applyQuoteReply(cItem, composeState, useLinkPreviews) }
           }
           false
         }
-        val swipeableModifier = if (appPlatform.isDesktop || !chatInfo.sendMsgEnabled || cItem.meta.itemDeleted != null) Modifier else SwipeToDismissModifier(
+        val swipeDistancePx = with(LocalDensity.current) { 30.dp.toPx() }
+        val swipeableModifier = if (appPlatform.isDesktop || !canSwipeReply) Modifier else SwipeToDismissModifier(
           state = dismissState,
-          directions = setOf(DismissDirection.EndToStart),
-          swipeDistance = with(LocalDensity.current) { 30.dp.toPx() },
+          directions = setOf(DismissDirection.StartToEnd),
+          swipeDistance = swipeDistancePx,
         )
+        if (!appPlatform.isDesktop && canSwipeReply) {
+          val haptic = LocalHapticFeedback.current
+          val hapticArmed = remember { mutableStateOf(true) }
+          LaunchedEffect(dismissState) {
+            snapshotFlow { dismissState.offset.value }.collect { offset ->
+              if (offset >= swipeDistancePx * 0.99f) {
+                if (hapticArmed.value) {
+                  haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                  hapticArmed.value = false
+                }
+              } else if (offset < swipeDistancePx * 0.4f) {
+                hapticArmed.value = true
+              }
+            }
+          }
+        }
         val sent = cItem.chatDir.sent
         val itemTopGap = (if (previousItemSeparationLargeGap) BUBBLE_FAR_GAP else BUBBLE_CLOSE_GAP).toDp() / 2
 

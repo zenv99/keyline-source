@@ -327,6 +327,14 @@ private fun ProfileStepView(
         )
 
         val canCreate = canCreateProfile(displayName.value) && hasRelays.value && !creationInProgress.value
+        val footer = if (!hasRelays.value) {
+          generalGetString(MR.strings.enable_at_least_one_chat_relay)
+        } else {
+          val name = chatModel.currentUser.value?.displayName ?: ""
+          String.format(generalGetString(MR.strings.your_profile_shared_with_channel_relays), name)
+        }
+        // KeyLine 2.0 (review option 3): the footer, which carries the not-end-to-end-encrypted label, sits above Create
+        if (chat.simplex.common.PcBranding.KEYLINE) SectionTextFooter(footer)
         SettingsActionItem(
           painterResource(MR.images.ic_check),
           generalGetString(MR.strings.create_channel_button),
@@ -336,14 +344,7 @@ private fun ProfileStepView(
           disabled = !canCreate
         )
 
-        SectionTextFooter(
-          if (!hasRelays.value) {
-            generalGetString(MR.strings.enable_at_least_one_chat_relay)
-          } else {
-            val name = chatModel.currentUser.value?.displayName ?: ""
-            String.format(generalGetString(MR.strings.your_profile_shared_with_channel_relays), name)
-          }
-        )
+        if (!chat.simplex.common.PcBranding.KEYLINE) SectionTextFooter(footer)
 
         LaunchedEffect(Unit) {
           delay(1000)

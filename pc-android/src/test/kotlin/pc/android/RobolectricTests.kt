@@ -85,7 +85,7 @@ class ComposeScreensTest {
     @Test fun badge_tap_to_explain_no_banner_when_fine() {
         val partial = BadgeEngine.evaluate(CallSecurityInputs(Transport.RELAY, true, null, true, false, false, millisSinceStart = 5000))
         rule.setContent { PcTheme { Column { SecurityBadge(partial, "Mike"); AnomalyBanner(partial, "Mike", {}, {}, {}) } } }
-        rule.onNodeWithText("Partially secure").assertIsDisplayed()
+        rule.onNodeWithText("Encrypted · Relayed (relay sees IP)").assertIsDisplayed()
         rule.onNodeWithTag("pc-anomaly-banner").assertDoesNotExist()
         rule.onNodeWithTag("pc-badge").performClick()
         rule.onNodeWithTag("pc-badge-sheet").assertExists()
@@ -96,9 +96,9 @@ class ComposeScreensTest {
     @Test fun call_preview_states_secure_without_manual_verification() {
         val a = CountingAlert()
         rule.setContent { PcTheme { CallPreviewScreen("Mike", verified = false, keyChanged = false, alert = a, onAcceptNewKey = {}, onBack = {}) } }
-        rule.onNodeWithText("Partially secure").assertExists()
+        rule.onNodeWithText("Encrypted · Relayed (relay sees IP)").assertExists()
         rule.onNodeWithTag("pc-scn-2").performClick(); rule.mainClock.advanceTimeBy(2000); rule.waitForIdle()
-        rule.onNodeWithText("Secure").assertExists(); rule.onNodeWithTag("pc-anomaly-banner").assertDoesNotExist()
+        rule.onNodeWithText("Encrypted · Tor").assertExists(); rule.onNodeWithTag("pc-anomaly-banner").assertDoesNotExist()
         rule.onNodeWithTag("pc-scn-3").performClick(); rule.mainClock.advanceTimeBy(2000); rule.waitForIdle(); rule.onNodeWithText("Not secure").assertExists()
         rule.onNodeWithTag("pc-scn-0").performClick(); rule.mainClock.advanceTimeBy(2000); rule.waitForIdle(); rule.onNodeWithText("Checking…").assertExists()
         assertEquals(0, a.n)
@@ -134,51 +134,32 @@ class ComposeScreensTest {
         assertEquals(them, done)
     }
 
-    @Test fun username_screen_ascii_only_and_disclaimer() {
-        var claimed: String? = null
-        rule.setContent { PcTheme { UsernameScreen(null, onClaim = { claimed = it }, onBack = {}) } }
-        rule.onNodeWithTag("pc-username-disclaimer").assertTextContains("doesn't prove who anyone is", substring = true)
-        rule.onNodeWithTag("pc-username-input").performTextInput("zеn.369") // Cyrillic е
-        rule.onNodeWithTag("pc-username-claim").assertIsNotEnabled()
-        rule.onNodeWithTag("pc-username-input").performTextClearance(); rule.onNodeWithTag("pc-username-input").performTextInput("Ada.42")
-        rule.onNodeWithTag("pc-username-claim").performClick(); assertEquals("Ada.42", claimed)
-        assertEquals("ada.42", Username.normalize(claimed!!))
-    }
+    // username_screen_ascii_only_and_disclaimer, username_lookup_result_contested_and_lookalikes: retired by the owner 27 Nov 2026 (usernames removed in 1.1.0).
 
-    @Test fun username_lookup_result_contested_and_lookalikes() {
-        val now = System.currentTimeMillis() / 1000; val a = IdentityKeyPair.generate(); val b = IdentityKeyPair.generate(); val c = IdentityKeyPair.generate()
-        val r = UsernameResolver.resolve("ada.42", listOf(UsernameClaim.create(a, "ada.42", SeqCounter(), now - 9), UsernameClaim.create(b, "ada.42", SeqCounter(), now)), now,
-            pinned = a.publicKey, lookalikeClaims = listOf(UsernameClaim.create(c, "ada_42", SeqCounter(), now)))
-        rule.setContent { PcTheme { UsernameResultView(r) {} } }
-        rule.onNodeWithTag("pc-contested").assertExists(); rule.onNodeWithTag("pc-pin-changed").assertDoesNotExist(); rule.onNodeWithTag("pc-lookalikes").assertTextContains("@ada_42", substring = true)
-        assertEquals(2, rule.onAllNodesWithTag("pc-claimant").fetchSemanticsNodes().size)
-    }
-
-    @Test fun onboarding_username_only_then_card_without_hint() {
+    @Test fun onboarding_one_tap_then_card_without_hint() {
         val repo = IdentityRepository(File(rule.activity.noBackupFilesDir, "ui" + System.nanoTime()), SoftWrapper())
         alertFactory = { CountingAlert() }
         rule.setContent { PcTheme { PrivateNumberApp(repo) } }
-        rule.onNodeWithTag("pc-create").assertIsNotEnabled()
-        rule.onNodeWithTag("pc-username-input").performTextInput("ada.42")
+        rule.onNodeWithTag("pc-username-input").assertDoesNotExist() // 1.1.0: no username step
         val t0 = System.nanoTime()
         rule.onNodeWithTag("pc-create").performClick()
-        rule.waitUntil(60_000) { rule.onAllNodesWithTag("pc-username").fetchSemanticsNodes().isNotEmpty() || rule.onAllNodesWithTag("pc-error").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(60_000) { rule.onAllNodesWithTag("pc-me").fetchSemanticsNodes().isNotEmpty() || rule.onAllNodesWithTag("pc-error").fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodesWithTag("pc-error").fetchSemanticsNodes().firstOrNull()?.let { fail("create failed: " + it.config.toString()) }
         assertTrue("setup must be well under 10 s", (System.nanoTime() - t0) / 1e9 < 10)
         val s = repo.load()!!
-        rule.onNodeWithTag("pc-username").assertTextEquals("@ada.42")
+        rule.onNodeWithTag("pc-me").assertTextEquals("Me")
         rule.onNodeWithTag("pc-hint").assertDoesNotExist()
         rule.onNodeWithText(NumberFormat.displayHint(s.hint), substring = true).assertDoesNotExist()
         rule.onNodeWithText(s.publicKey.fullNumber, substring = true).assertDoesNotExist()
         rule.onNodeWithTag("pc-backup-prompt").assertDoesNotExist() // backup offered later, not at signup
-        // QR = invite (full key hidden underneath); scanning it gives the key + invite + username
-        val p = pc.inbox.Invite.parse(decodeQr(Qr.matrix(repo.currentInvite(s).toText("ada.42"))))!!
-        assertEquals(s.publicKey, p.first); assertTrue(p.second!!.valid(s.publicKey, System.currentTimeMillis() / 1000)); assertEquals("ada.42", p.third)
+        // QR = invite (full key hidden underneath); scanning it gives the key + invite
+        val p = pc.inbox.Invite.parse(decodeQr(Qr.matrix(repo.currentInvite(s).toText())))!!
+        assertEquals(s.publicKey, p.first); assertTrue(p.second!!.valid(s.publicKey, System.currentTimeMillis() / 1000))
         rule.onNodeWithTag("pc-open-settings").performClick()
-        listOf("pc-open-username", "pc-open-backup", "pc-open-verify", "pc-open-rotate").forEach { rule.onNodeWithTag(it).assertExists() }
+        listOf("pc-open-backup", "pc-open-verify", "pc-open-rotate").forEach { rule.onNodeWithTag(it).assertExists() }; rule.onNodeWithTag("pc-open-username").assertDoesNotExist()
     }
 
-    @Test fun skip_username_and_backup_prompt_later() {
+    @Test fun backup_prompt_later() {
         var now = 1_800_000_000L
         val repo = IdentityRepository(File(rule.activity.noBackupFilesDir, "bp" + System.nanoTime()), SoftWrapper(), clock = { now })
         val s = repo.create()
@@ -225,7 +206,7 @@ class ComposeScreensTest {
         rule.setContent { PcTheme { PcCallSecurityOverlay(inputs, "Mike", a, onEndCall = {}, onAcceptNewKey = {}) } }
         rule.onNodeWithText("Checking…").assertExists()
         st.onionResult(1800); inputs = st.inputs(false, 4000); rule.waitForIdle()
-        rule.onNodeWithText("Secure").assertExists(); rule.onNodeWithTag("pc-anomaly-banner").assertDoesNotExist(); assertEquals(0, a.n)
+        rule.onNodeWithText("Encrypted · Tor").assertExists(); rule.onNodeWithTag("pc-anomaly-banner").assertDoesNotExist(); assertEquals(0, a.n)
         rule.onNodeWithTag("pc-badge").performClick(); rule.onNodeWithTag("pc-badge-sentence").assertTextEquals("Private: encrypted end to end and routed through Tor.")
         val relay = WebRtcCallMapping.inputs(true, WebRtcCallMapping.Candidate.RELAY, WebRtcCallMapping.Candidate.RELAY, true, false, 9000)
         st.streamDropped("io"); st.reconnectResult(false); inputs = st.inputs(false, 9000, relay); rule.waitForIdle()
@@ -239,7 +220,7 @@ class ComposeScreensTest {
         var keyChanged by mutableStateOf<Boolean?>(false)
         rule.setContent { PcTheme { PcCallSecurityOverlay(WebRtcCallMapping.inputs(true, WebRtcCallMapping.Candidate.RELAY, WebRtcCallMapping.Candidate.RELAY, true, keyChanged, 6000)
             .copy(onionFellBack = true), "Mike", a, onEndCall = { ended++ }, onAcceptNewKey = { accepted++; keyChanged = false }) } }
-        rule.onNodeWithText("Partially secure").assertExists(); rule.onNodeWithTag("pc-anomaly-banner").assertDoesNotExist(); assertEquals(0, a.n)
+        rule.onNodeWithText("Encrypted · Relayed (relay sees IP)").assertExists(); rule.onNodeWithTag("pc-anomaly-banner").assertDoesNotExist(); assertEquals(0, a.n)
         rule.onNodeWithTag("pc-badge").performClick()
         rule.onNodeWithTag("pc-badge-sentence").assertTextContains("Tor couldn't connect", substring = true)
         keyChanged = true; rule.waitForIdle()
@@ -265,6 +246,9 @@ class GlueAndWorkerTest {
         val m = WebRtcCallMapping
         assertEquals(Transport.RELAY, m.inputs(true, WebRtcCallMapping.Candidate.RELAY, WebRtcCallMapping.Candidate.RELAY, true, false, 5000).transport)
         assertEquals(Transport.DIRECT, m.inputs(true, WebRtcCallMapping.Candidate.HOST, WebRtcCallMapping.Candidate.SRFLX, true, false, 5000).transport)
+        // Keyline 1.0.5: a relay on either side = RELAY (the relay, not the peer, sees our IP)
+        assertEquals(Transport.RELAY, m.inputs(true, WebRtcCallMapping.Candidate.RELAY, WebRtcCallMapping.Candidate.HOST, true, false, 5000).transport)
+        assertEquals(Transport.RELAY, m.inputs(true, WebRtcCallMapping.Candidate.SRFLX, WebRtcCallMapping.Candidate.RELAY, true, false, 5000).transport)
         assertNull(m.inputs(false, null, null, false, null, 0).transport)
         assertEquals(setOf(Anomaly.DOWNGRADE), m.inputs(true, WebRtcCallMapping.Candidate.HOST, WebRtcCallMapping.Candidate.HOST, true, false, 5000, startedRelayOnly = true).anomalies)
         val d = CallPathPolicy.choose(onionAvailable = false, onionConnectMs = null); assertTrue(d.fellBack)
@@ -281,7 +265,7 @@ class GlueAndWorkerTest {
     }
 
     @Test fun qr_decoder_reads_camera_luma_plane() {
-        val text = pc.inbox.Invite.create(IdentityKeyPair.generate(), 1_800_000_000L).toText("ana")
+        val text = pc.inbox.Invite.create(IdentityKeyPair.generate(), 1_800_000_000L).toText()
         val m = Qr.matrix(text); val k = 6; val pad = 40; val w = m.width * k + 2 * pad; val h = m.height * k + 2 * pad; val stride = w + 16
         val y = ByteArray(stride * h) { 0xF0.toByte() }
         for (yy in 0 until m.height * k) for (xx in 0 until m.width * k) if (m[xx / k, yy / k]) y[(yy + pad) * stride + xx + pad] = 0x10

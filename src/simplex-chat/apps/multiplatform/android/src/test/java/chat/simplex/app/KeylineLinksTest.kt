@@ -73,7 +73,7 @@ class KeylineLinksTest {
 
   @Test fun usedInviteMessage_isPlainEnglish_andHasNoBrand() {
     val msg = chat.simplex.common.KeylineInvites.USED_MESSAGE
-    assertEquals("This invite was already used. Ask for a new one or search their @username.", msg)
+    assertEquals("This invite was already used. Ask them for a new one.", msg)
     assertFalse(brand.containsMatchIn(msg))
     assertFalse(brand.containsMatchIn(chat.simplex.common.KeylineInvites.USED_TITLE))
     assertFalse(brand.containsMatchIn(chat.simplex.common.KeylineInvites.USED_BODY))

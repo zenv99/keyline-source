@@ -5,32 +5,40 @@ import chat.simplex.common.model.*
 import org.junit.Assert.*
 import org.junit.Test
 
-/** Message text kept from earlier versions (upstream bot / group messages) never shows the upstream brand. */
+/**
+ * Keyline 1.0.5 (27 Nov): received message text is shown EXACTLY as its sender wrote it. The earlier blanket brand
+ * replace turned the upstream support bot's welcome into a false "Keyline team ... crowdfunding" message.
+ */
 class KeylineBrandMessageTextTest {
   private val upB = "S" + "impleX"; private val up = "s" + "implex"
-  private fun visible(t: CharSequence, f: List<FormattedText>?): String = f?.joinToString("") { ft ->
-    when (val x = ft.format) { is Format.HyperLink -> x.showText ?: ft.text; is Format.SimplexLink -> x.showText ?: ft.text; else -> ft.text } } ?: t.toString()
 
-  @Test fun plainAndStyledSegmentsAndRawLinks() {
-    val t = "Welcome to $upB Chat! Visit https://$up.chat/directory"
-    val f = listOf(FormattedText("Welcome to "), FormattedText("$upB Chat", Format.Bold()), FormattedText("! Visit "), FormattedText("https://$up.chat/directory", Format.Uri()))
+  @Test fun supportBotWelcome_isNotRewritten() {
+    val t = "Hello! This is a $upB team support bot - not an AI.\nDiscover public groups: $up.chat/directory\n\nWe just launched equity crowdfunding on Wefunder!"
+    val f = listOf(FormattedText("Hello! This is a "), FormattedText("$upB team", Format.Italic()), FormattedText(" support bot - not an AI.\nDiscover public groups: "),
+      FormattedText("$up.chat/directory", Format.HyperLink(null, "https://$up.chat/directory")), FormattedText("\n\nWe just launched equity crowdfunding on Wefunder!"))
     val (t2, f2) = KeylineBrand.messageText(t, f)
-    assertFalse(visible(t2, f2), visible(t2, f2).contains(up, ignoreCase = true))
-    assertFalse(t2.toString().contains(up, ignoreCase = true))
-    assertEquals(f.size, f2!!.size)
-    // the link target is unchanged
-    assertEquals("https://$up.chat/directory", (f2[3].format as Format.HyperLink).linkUri)
+    assertEquals(t, t2.toString()); assertSame(f, f2)
+    assertFalse(t2.toString().contains("KeyLine"))
   }
 
-  @Test fun previewAndUnformatted() {
-    assertFalse(KeylineBrand.messagePreview("Join the $upB users group: https://smp4.$up.im/g#abc").contains(up, ignoreCase = true))
+  @Test fun previewAndPlainText_areNotRewritten() {
+    val s = "Join the $upB users group: https://smp4.$up.im/g#abc"
+    assertEquals(s, KeylineBrand.messagePreview(s))
     val (t2, f2) = KeylineBrand.messageText("old $upB text", null)
-    assertNull(f2); assertEquals("old Keyline text", t2)
+    assertNull(f2); assertEquals("old $upB text", t2)
   }
 
-  @Test fun untouchedWithoutBrand() {
-    val f = listOf(FormattedText("hi"))
-    val (t2, f2) = KeylineBrand.messageText("hi", f)
-    assertSame(f, f2); assertEquals("hi", t2)
+  @Test fun peerNames_areNotRewritten_onlyPresetRelayNames() {
+    assertEquals("Ask $upB Team", KeylineBrand.name("Ask $upB Team"))
+    assertEquals("$upB Chat", KeylineBrand.name("$upB Chat"))
+    assertEquals("${KeylineBrand.THIRD_PARTY_RELAY} 2", KeylineBrand.name("$upB Chat Relay 2"))
+    assertEquals("Ask $upB Team connected", KeylineBrand.text("Ask $upB Team connected"))
+    assertEquals("KeyLine links: on", KeylineBrand.text("$upB links: on"))
+  }
+
+  @Test fun presetHosts_areNamedAsThirdParty_notKeyline() {
+    val shown = KeylineBrand.host("smp8.$up.im")
+    assertEquals("${KeylineBrand.THIRD_PARTY_RELAY} smp8", shown)
+    assertFalse(shown.contains("KeyLine"))
   }
 }

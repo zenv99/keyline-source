@@ -12,14 +12,14 @@ import java.util.zip.ZipOutputStream
  * Keyline 1.3.7 backup: one file with everything needed to come back on a new phone.
  *
  * The file is the chat archive the core exports (chats, contacts, groups, settings and media; its databases are encrypted
- * with the backup password), plus one extra entry with the Keyline identity and @username, encrypted with the existing
+ * with the backup password), plus one extra entry with the Keyline identity, encrypted with the existing
  * BackupCodec (Argon2id + ChaCha20-Poly1305) under the same password. No new crypto. Large media is streamed entry by
  * entry, never loaded into memory. The core's archive import ignores the extra entry.
  */
 object KeylineFullBackup {
     const val IDENTITY_ENTRY = "keyline_identity.pcbak"
 
-    /** Encrypted identity + username blob, or null when this phone has no Keyline identity yet. */
+    /** Encrypted identity blob, or null when this phone has no Keyline identity yet. */
     fun identityBlob(repo: IdentityRepository, passphrase: CharArray): ByteArray? = repo.load()?.let { repo.exportBackup(it, passphrase) }
 
     /** Copies [archive] into [out], streaming every entry, and adds the identity entry (replacing an older one). */
@@ -51,14 +51,14 @@ object KeylineFullBackup {
 
     fun readIdentity(archive: File): ByteArray? = ZipFile(archive).use { z -> z.getEntry(IDENTITY_ENTRY)?.let { e -> z.getInputStream(e).use(InputStream::readBytes) } }
 
-    /** Restores identity + username from the backup. Returns the restored @username (or null), throws on a wrong password. */
+    /** Restores the identity from the backup. Throws on a wrong password. */
     fun restoreIdentity(repo: IdentityRepository, archive: File, passphrase: CharArray): RestoreResult {
-        val blob = readIdentity(archive) ?: return RestoreResult(identity = false, username = null)
+        val blob = readIdentity(archive) ?: return RestoreResult(identity = false)
         repo.restore(blob, passphrase)
-        return RestoreResult(identity = true, username = repo.settings().username?.username)
+        return RestoreResult(identity = true)
     }
 
-    data class RestoreResult(val identity: Boolean, val username: String?)
+    data class RestoreResult(val identity: Boolean)
 
     /** Names of every entry, for the restore round-trip test. */
     fun entries(archive: File): List<String> = ZipFile(archive).use { z -> z.entries().toList().map { it.name } }

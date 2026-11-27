@@ -195,7 +195,7 @@ class CallService: Service() {
 companion object {
     const val TAG = "CALL_SERVICE"
     const val CALL_NOTIFICATION_CHANNEL_ID = "chat.simplex.app.CALL_SERVICE_NOTIFICATION"
-    const val CALL_NOTIFICATION_CHANNEL_NAME = "Keyline call service"
+    const val CALL_NOTIFICATION_CHANNEL_NAME = "KeyLine call service"
     const val CALL_SERVICE_ID = 6788
     const val WAKE_LOCK_TAG = "CallService::lock"
 

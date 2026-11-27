@@ -343,6 +343,9 @@ private fun FeatureSection(
     }
   }
   SectionTextFooter(feature.enableDescription(enableFeature.value, groupInfo.isOwner, groupInfo.isChannel))
+  if (feature == GroupFeature.TimedMessages) {
+    SectionTextFooter(generalGetString(MR.strings.contacts_can_still_copy_or_screenshot_messages))
+  }
   if (notice != null) {
     SectionTextFooter(notice)
   }

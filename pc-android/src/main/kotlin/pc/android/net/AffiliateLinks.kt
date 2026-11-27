@@ -36,7 +36,7 @@ object AffiliateLinks {
     const val ASSET_NAME = "affiliate-links.json"
     const val PRICE_LINE = "Price shown on partner site"
     /** Legal-approved FTC line (launch-plan-v2). Place beside every affiliate link. */
-    const val DISCLOSURE = "Affiliate link: Keyline earns a commission if you buy through this link."
+    const val DISCLOSURE = "Affiliate link: KeyLine earns a commission if you buy through this link."
     /** Keyline mint — Custom Tab toolbar so the partner flow stays in Keyline's colors. */
     const val TOOLBAR_COLOR = 0xFF2EFF9A.toInt()
     const val NAV_COLOR = 0xFF0B0E14.toInt()

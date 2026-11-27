@@ -132,6 +132,7 @@ actual fun ActiveCallView() {
           }
           Log.e(TAG, "ActiveCallView: command error ${r.message}")
         }
+        is WCallResponse.KlDirect -> {} // Keyline 1.0.5 "Faster call" is Android only
       }
     }
   }

@@ -59,15 +59,28 @@ class PhoneBookStore(private val file: File, private val wrapper: () -> SeedWrap
     }
 }
 
-const val PHONE_QR_SCAN_HINT = "Also reads phone-number QR codes."
-const val PHONE_CALL_NEEDS_NUMBER_TITLE = "Get a Keyline number to call this"
-const val PHONE_CALL_NEEDS_NUMBER_BODY = "Calling a regular phone number goes through a Keyline number. Keyline-to-Keyline calls never need one."
+/** 1.1.0: subtitle under the scanner title (the owner's wording, 27 Nov). Same text as PcUiHooks.SCAN_SUBTITLE in the app module. */
+const val PHONE_QR_SCAN_HINT = "Point at QR code of someone's phone number to save it"
+const val PHONE_CALL_NEEDS_NUMBER_TITLE = "Get a KeyLine number to call this"
+const val PHONE_CALL_NEEDS_NUMBER_BODY = "Calling a regular phone number goes through a KeyLine number. KeyLine-to-KeyLine calls never need one."
 
-/** "+12025550100" -> "+1 202 555 0100" for NANP (+1, 10 digits); every other number is shown exactly as stored (E.164). Display only. */
+/**
+ * "+12025550100" -> "+1 202 555 0100" for NANP (+1, 10 digits). Other numbers: "+CC" then the rest in groups of 3 (last group
+ * up to 4), with the country-code length from the ITU-T E.164 assignment (1 and 7 are one digit; the listed codes two
+ * digits; everything else three). Display only; the stored value stays E.164.
+ */
 fun displayPhone(e164: String): String {
     val d = e164.removePrefix("+")
+    if (!e164.startsWith("+") || d.any { !it.isDigit() } || d.length < 7) return e164
     if (d.startsWith("1") && d.length == 11) return "+1 ${d.substring(1, 4)} ${d.substring(4, 7)} ${d.substring(7)}"
-    return e164
+    val two = setOf("20","27","30","31","32","33","34","36","39","40","41","43","44","45","46","47","48","49","51","52","53","54","55","56","57","58",
+        "60","61","62","63","64","65","66","81","82","84","86","90","91","92","93","94","95","98")
+    val ccLen = when { d[0] == '1' || d[0] == '7' -> 1; d.substring(0, 2) in two -> 2; else -> 3 }
+    val rest = d.substring(ccLen)
+    val groups = mutableListOf<String>(); var i = 0
+    while (rest.length - i > 4) { groups += rest.substring(i, i + 3); i += 3 }
+    groups += rest.substring(i)
+    return "+" + d.substring(0, ccLen) + " " + groups.joinToString(" ")
 }
 
 /** Opens the system dialer with the number (ACTION_DIAL needs no permission; nothing is dialled without the user's tap). */
@@ -97,7 +110,7 @@ fun PhoneQrSaveSheet(result: PhoneQr.Result, onSave: (name: String) -> Unit, onD
                 modifier = Modifier.fillMaxWidth().testTag("kl-phoneqr-name"),
                 colors = keylineFieldColors(),
             )
-            Text("Saved only in Keyline on this phone, encrypted. Keyline doesn't read or change your phone's contacts.",
+            Text("Saved only in KeyLine on this phone, encrypted. KeyLine doesn't read or change your phone's contacts.",
                 color = KeylineColors.Dim, fontSize = 12.sp, modifier = Modifier.testTag("kl-phoneqr-privacy"))
             Button({ onSave(name.trim()) }, modifier = Modifier.fillMaxWidth().height(52.dp).testTag("kl-phoneqr-save"), shape = CircleShape,
                 colors = ButtonDefaults.buttonColors(KeylineColors.Accent, KeylineColors.AccentInk)) { Text("Save number", fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
@@ -117,7 +130,7 @@ fun SavedNumbersScreen(entries: List<PhoneEntry>, hasKeylineNumber: Boolean, onC
             IconButton(onBack, Modifier.testTag("kl-saved-numbers-back")) { Icon(Icons.Default.ArrowBack, "Back", tint = KeylineColors.Text) }
             Text("Saved phone numbers", color = KeylineColors.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         }
-        Text("Numbers you saved from a QR code. They stay in Keyline on this phone, encrypted.", color = KeylineColors.Muted, fontSize = 14.sp)
+        Text("Numbers you saved from a QR code. They stay in KeyLine on this phone, encrypted.", color = KeylineColors.Muted, fontSize = 14.sp)
         if (entries.isEmpty()) Text("Nothing saved yet. Scan a phone-number QR code on the Scan QR tab.", color = KeylineColors.Muted, fontSize = 14.sp,
             modifier = Modifier.testTag("kl-saved-numbers-empty"))
         else SectionCard("Phone numbers", Icons.Default.Phone) {
@@ -139,7 +152,7 @@ fun SavedNumbersScreen(entries: List<PhoneEntry>, hasKeylineNumber: Boolean, onC
     pendingRemove?.let { e ->
         AlertDialog(onDismissRequest = { pendingRemove = null }, containerColor = KeylineColors.Surface,
             title = { Text("Remove ${e.name}?", color = KeylineColors.Text) },
-            text = { Text("This removes the number from Keyline's list only.", color = KeylineColors.Muted) },
+            text = { Text("This removes the number from KeyLine's list only.", color = KeylineColors.Muted) },
             confirmButton = { TextButton({ pendingRemove = null; onRemove(e) }) { Text("Remove", color = KeylineColors.Accent) } },
             dismissButton = { TextButton({ pendingRemove = null }) { Text("Cancel", color = KeylineColors.Muted) } })
     }
@@ -147,7 +160,7 @@ fun SavedNumbersScreen(entries: List<PhoneEntry>, hasKeylineNumber: Boolean, onC
 
 /** Shown when the user taps call on a saved number but has no Keyline number yet. */
 @Composable
-fun NeedKeylineNumberSheet(onGetNumber: () -> Unit, onDismiss: () -> Unit) {
+fun NeedKeylineNumberSheet(onGetNumber: () -> Unit, onDismiss: () -> Unit, showGetNumber: Boolean = pc.android.KeylineFeatures.GET_A_NUMBER) {
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxWidth().background(Color.Black.copy(alpha = 0.55f)).clickable(onClick = onDismiss).testTag("kl-need-number-scrim"))
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(KeylineColors.Surface)
@@ -155,7 +168,7 @@ fun NeedKeylineNumberSheet(onGetNumber: () -> Unit, onDismiss: () -> Unit) {
             Box(Modifier.size(40.dp, 4.dp).clip(CircleShape).background(KeylineColors.Outline))
             Text(PHONE_CALL_NEEDS_NUMBER_TITLE, color = KeylineColors.Text, fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = Modifier.testTag("kl-need-number-title"))
             Text(PHONE_CALL_NEEDS_NUMBER_BODY, color = KeylineColors.Muted, fontSize = 15.sp)
-            Button(onGetNumber, modifier = Modifier.fillMaxWidth().height(52.dp).testTag("kl-need-number-get"), shape = CircleShape,
+            if (showGetNumber) Button(onGetNumber, modifier = Modifier.fillMaxWidth().height(52.dp).testTag("kl-need-number-get"), shape = CircleShape,
                 colors = ButtonDefaults.buttonColors(KeylineColors.Accent, KeylineColors.AccentInk)) { Text("Get a number", fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
             TextButton(onDismiss, Modifier.testTag("kl-need-number-cancel")) { Text("Not now", color = KeylineColors.Muted) }
         }

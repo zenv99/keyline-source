@@ -202,7 +202,9 @@ private fun TimedMessagesFeatureSection(
       InfoRow(generalGetString(MR.strings.delete_after), timeText(pref.contactPreference.ttl))
     }
   }
-  SectionTextFooter(ChatFeature.TimedMessages.enabledDescription(enabled))
+  SectionTextFooter(
+    ChatFeature.TimedMessages.enabledDescription(enabled) + "\n" + generalGetString(MR.strings.contacts_can_still_copy_or_screenshot_messages)
+  )
 }
 
 @Composable

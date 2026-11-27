@@ -47,7 +47,7 @@ class PhoneQr101Test {
 
     @Test fun s01_scanTab_offersSavedNumbers() {
         var opened = false
-        set { KeylineTheme { ProfileQrSheet(me, ProfileSheetTab.SCAN, onCopy = { _, _ -> }, onShare = {}, onVisibility = {}, onCreateLink = {}, onClose = {},
+        set { KeylineTheme { ProfileQrSheet(me, ProfileSheetTab.SCAN, onCopy = { _, _ -> }, onShare = {}, onCreateLink = {}, onClose = {},
             onSavedNumbers = { opened = true }) {} } }
         rule.onNodeWithText(PHONE_QR_SCAN_HINT).assertExists()
         capture("1.0.1-phone-01-scan-tab")
@@ -77,7 +77,7 @@ class PhoneQr101Test {
             var show by remember { mutableStateOf(false) }
             Box(Modifier.fillMaxSize()) {
                 SavedNumbersScreen(entries, hasKeylineNumber = false, onCall = { called = true }, onNeedNumber = { needed = true; show = true }, onRemove = {}, onBack = {})
-                if (show) NeedKeylineNumberSheet(onGetNumber = { getNumber = true }, onDismiss = { show = false })
+                if (show) NeedKeylineNumberSheet(onGetNumber = { getNumber = true }, onDismiss = { show = false }, showGetNumber = true) // Keyline 2.0: hidden in the app
             }
         } }
         rule.onAllNodesWithTag("kl-saved-number-call")[0].performClick()
@@ -104,6 +104,9 @@ class PhoneQr101Test {
 
     @Test fun displayPhone_formats() {
         assertEquals("+1 202 555 0100", displayPhone("+12025550100"))
-        assertEquals("+447700900123", displayPhone("+447700900123"))
+        assertEquals("+44 770 090 0123", displayPhone("+447700900123"))
+        assertEquals("+62 812 345 6789", displayPhone("+628123456789"))
+        assertEquals("+7 912 345 6789", displayPhone("+79123456789"))
+        assertEquals("+351 912 345 678", displayPhone("+351912345678"))
     }
 }

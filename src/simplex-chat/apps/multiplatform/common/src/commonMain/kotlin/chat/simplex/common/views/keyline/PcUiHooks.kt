@@ -20,4 +20,13 @@ object PcUiHooks {
   val pendingLink = mutableStateOf<String?>(null)
   /** Someone opened a one-time invite that was already used or has expired. */
   val usedInvite = mutableStateOf(false)
+  /** Chat-list title accessory: quiet shield or Check/Alert chip. */
+  var privacyTitle: (@Composable () -> Unit)? = null
+  /**
+   * 1.1.0: a QR code read by the upstream "Scan QR code" screen that is not a SimpleX/Keyline link. Keyline handles
+   * phone-number codes (tel:, vCard, MECARD, +number) and explains anything else. Returns true when it handled the code.
+   */
+  var scannedNonLink: ((String) -> Boolean)? = null
+  /** 1.1.0: one-line subtitle under the scanner title. */
+  const val SCAN_SUBTITLE = "Point at QR code of someone's phone number to save it"
 }

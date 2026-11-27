@@ -748,6 +748,9 @@ fun showPrepareContactAlert(
   )
 }
 
+/** KeyLine 2.0: set while re-entering [showPrepareGroupAlert] after "Join" on the public-group confirm. */
+private var keylinePublicGroupConfirmed = false
+
 fun showPrepareGroupAlert(
   rhId: Long?,
   connectionLink: CreatedConnLink,
@@ -761,6 +764,22 @@ fun showPrepareGroupAlert(
   cleanup: (() -> Unit)?
 ) {
   val isChannel = !(groupShortLinkInfo?.direct ?: true)
+  // KeyLine 2.0 (review option 3): joining a public group by link asks first, with the not-end-to-end-encrypted label
+  if (isChannel && chat.simplex.common.PcBranding.KEYLINE && !keylinePublicGroupConfirmed) {
+    AlertManager.privacySensitive.showAlertDialog(
+      title = generalGetString(MR.strings.keyline_join_public_group_title),
+      text = generalGetString(MR.strings.keyline_public_group_label),
+      confirmText = generalGetString(MR.strings.keyline_join_public_group_join),
+      dismissText = generalGetString(MR.strings.cancel_verb),
+      onConfirm = {
+        keylinePublicGroupConfirmed = true
+        try { showPrepareGroupAlert(rhId, connectionLink, groupShortLinkInfo, groupShortLinkData, ownerVerification, planSimplexName, connectOtherButton, connectOtherLink, close, cleanup) }
+        finally { keylinePublicGroupConfirmed = false }
+      },
+      onDismiss = { cleanup?.invoke() }
+    )
+    return
+  }
   val subscriberCount = if (isChannel) groupShortLinkData.publicGroupData?.publicMemberCount?.let { subscriberCountStr(it) } else null
   AlertManager.privacySensitive.showOpenChatAlert(
     profileName = groupShortLinkData.groupProfile.displayName,

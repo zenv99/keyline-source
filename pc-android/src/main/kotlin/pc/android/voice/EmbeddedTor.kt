@@ -11,8 +11,8 @@ import pc.voice.OnionControl
 /**
  * Embedded Tor for private calls: Guardian Project's tor-android (C tor 0.4.8 LTS, F-Droid friendly, no Google services),
  * run in-process as TorService. Gives us a SOCKS port for dialing and a control connection for ephemeral onions.
- * SimpleX's own Tor support (SOCKS via Orbot) is for messaging and is left unchanged; calls use this instance so they
- * can HOST an onion, which a plain SOCKS proxy can't do.
+ * Calls use this instance so they can HOST an onion, which a plain SOCKS proxy can't do. Keyline 1.0.5: with Tor ON (the
+ * default) SimpleX messaging also uses this instance's SOCKS port (KeylineTor), instead of needing Orbot.
  */
 class EmbeddedTor(private val ctx: Context) {
     @Volatile private var service: TorService? = null
@@ -24,8 +24,26 @@ class EmbeddedTor(private val ctx: Context) {
 
     @Synchronized fun start() {
         if (bound) return
+        writeTorrc()
         bound = ctx.bindService(Intent(ctx, TorService::class.java), conn, Context.BIND_AUTO_CREATE)
     }
+
+    /** True while bound (Tor running or starting). */
+    val running: Boolean get() = bound
+
+    /**
+     * Keyline 1.1.0: mobile battery options (TorRunPolicy.TORRC: ReducedConnectionPadding, DormantClientTimeout), written to
+     * TorService's user torrc before each start. TorService passes it with -f after its own torrc-defaults.
+     */
+    private fun writeTorrc() = runCatching {
+        val f = TorService.getTorrc(ctx)
+        if (!f.exists() || f.readText() != pc.security.TorRunPolicy.TORRC) f.writeText(pc.security.TorRunPolicy.TORRC)
+    }
+
+    /** Keyline 1.1.0: leave dormant mode now (a call is starting). Harmless if Tor is already active or not running. */
+    fun wakeUp() { runCatching { service?.torControlConnection?.signal("ACTIVE") } }
+    /** Keyline 2.0: Tor's documented DORMANT signal: no circuit building or directory fetches until ACTIVE or new client activity. */
+    fun sleep() { runCatching { service?.torControlConnection?.signal("DORMANT") } }
 
     fun isReady(): Boolean = runCatching {
         val s = service ?: return false
@@ -46,6 +64,7 @@ class EmbeddedTor(private val ctx: Context) {
     // callee can wait until its per-call onion is actually on the HSDirs before the offer goes out.
     private val addedAt = java.util.concurrent.ConcurrentHashMap<String, Long>()     // onion id -> nanoTime of ADD_ONION
     private val uploadedAt = java.util.concurrent.ConcurrentHashMap<String, Long>()  // onion id -> nanoTime of first UPLOADED
+    private val uploadCount = java.util.concurrent.ConcurrentHashMap<String, Int>()  // Keyline 1.0.5: onion id -> UPLOADED events
     private val uploadLock = Object()
     @Volatile private var hsEventsOn: net.freehaven.tor.control.TorControlConnection? = null
 
@@ -65,6 +84,7 @@ class EmbeddedTor(private val ctx: Context) {
         if (keyword != "HS_DESC" && (data ?: "").trim().startsWith("HS_DESC").not()) return
         if (parts.size >= 2 && parts[0] == "UPLOADED") {
             uploadedAt.putIfAbsent(parts[1].removeSuffix(".onion"), System.nanoTime())
+            uploadCount.merge(parts[1].removeSuffix(".onion"), 1, Int::plus)
             synchronized(uploadLock) { uploadLock.notifyAll() }
         }
     }
@@ -95,8 +115,12 @@ class EmbeddedTor(private val ctx: Context) {
             }
             /** Keyline 1.3.8: real wait for the first HS_DESC UPLOADED of this onion (was: always null). */
             override fun awaitPublished(onion: String, timeoutMs: Long): Long? = awaitUpload(onion, timeoutMs)
+            /** Keyline 1.0.5: HSDir uploads so far (TorOnlyCallPolicy waits for several, not just the first). */
+            override fun uploadCount(onion: String): Int = if (hsEventsOn == null) -1 else uploadCount[onion.removeSuffix(".onion")] ?: 0
+            /** Keyline 1.0.5: SIGNAL NEWNYM; tor's hs_client_purge_state() forgets HSDirs already asked, so a Tor-only redial can ask them again. */
+            override fun purgeHsClientState() { runCatching { c.signal("NEWNYM") } }
             override fun delOnion(onion: String) {
-                val id = onion.removeSuffix(".onion"); addedAt.remove(id); uploadedAt.remove(id)
+                val id = onion.removeSuffix(".onion"); addedAt.remove(id); uploadedAt.remove(id); uploadCount.remove(id)
                 runCatching { c.delOnion(id) }
             }
         }

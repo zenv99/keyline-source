@@ -69,7 +69,7 @@ class PlusUnlockUiTest {
         val plus = PlusLicenseStore(File(ctx.noBackupFilesDir, "plus" + System.nanoTime()), SoftWrapper(), { NOW }, testPub)
         rule.setContent { PcTheme { PrivateNumberApp(repo, plus) } }
         rule.onNodeWithTag("pc-open-settings").performClick()
-        listOf("Unlock Plus", "Keyline Plus", "Plus key", "Get a Plus key").forEach { banned ->
+        listOf("Unlock Plus", "KeyLine Plus", "Plus key", "Get a Plus key").forEach { banned ->
             rule.onNodeWithText(banned, substring = true, useUnmergedTree = true).assertDoesNotExist()
         }
         rule.onAllNodesWithTag("pc-open-plus").assertCountEquals(0)

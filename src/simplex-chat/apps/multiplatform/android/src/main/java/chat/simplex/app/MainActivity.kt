@@ -147,7 +147,7 @@ fun processNotificationIntent(intent: Intent?) {
 }
 
 const val KEYLINE_LINK_INCOMPLETE_TITLE = "This link is incomplete"
-const val KEYLINE_LINK_INCOMPLETE_BODY = "Part of the invite link was lost on the way. Ask them to send it again, or scan their QR code in Keyline."
+const val KEYLINE_LINK_INCOMPLETE_BODY = "Part of the invite link was lost on the way. Ask them to send it again, or scan their QR code in KeyLine."
 
 fun processIntent(intent: Intent?) {
   when (intent?.action) {

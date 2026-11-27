@@ -5,6 +5,7 @@ import java.io.BufferedOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.net.*
+import pc.security.TorOnlyCallPolicy
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
@@ -80,7 +81,7 @@ class VoiceSession(private val socket: Socket, private val keys: SessionKeys, pr
 
     companion object {
         /** Caller: connect to the offer's onion through Tor's SOCKS port, retrying until [budgetMs]. null = didn't make it. */
-        fun dial(offer: OnionOffer, socksHost: String, socksPort: Int, budgetMs: Long, listener: Listener): Pair<VoiceSession?, Long> {
+        fun dial(offer: OnionOffer, socksHost: String, socksPort: Int, budgetMs: Long, listener: Listener, retryDelayMs: Long = 150): Pair<VoiceSession?, Long> {
             val t0 = System.nanoTime(); fun el() = (System.nanoTime() - t0) / 1_000_000
             var last: Exception? = null
             while (el() < budgetMs) {
@@ -92,7 +93,7 @@ class VoiceSession(private val socket: Socket, private val keys: SessionKeys, pr
                     s.soTimeout = 0
                     return VoiceSession(s, k, listener) to el()
                 } catch (e: VoiceCryptoException) { runCatching { s.close() }; throw e }
-                catch (e: Exception) { last = e; runCatching { s.close() }; Thread.sleep(150) }
+                catch (e: Exception) { last = e; runCatching { s.close() }; Thread.sleep(retryDelayMs.coerceAtMost((budgetMs - el()).coerceAtLeast(0))) }
             }
             return null to el()
         }
@@ -103,6 +104,27 @@ class VoiceSession(private val socket: Socket, private val keys: SessionKeys, pr
  * Callee: a fresh onion service for this call, backed by a loopback listener. Put [offer] into the SimpleX call offer,
  * then [accept]. Connections with the wrong tag/psk are rejected and we keep listening until the deadline.
  */
+/**
+ * Keyline 1.0.5, Tor only (TorOnlyCallPolicy): dial in [attemptMs] windows within [budgetMs], retrying every [retryMs], and
+ * purge Tor's HS client state between windows so HSDirs that missed the descriptor earlier are asked again. Returns the
+ * session (or null), ms used, and the number of windows.
+ */
+object TorOnlyDial {
+    fun dial(offer: OnionOffer, socksHost: String, socksPort: Int, listener: VoiceSession.Listener, tor: OnionControl?,
+             budgetMs: Long = TorOnlyCallPolicy.DIAL_BUDGET_MS, attemptMs: Long = TorOnlyCallPolicy.DIAL_ATTEMPT_MS,
+             retryMs: Long = TorOnlyCallPolicy.DIAL_RETRY_MS): Triple<VoiceSession?, Long, Int> {
+        val t0 = System.nanoTime(); fun el() = (System.nanoTime() - t0) / 1_000_000
+        var windows = 0
+        while (el() < budgetMs) {
+            if (windows > 0) tor?.purgeHsClientState()
+            windows++
+            val (s, _) = VoiceSession.dial(offer, socksHost, socksPort, minOf(attemptMs, budgetMs - el()), listener, retryMs)
+            if (s != null) return Triple(s, el(), windows)
+        }
+        return Triple(null, el(), windows)
+    }
+}
+
 class OnionHost(private val tor: OnionControl, val virtualPort: Int = 443) : AutoCloseable {
     private val server = ServerSocket(0, 4, InetAddress.getLoopbackAddress())
     val onion: String = tor.addOnion(virtualPort, server.localPort)
@@ -110,6 +132,23 @@ class OnionHost(private val tor: OnionControl, val virtualPort: Int = 443) : Aut
     var rejected = 0; private set
 
     fun awaitPublished(timeoutMs: Long) = tor.awaitPublished(onion, timeoutMs)
+
+    /**
+     * Keyline 1.0.5, Tor only (TorOnlyCallPolicy): wait for the first HSDir upload, then for [minUploads] uploads or
+     * [settleMs] more, all within [timeoutMs]. Returns ms waited, or null if not even one upload was confirmed (the
+     * caller must then NOT send the offer). If the Tor instance doesn't report upload counts, the first upload + settle applies.
+     */
+    fun awaitPublishedTorOnly(timeoutMs: Long = TorOnlyCallPolicy.PUBLISH_WAIT_MS, minUploads: Int = TorOnlyCallPolicy.PUBLISH_MIN_UPLOADS,
+                              settleMs: Long = TorOnlyCallPolicy.PUBLISH_SETTLE_MS): Long? {
+        val t0 = System.nanoTime(); fun el() = (System.nanoTime() - t0) / 1_000_000
+        tor.awaitPublished(onion, timeoutMs) ?: return null
+        val settleEnd = el() + settleMs
+        while (el() < settleEnd && el() < timeoutMs) {
+            val n = tor.uploadCount(onion); if (n >= minUploads) break
+            Thread.sleep(100)
+        }
+        return el()
+    }
 
     @Volatile private var closedHost = false
     fun accept(timeoutMs: Long, listener: VoiceSession.Listener): VoiceSession? {

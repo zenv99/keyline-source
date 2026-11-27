@@ -15,7 +15,10 @@ class PushNavHygieneTest {
 
     @Test fun always_on_background_is_the_recommended_default() {
         assertEquals(NotifChoice.INSTANT, NotifChoice.entries.first { it.recommended })
-        assertEquals("Always-on background", NotifChoice.INSTANT.title)
+        assertEquals("Instant", NotifChoice.INSTANT.title)
+        assertTrue(pc.android.home.NOTIF_SETUP_INTRO.contains("uses some extra battery"))
+        assertFalse(pc.android.home.NOTIF_SETUP_INTRO.contains("few percent"))
+        assertEquals("Messages and calls usually arrive right away. No Google push service.", NotifChoice.INSTANT.line)
         assertTrue(NotifChoice.INSTANT.line.contains("No Google"))
         assertFalse(NotifChoice.INSTANT.line.contains("UnifiedPush"))
         assertFalse(NotifChoice.BATTERY_SAVER.recommended)

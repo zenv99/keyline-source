@@ -32,6 +32,25 @@ object PhoneQr {
         }
     }
 
+    /**
+     * 1.1.0: the number in a phone-number QR code that [parse] rejected only because it has no country code
+     * (e.g. a contacts-app card with "TEL:(415) 555-0123"). Returned as written so the app can explain; never saved or guessed.
+     */
+    fun localNumberIn(text: String): String? {
+        val t = text.trim().removePrefix("\uFEFF")
+        if (t.isEmpty() || t.length > 4096 || parse(t) != null) return null
+        val candidates: List<String> = when {
+            t.startsWith("tel:", ignoreCase = true) -> listOf(t.substring(4).substringBefore(';').substringBefore('?'))
+            t.startsWith("BEGIN:VCARD", ignoreCase = true) -> t.replace("\r\n", "\n").split("\n").mapNotNull { l ->
+                val c = l.indexOf(':'); if (c <= 0) null else if (l.substring(0, c).substringBefore(';').substringAfterLast('.').equals("TEL", true)) l.substring(c + 1).removePrefix("tel:") else null }
+            t.startsWith("MECARD:", ignoreCase = true) -> splitUnescaped(t.substring(7), ';').mapNotNull { f -> if (f.startsWith("TEL:", true)) unescape(f.substring(4)) else null }
+            else -> listOf(t)
+        }
+        return candidates.map { it.trim() }.firstOrNull { c ->
+            c.isNotEmpty() && c.length <= 30 && c.all { it.isDigit() || it in " -.()/\u00A0" } && c.count { it.isDigit() } in 6..15
+        }
+    }
+
     /** RFC 3966: tel:+1-202-555-0100;ext=1 -> parameters are dropped; only global numbers (with "+") are accepted. */
     private fun parseTel(uri: String): String? {
         val body = runCatching { java.net.URLDecoder.decode(uri.substring(4).replace("+", "%2B"), "UTF-8") }.getOrNull() ?: return null

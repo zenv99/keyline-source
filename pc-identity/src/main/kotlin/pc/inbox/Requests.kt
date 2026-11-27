@@ -74,10 +74,11 @@ class Invite(val issuer: PublicIdentity, val id: ByteArray, val expiresAt: Long,
     fun encode(): ByteArray = CanonicalWriter("pc-invite-env-v1").bytes(statement()).bytes(sig).toByteArray()
     fun valid(me: PublicIdentity, now: Long) = issuer == me && id.size == 16 && now < expiresAt && maxUses in 1..255 && issuer.verify(statement(), sig)
     /** Text form used inside the QR / link: "pcinv1:<full number>:<b64url invite>". */
-    fun toText(username: String? = null) = "pcinv1:" + issuer.fullNumber + ":" + encode().b64url() + (username?.let { ":$it" } ?: "")
+    fun toText() = "pcinv1:" + issuer.fullNumber + ":" + encode().b64url()
     companion object {
         const val QR_LIFETIME = 30 * Time.DAY
-        fun create(key: IdentityKeyPair, now: Long, lifetime: Long = QR_LIFETIME, maxUses: Int = 50): Invite {
+        /** 1.1.0: single use by default (was 50 uses). Callers that really want more must pass maxUses explicitly. */
+        fun create(key: IdentityKeyPair, now: Long, lifetime: Long = QR_LIFETIME, maxUses: Int = 1): Invite {
             val id = Crypto.random(16); val st = CanonicalWriter("pc-invite-v1").bytes(key.publicKey.bytes).bytes(id).u64(now + lifetime).u8(maxUses).toByteArray()
             return Invite(key.publicKey, id, now + lifetime, maxUses, key.sign(st))
         }
@@ -86,12 +87,11 @@ class Invite(val issuer: PublicIdentity, val id: ByteArray, val expiresAt: Long,
             CanonicalReader(st, "pc-invite-v1").run { Invite(PublicIdentity(bytes()), bytes(), u64(), u8(), sig).also { end() } }
         }
         /** Parses a scanned QR / link. Also accepts a bare full number (then there is no invite; the request goes through the inbox). */
-        fun parseText(t: String): Pair<PublicIdentity, Invite?>? = parse(t)?.let { it.first to it.second }
-        /** (key, invite, username shown by the inviter: a hint only, not proof). */
-        fun parse(t: String): Triple<PublicIdentity, Invite?, String?>? = runCatching {
+        fun parseText(t: String): Pair<PublicIdentity, Invite?>? = parse(t)
+        /** (key, invite). A trailing ":<name>" written by older builds is ignored (1.1.0: no usernames). */
+        fun parse(t: String): Pair<PublicIdentity, Invite?>? = runCatching {
             if (t.startsWith("pcinv1:")) { val parts = t.split(':'); val inv = decode(parts[2].unb64url()); val id = NumberFormat.parseFullNumber(parts[1])
-                val u = parts.getOrNull(3)?.let { (Username.check(it) as? Username.Check.Ok)?.name }
-                if (inv.issuer != id) null else Triple(id, inv, u) } else Triple(NumberFormat.parseFullNumber(t.trim()), null, null)
+                if (inv.issuer != id) null else id to inv } else NumberFormat.parseFullNumber(t.trim()) to null
         }.getOrNull()
     }
 }

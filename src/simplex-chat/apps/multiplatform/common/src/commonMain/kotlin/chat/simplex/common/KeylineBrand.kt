@@ -3,28 +3,31 @@ package chat.simplex.common
 import chat.simplex.res.*
 
 /**
- * Keyline display-name layer for text that comes from the upstream chat core or its preset network at runtime
- * (contact / group / relay / operator names, server host names, system chat-item text, help links).
+ * Keyline display layer for the upstream core's OWN preset data: the preset operator, its preset chat relays and relay host
+ * names. Keyline 1.0.5 (27 Nov): nothing that another person sends (messages, contact / group / member names, profile
+ * descriptions, links, event texts built from them) is rewritten any more. The earlier blanket brand -> "Keyline" replace
+ * turned the upstream support bot's welcome into a false "Keyline team ... crowdfunding" message; it is gone.
  *
- * Rule: no user-visible upstream brand anywhere outside Settings → Legal. Protocol identifiers are NOT touched:
- * connection links, URI schemes, server addresses sent to the core and stored in the database stay exactly as they are.
- * Only the strings drawn on screen pass through [name], [text] and [host].
+ * Preset third-party infrastructure is named honestly with Legal's wording: "SimpleX Chat relay (third party)".
+ * Protocol identifiers are NOT touched: links, URI schemes and server addresses sent to the core stay exactly as they are.
  *
  * The brand word is assembled from characters so the APK guard can ban the literal everywhere else in the customer code.
  */
 object KeylineBrand {
   private val B = charArrayOf('s', 'i', 'm', 'p', 'l', 'e', 'x').concatToString()
+  private val UB = charArrayOf('S', 'i', 'm', 'p', 'l', 'e', 'X').concatToString()
 
-  /** "<brand>", "<brand> Chat", "<brand> Chat Ltd", "Simple X", any case. */
-  private val BRAND_WORDS = Regex("(?i)simple\\s?x(?:\\s+chat)?(?:\\s+ltd\\.?)?")
+  /** Legal-approved name for the upstream operator's preset relays (the only allowed brand text outside Settings -> Legal). */
+  val THIRD_PARTY_RELAY = "$UB Chat relay (third party)"
+
   private val ANY_BRAND = Regex("(?i)simple\\s?x")
   /** Preset relay hosts: smp8.<brand>.im, xftp3.<brand>.im, ntf3.<brand>.im, stun.<brand>.im, smp6.<brand>.im ... */
   private val PRESET_HOST = Regex("(?i)\\b([a-z0-9-]+)\\.$B\\.im\\b")
   private val FLUX_HOST = Regex("(?i)\\b([a-z0-9-]+)\\.${B}onflux\\.com\\b")
-  private val UPSTREAM_SITE = Regex("(?i)\\b(?:[a-z0-9-]+\\.)?$B\\.(?:chat|domains)\\b")
-  private val UPSTREAM_REPO = Regex("(?i)github\\.com/$B-chat/[A-Za-z0-9_.-]+")
+  /** Names of the core's preset chat relays (Operators/Presets.hs mkRelayProfile "<brand> Chat Relay N"). */
+  private val PRESET_RELAY_NAME = Regex("\\b$UB Chat Relay (\\d+)\\b")
 
-  /** Keyline's public site, used instead of upstream docs/blog/help pages. */
+  /** Keyline's public site, used instead of upstream docs/blog/help pages opened from Keyline's own screens. */
   const val SITE = "https://keyline.tech"
 
   fun containsBrand(s: String?): Boolean = s != null && ANY_BRAND.containsMatchIn(s)
@@ -33,70 +36,62 @@ object KeylineBrand {
   fun host(h: String): String {
     if (!PcBranding.KEYLINE) return h
     return h
-      .replace(PRESET_HOST) { "Keyline relay ${it.groupValues[1].lowercase()}" }
+      .replace(PRESET_HOST) { "$THIRD_PARTY_RELAY ${it.groupValues[1].lowercase()}" }
       .replace(FLUX_HOST) { "Flux relay ${it.groupValues[1].lowercase()}" }
   }
 
-  /** Display form of free text produced by the core or preset data (never used for links that are sent anywhere). */
-  fun text(s: String): String {
+  /** Core preset relay names only ("<brand> Chat Relay 1" -> "<brand> Chat relay (third party) 1"); every other name is shown as sent. */
+  fun presetName(s: String): String {
     if (!PcBranding.KEYLINE || s.isEmpty()) return s
-    if (!ANY_BRAND.containsMatchIn(s) && !s.contains(B, ignoreCase = true)) return s
-    return host(s)
-      .replace(UPSTREAM_REPO, "keyline.tech")
-      .replace(UPSTREAM_SITE, "keyline.tech")
-      .replace(BRAND_WORDS, "Keyline")
+    return s.replace(PRESET_RELAY_NAME) { "$THIRD_PARTY_RELAY ${it.groupValues[1]}" }
   }
+
+  /**
+   * Core-generated system text (feature / e2ee / event items). Only the preset relay names and preset relay hosts are mapped;
+   * names of real people, groups and bots inside event texts are shown exactly as they arrived.
+   */
+  fun text(s: String): String = if (!PcBranding.KEYLINE || s.isEmpty()) s else host(presetName(s)).replace(CORE_LINKS_FEATURE, "KeyLine links")
+
+  /** The core's own group-feature item text "<brand> links: on/off" (Preferences.hs GFSimplexLinks), same name as the app's feature row. */
+  private val CORE_LINKS_FEATURE = Regex("^$UB links(?=:)")
 
   @kotlin.jvm.JvmName("textOrNull") fun text(s: String?): String? = s?.let { text(it) }
 
-  /**
-   * Message bubbles, chat-list previews and notifications: plain and styled text segments read "Keyline" instead of the
-   * upstream brand (old team/directory/group messages kept from earlier versions). Link segments keep their target; links that
-   * show their raw URL and point at an upstream host show "Keyline link" / "link" instead (tapping still works as before).
-   */
-  fun messageText(text: CharSequence, formatted: List<chat.simplex.common.model.FormattedText>?): Pair<CharSequence, List<chat.simplex.common.model.FormattedText>?> {
-    if (!PcBranding.KEYLINE || !text.contains(B, ignoreCase = true) && !ANY_BRAND.containsMatchIn(text)) return text to formatted
-    val t: CharSequence = if (text is String) text(text) else text
-    val f = formatted?.map { ft ->
-      when (val fmt = ft.format) {
-        null, is chat.simplex.common.model.Format.Bold, is chat.simplex.common.model.Format.Italic,
-        is chat.simplex.common.model.Format.StrikeThrough, is chat.simplex.common.model.Format.Snippet,
-        is chat.simplex.common.model.Format.Small, is chat.simplex.common.model.Format.Colored,
-        is chat.simplex.common.model.Format.Secret, is chat.simplex.common.model.Format.Escape,
-        is chat.simplex.common.model.Format.Markup, is chat.simplex.common.model.Format.Unknown ->
-          if (containsBrand(ft.text) || ft.text.contains(B, ignoreCase = true)) chat.simplex.common.model.FormattedText(text(ft.text), fmt) else ft
-        is chat.simplex.common.model.Format.Uri ->
-          if (ft.text.contains(B, ignoreCase = true)) chat.simplex.common.model.FormattedText(ft.text, chat.simplex.common.model.Format.HyperLink(if (CONNECTION_LINK_ID.containsMatchIn(ft.text)) "Keyline link" else "link", ft.text)) else ft
-        is chat.simplex.common.model.Format.HyperLink ->
-          if (fmt.showText != null && fmt.showText.contains(B, ignoreCase = true) || fmt.showText == null && fmt.linkUri.contains(B, ignoreCase = true))
-            chat.simplex.common.model.FormattedText(ft.text, chat.simplex.common.model.Format.HyperLink(fmt.showText?.let { text(it) } ?: "link", fmt.linkUri)) else ft
-        is chat.simplex.common.model.Format.SimplexLink ->
-          if (fmt.showText != null && fmt.showText.contains(B, ignoreCase = true))
-            chat.simplex.common.model.FormattedText(ft.text, chat.simplex.common.model.Format.SimplexLink(text(fmt.showText), fmt.linkType, fmt.simplexUri, fmt.smpHosts)) else ft
-        else -> ft
-      }
-    }
-    return t to f
-  }
-  private val CONNECTION_LINK_ID = Regex("(?i)(?:/(?:a|c|g|i|r|contact|invitation)#)")
+  /** Message bubbles: shown exactly as the sender wrote them (1.0.5: the brand rewrite of received text was removed). */
+  fun messageText(text: CharSequence, formatted: List<chat.simplex.common.model.FormattedText>?): Pair<CharSequence, List<chat.simplex.common.model.FormattedText>?> =
+    text to formatted
 
-  /** Connection links pasted in messages (https://smpN.<brand>.im/a#..., https://<brand>.chat/contact#..., <brand>:/...). */
-  private val CONNECTION_LINK = Regex("(?i)(?:https?://[^\\s]*$B[^\\s]*|$B:/[^\\s]+)")
-
-  /** Chat-list / notification preview of a message: raw connection links read "Keyline link", the brand reads "Keyline" (as in bubbles). */
-  fun messagePreview(s: String): String =
-    if (!PcBranding.KEYLINE || !s.contains(B, ignoreCase = true) && !ANY_BRAND.containsMatchIn(s)) s else text(s.replace(CONNECTION_LINK, "Keyline link"))
+  /** Chat-list / notification preview of a message: exactly the sender's text (1.0.5: no rewrite). */
+  fun messagePreview(s: String): String = s
 
   /** Public names are registered under the upstream ".<brand>" TLD; Keyline shows only the name part. */
   fun publicName(s: String): String =
     if (!PcBranding.KEYLINE) s else s.replace(Regex("(?i)^$B:/name[/#]?"), "").replace(Regex("(?i)\\.$B\\b"), "")
 
-  /** Contact / group / relay / operator names. */
-  fun name(s: String): String = text(s)
+  /** Contact / group / member / relay / operator names: only the core's preset names are mapped (see [presetName]). */
+  fun name(s: String): String = presetName(s)
+
+  /** Avatar of the core's preset team card and preset relays is the upstream logo (core simplexChatImage): not drawn. */
+  fun presetImage(image: String?): String? = if (PcBranding.KEYLINE && isUpstreamPresetImage(image)) null else image
 
   /**
-   * Help, docs, blog, crowdfunding and badge pages of the upstream project open Keyline's site instead.
-   * Connection links (contact / invitation / group / file / short links) are returned unchanged.
+   * What the earlier versions' display layer (1.3.6 .. 1.0.4) turned a name into. Used only by the 1.0.5 migration to find
+   * local aliases that the old brand migration wrote automatically (alias == legacyRename(name) != name) and clear them.
+   */
+  fun legacyRename(s: String): String {
+    if (s.isEmpty() || !ANY_BRAND.containsMatchIn(s) && !s.contains(B, ignoreCase = true)) return s
+    return s
+      .replace(PRESET_HOST) { "KeyLine relay ${it.groupValues[1].lowercase()}" }
+      .replace(FLUX_HOST) { "Flux relay ${it.groupValues[1].lowercase()}" }
+      .replace(Regex("(?i)github\\.com/$B-chat/[A-Za-z0-9_.-]+"), "keyline.tech")
+      .replace(Regex("(?i)\\b(?:[a-z0-9-]+\\.)?$B\\.(?:chat|domains)\\b"), "keyline.tech")
+      .replace(Regex("(?i)simple\\s?x(?:\\s+chat)?(?:\\s+ltd\\.?)?"), "KeyLine")
+  }
+
+  /**
+   * Help, docs, blog, crowdfunding and badge pages of the upstream project, opened from Keyline's OWN screens, open Keyline's
+   * site instead. Never applied to links inside received messages (they open where the sender pointed them, after the
+   * usual "open external link" confirmation). Connection links are returned unchanged.
    */
   fun helpLink(url: String): String {
     if (!PcBranding.KEYLINE) return url
@@ -120,27 +115,37 @@ object KeylineBrand {
     "K1rslx-m5bpXVIdMZg9NLUZ_8JBm8xTt",
     "lrdvu2d8A1GumSmoKb2krQmtKhWXq-tyGpHuM7aMwsw",
   )
-  /** A segment from the middle of the base64 JPEG the core uses as the team avatar (simplexChatImage); unique image data, not a JPEG header. */
+  /**
+   * 1.0.5: queue / short-link ids of every upstream preset BOT address the upstream app offers: the team support bot (above),
+   * the directory bot (docs/DIRECTORY.md short link and the older full link), and the crowdfunding contact (WhatsNewView).
+   * Matched against links and member profiles, never against display names.
+   */
+  val UPSTREAM_BOT_LINK_IDS = TEAM_LINK_IDS + listOf(
+    "lXUjJW5vHYQzoLYgmi8GbxkGP41_kjefFvBrdwg-0Ok",
+    "eXSPwqTkKyDO3px4fLf1wx3MvPdjdLW3",
+    "JxGcOA1_QhlmVFzYYabloMbvMZk5Y9d9iS3ITDnhzYo",
+  )
+  /** A segment from the middle of the base64 JPEG the core uses as the team / preset relay avatar (simplexChatImage); unique image data. */
   private const val TEAM_IMAGE_SEGMENT = "is7xHrel+HdGudY1m8is7K2QvLLI2AAP600m3ZAYfxUg8Pr4VutT1+7isYbSMuLp"
 
-  private val TEAM_WORDS = Regex("(?i)\\b(team|chat|status|directory|support|help|developers?|founder|relay)\\b")
-
   fun isTeamLink(link: String?): Boolean = link != null && TEAM_LINK_IDS.any { link.contains(it) }
+  fun isUpstreamBotLink(link: String?): Boolean = link != null && UPSTREAM_BOT_LINK_IDS.any { link.contains(it) }
+  /** Segment of the upstream support bot's own avatar JPEG (apps/simplex-support-bot index.ts supportImage), unique image data. */
+  private const val SUPPORT_BOT_IMAGE_SEGMENT = "y3xJxJZ2Mq/d7iSQHv3C9up5wB9D1wZhmG9Kk/VnVhMJ9uZwPjvwj9o8zUtKj/AH"
+  /** The upstream logo as an avatar: the core's preset image, the support bot's image, or anything that looks like the logo. */
+  fun isUpstreamPresetImage(image: String?): Boolean = isUpstreamPresetImageExact(image) || KeylineLogoMatch.isUpstreamLogo(image)
+  /** Byte-exact: the core's preset image or the support bot's image. Used where a match DELETES a contact (never by look alone). */
+  fun isUpstreamPresetImageExact(image: String?): Boolean =
+    image != null && (image.contains(TEAM_IMAGE_SEGMENT) || image.contains(SUPPORT_BOT_IMAGE_SEGMENT))
 
   /**
-   * True for the upstream team contact in any state: the preset card the core creates on every new profile
-   * ("Ask <brand> Team", patched to "Ask Keyline help" in Keyline's core), and the same contact after someone tapped it
-   * and the team bot's own profile arrived (any brand name, the team link, or the team avatar).
+   * True for an upstream preset bot contact in any state: the preset card the core creates on every new profile, and the
+   * same contact after someone tapped it. 1.0.5: matched only by link ids and the preset avatar bytes, never by name, so a
+   * real person whose name happens to contain the brand is never hidden or deleted.
    */
   fun isUpstreamTeamContact(displayName: String, fullName: String, shortDescr: String?, contactLink: String?, image: String?): Boolean {
     if (!PcBranding.KEYLINE) return false
-    if (displayName.equals("Ask Keyline help", ignoreCase = true)) return true
-    val names = "$displayName $fullName"
-    if (containsBrand(names) && TEAM_WORDS.containsMatchIn(names)) return true
-    if (shortDescr != null && containsBrand(shortDescr) && shortDescr.contains("suggestions", ignoreCase = true)) return true
-    if (isTeamLink(contactLink)) return true
-    if (image != null && image.contains(TEAM_IMAGE_SEGMENT)) return true
-    return false
+    return isUpstreamBotLink(contactLink) || isUpstreamPresetImageExact(image)
   }
 
   /** The e2ee banner text the chat view draws for a direct / group E2EE info item (used by the brand guard tests). */

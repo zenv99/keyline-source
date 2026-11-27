@@ -18,6 +18,22 @@ import chat.simplex.common.platform.showToast
 import chat.simplex.common.views.chatlist.openDirectChat
 import chat.simplex.common.views.helpers.withBGApi
 import chat.simplex.common.views.helpers.AlertManager
+import chat.simplex.common.views.keyline.PrivacyCallBridge
+import chat.simplex.common.views.keyline.detectVpn
+import chat.simplex.common.views.keyline.openVpnExplainer
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import pc.android.ui.PrivacyCallUnverifiedLabel
+import pc.android.ui.PrivacyCallTorNote
+import pc.android.home.CallRoute
+import pc.android.ui.PrivacyVpnChip
+import pc.security.PrivacyStatus
 import java.io.File
 
 /**
@@ -49,18 +65,51 @@ fun PcCallSecurity(call: Call, endCall: () -> Unit) {
     e2eFrames = call.encrypted, keyChanged = keyChanged, millis = now - start)
   // E2E was offered locally but the call connected without it: an anomaly, not just "not secure".
   val encFailed = connected && (call.localCapabilities?.encryption == true) && !call.encrypted && !(PcCallFlow.installed && PcCallFlow.isOnion(call.contact.contactId))
-  val relay = base.copy(anomalies = base.anomalies + (if (encFailed) setOf(Anomaly.ENCRYPTION_FAILED) else emptySet()))
-  val pc = if (PcCallFlow.installed) PcCallFlow.stateFor(call.contact.contactId) else null
+  val relay = base.copy(anomalies = base.anomalies + (if (encFailed) setOf(Anomaly.ENCRYPTION_FAILED) else emptySet()),
+    ipSharedWithPeer = PcFasterCall.ipShared(call)) // Keyline 1.0.5: "Faster call" sent our candidates to the peer
+  // Keyline 1.0.5: with the user's own ICE servers the relay isn't SimpleX Chat's: the badge says "a relay"
+  BadgeEngine.Copy.customRelayServers = getIceServers() != null
+  val pc = (if (PcCallFlow.installed) PcCallFlow.stateFor(call.contact.contactId) else null)
+    // Keyline 1.0.5, Tor only: before the onion attempt starts (caller waiting for the offer), say "Connecting over Tor…"
+    ?: if (PcCallFlow.torOnlyActive() && call.initialCallType == CallMediaType.Audio && !connected && !PcCallFlow.mixedRelayNote(call.contact.contactId)) PcCallFlow.connectingOverTor else null
   val inputs = when {
     pc == null -> relay
     pc.phase == PrivateCallState.Phase.RELAY -> pc.inputs(keyChanged, now - start, relayInputs = relay)
     else -> pc.inputs(keyChanged, now - start)
   }
-  val badgeNow = BadgeEngine.evaluate(inputs).state
-  LaunchedEffect(badgeNow, connected) { if (connected && badgeNow != BadgeState.CHECKING) chat.simplex.common.views.keyline.KeylineCallLog.record(call.contact.contactId, badgeNow) }
+  val badgeNow = BadgeEngine.evaluate(inputs)
+  LaunchedEffect(badgeNow.state, connected) { if (connected && badgeNow.state != BadgeState.CHECKING) chat.simplex.common.views.keyline.KeylineCallLog.record(call.contact.contactId, badgeNow.state) }
   LaunchedEffect(pinId, call.localMediaSources.mic) { if (PcCallFlow.installed) PcCallFlow.setMuted(call.contact.contactId, !call.localMediaSources.mic) }
-  PcCallSecurityOverlay(inputs, call.contact.chatViewName, alert, onEndCall = endCall,
-    onAcceptNewKey = { code?.let { c -> CoroutineScope(Dispatchers.IO).launch { pins.accept(pinId, c) } }; keyChanged = false })
+  val callPath = PrivacyStatus.callPathOf(badgeNow)
+  LaunchedEffect(callPath, connected) { if (connected) chat.simplex.common.views.keyline.KeylineCallLog.recordRoute(call.contact.contactId, when (callPath) {
+    PrivacyStatus.CallPath.SECURE_TOR -> CallRoute.TOR
+    PrivacyStatus.CallPath.RELAYED, PrivacyStatus.CallPath.RELAYED_IP_VISIBLE -> CallRoute.RELAY
+    PrivacyStatus.CallPath.DIRECT_IP_VISIBLE -> CallRoute.DIRECT
+    else -> null }) }
+  val codeAlert = keyChanged == true
+  DisposableEffect(pinId) {
+    PrivacyCallBridge.path = callPath
+    PrivacyCallBridge.codeChanged = codeAlert
+    onDispose { PrivacyCallBridge.path = PrivacyStatus.CallPath.NONE; PrivacyCallBridge.codeChanged = false }
+  }
+  LaunchedEffect(callPath, codeAlert) { PrivacyCallBridge.path = callPath; PrivacyCallBridge.codeChanged = codeAlert }
+  val verified = when {
+    codeAlert -> PrivacyStatus.Verified.CODE_CHANGED
+    call.contact.verified -> PrivacyStatus.Verified.VERIFIED
+    else -> PrivacyStatus.Verified.NOT_YET
+  }
+  val callSnap = PrivacyStatus.evaluate(PrivacyStatus.Inputs(vpn = detectVpn(), call = callPath, verified = verified, securityCodeChanged = codeAlert, contactName = call.contact.displayName))
+  Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      PcCallSecurityOverlay(inputs, call.contact.chatViewName, alert, onEndCall = endCall,
+        onAcceptNewKey = { code?.let { c -> CoroutineScope(Dispatchers.IO).launch { pins.accept(pinId, c) } }; keyChanged = false })
+      Spacer(Modifier.width(8.dp))
+      PrivacyVpnChip(callSnap, onOpen = { openVpnExplainer() })
+    }
+    PrivacyCallUnverifiedLabel(callSnap)
+    // Keyline 1.1.0: only one side has Extra security: Tor on, so this call is on the relay (still end-to-end encrypted)
+    PrivacyCallTorNote(PcCallFlow.mixedRelayNote(call.contact.contactId))
+  }
   PoorConnectionFallback(call, pc?.phase, endCall)
 }
 
@@ -98,10 +147,31 @@ private fun PoorConnectionFallback(call: Call, onionPhase: PrivateCallState.Phas
 
 /**
  * 1.0.2: the call dropped because the connection failed (call.js sends "ended" only for a failed / disconnected peer
- * connection; hanging up goes through End). Message only, no action button: the user switches manually.
+ * connection; hanging up goes through End). Message only, no action button (11:11): the user switches manually.
  */
 fun showCallFailedFallback(call: Call) {
   AlertManager.shared.showAlertMsg(title = pc.android.ui.CALL_FAILED_TITLE, text = pc.android.ui.POOR_CONNECTION_TITLE)
+}
+
+/**
+ * Keyline 1.0.5, Tor only: the private path couldn't be set up (or restored mid-call), so the call ended instead of moving to
+ * a relay. Offer a voice message: it goes as a normal SimpleX message, over Tor. Strings: Legal review.
+ */
+const val TOR_ONLY_FAILED_TITLE = "Couldn't connect over Tor"
+const val TOR_ONLY_DROPPED_TITLE = "Call dropped"
+const val TOR_ONLY_FAILED_TEXT = "This call couldn't connect. You both have Extra security: Tor on, so calls only go through Tor, and Tor can be slow or blocked on some networks. Try again, or send a voice message. It's also sent over Tor." // 1.1.0: shown only when both sides have it on
+const val TOR_ONLY_VOICE_BUTTON = "Send voice message"
+const val TOR_ONLY_CLOSE_BUTTON = "Close"
+
+fun showTorOnlyFallback(rh: Long?, contact: chat.simplex.common.model.Contact, midCall: Boolean) {
+  AlertManager.shared.showAlertDialog(
+    title = if (midCall) TOR_ONLY_DROPPED_TITLE else TOR_ONLY_FAILED_TITLE,
+    text = TOR_ONLY_FAILED_TEXT,
+    confirmText = TOR_ONLY_VOICE_BUTTON,
+    onConfirm = { withBGApi { openDirectChat(rh, contact.contactId) } },
+    dismissText = TOR_ONLY_CLOSE_BUTTON,
+    parseHtml = false,
+  )
 }
 
 private fun cand(t: RTCIceCandidateType?): WebRtcCallMapping.Candidate? = when (t) {

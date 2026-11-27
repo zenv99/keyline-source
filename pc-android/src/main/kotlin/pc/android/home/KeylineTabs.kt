@@ -108,7 +108,7 @@ fun NumbersTab(provider: NumberDirectoryProvider = MockNumberDirectoryProvider()
         }
         NumbersPage.SATELLITE -> TSatelliteSetupScreen(onBack = { page = NumbersPage.HOME })
         NumbersPage.HOME -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp).testTag("kl-numbers-tab"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text("A regular phone number is optional. Keyline-to-Keyline calls never need one.", color = KeylineColors.Muted)
+            Text("A regular phone number is optional. KeyLine-to-KeyLine calls never need one.", color = KeylineColors.Muted)
             Text(PARTNER_NUMBERS_LINE, color = KeylineColors.Text, fontSize = 15.sp, modifier = Modifier.testTag("kl-coverage-label"))
             AddNumberButton(hasNumbers = book.held.isNotEmpty(), onClick = openPartners)
             NumberOrdersCard(book.held, onBurn = { id -> if (book.burn(id)) { store.save(book); book = NumberOrderBook(book.orders) } }, onAdd = openPartners, onHelpInstall = { o -> addPartnerId = o.partnerId; esimContinueToAdd = false; page = NumbersPage.INSTALL_ESIM })
@@ -237,54 +237,135 @@ private fun PortField(label: String, value: String, onValue: (String) -> Unit, t
 
 // ---------------- Settings ----------------
 
-data class SettingsUi(val displayName: String, val handle: String, val visibility: ProfileVisibility, val plusStatus: String?, val notif: NotifChoice,
-                      val relaysSummary: String, val version: String = "Keyline 1.0.2", val showPreviews: Boolean = false)
+data class SettingsUi(val displayName: String, val handle: String, val plusStatus: String?, val notif: NotifChoice,
+                      val relaysSummary: String, val version: String = "KeyLine 1.0.2", val showPreviews: Boolean = false,
+                      val permanentLink: Boolean = false, val extraSecurityTor: Boolean = false)
+
+const val PERMANENT_LINK_OFF = "Off. A link anyone can use many times to ask to connect. One-time invites are more private."
+const val PERMANENT_LINK_ON = "On. Anyone with this link can ask to connect, many times. Tap to copy. One-time invites are more private."
+
+// Keyline 1.1.0 : Tor is opt-in. Copy pending Legal review (review).
+const val EXTRA_TOR_TITLE = "Extra security: Tor"
+/** Keyline 1.1.0 (11:31): "Your privacy" info sheet, opened from (i) on the Extra security row. Strings: Legal review. Names no VPN provider. */
+const val YOUR_PRIVACY_TITLE = "Your privacy"
+const val YOUR_PRIVACY_INFO_DESC = "About your privacy"
+val YOUR_PRIVACY_LINES = listOf(
+    // Legal review: "always" dropped: a WebRTC call can run without the end-to-end layer (old System WebView, or the other
+    // side's app can't do it; the user is warned "call not encrypted" and may continue). See NOTES.
+    "Chats and private groups are end-to-end encrypted. Public groups are not: their relay servers can read posts. Calls are encrypted too, and KeyLine tells you whenever the extra layer is off.",
+    "Without Tor or a VPN, the servers and relays KeyLine uses can see your IP address. If you use Faster call, the person you call can see it too.",
+    "A trusted VPN hides your IP address for every app on your phone, with full call quality (recommended). The VPN company can see your IP address.",
+    "No VPN? Turn on Extra security: Tor to hide your IP address in KeyLine for free. It uses more battery, and calls may sound slightly worse.",
+    "If only one of you has Tor on, calls still connect, encrypted, through a relay that can see your IP address.",
+)
+const val YOUR_PRIVACY_CLOSE = "Got it"
+
+/** Same bottom-sheet layout as [NeedKeylineNumberSheet] (scrim + Surface sheet + handle), in a full-width dialog so it can open from a row. */
+@Composable
+fun YourPrivacySheet(onDismiss: () -> Unit) {
+    androidx.compose.ui.window.Dialog(onDismiss, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) { YourPrivacySheetContent(onDismiss) }
+}
+
+@Composable
+fun YourPrivacySheetContent(onDismiss: () -> Unit) {
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f).fillMaxWidth().background(Color.Black.copy(alpha = 0.55f)).clickable(onClick = onDismiss).testTag("kl-privacy-info-scrim"))
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(KeylineColors.Surface)
+                .navigationBarsPadding().padding(22.dp).testTag("kl-privacy-info-sheet"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.size(40.dp, 4.dp).clip(CircleShape).background(KeylineColors.Outline).align(Alignment.CenterHorizontally))
+                Text(YOUR_PRIVACY_TITLE, color = KeylineColors.Text, fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = Modifier.testTag("kl-privacy-info-title"))
+                YOUR_PRIVACY_LINES.forEachIndexed { i, line -> Text("• $line", color = KeylineColors.Muted, fontSize = 15.sp, modifier = Modifier.testTag("kl-privacy-info-$i")) }
+                TextButton(onDismiss, Modifier.align(Alignment.End).testTag("kl-privacy-info-close")) { Text(YOUR_PRIVACY_CLOSE, color = KeylineColors.Accent) }
+            }
+        }
+}
+
+const val EXTRA_TOR_SUB = "Sends KeyLine messages and calls through Tor to hide your IP address. If the person you call has it off, calls use an encrypted relay instead. Uses more battery, and calls may sound slightly worse."
+
+// Off for 1.0.5 until panic wipe is proven on a real Android runtime.
+// Keep in sync with chat.simplex.common.views.keyline.KeylinePrivacyFlags.SHOW_PANIC_WIPE_PIN.
+private const val SHOW_PANIC_WIPE_PIN = false
+
+const val RESTORE_ROW_TITLE = "Restore"
+const val RESTORE_ROW_SUB = "Already have KeyLine? Open a backup file or transfer from your old phone"
 
 class SettingsActions(
-    val onProfile: () -> Unit = {}, val onVisibility: (ProfileVisibility) -> Unit = {}, val onPlus: () -> Unit = {}, val onNotifications: () -> Unit = {},
+    val onProfile: () -> Unit = {}, val onPlus: () -> Unit = {}, val onNotifications: () -> Unit = {},
     val onNetwork: () -> Unit = {}, val onSatellite: () -> Unit = {}, val onPrivacy: () -> Unit = {}, val onAppearance: () -> Unit = {}, val onAllSettings: () -> Unit = {},
     val onAbout: () -> Unit = {}, val onLegal: () -> Unit = {}, val onDonate: () -> Unit = {},
-    val onTransfer: () -> Unit = {}, val onBackup: () -> Unit = {}, val onShowPreviews: (Boolean) -> Unit = {},
-    val onUsername: (() -> Unit)? = null,
+    val onTransfer: () -> Unit = {}, val onBackup: () -> Unit = {}, val onRestore: () -> Unit = {}, val onShowPreviews: (Boolean) -> Unit = {},
     val onAplusSocial: (() -> Unit)? = null,
+    val onPanicWipe: () -> Unit = {},
+    val onDisappearingMessages: () -> Unit = {},
+    /** 1.1.0: opt-in permanent (reusable) contact link, off by default. Null hides the row. */
+    val onPermanentLink: ((Boolean) -> Unit)? = null,
+    val onCopyPermanentLink: () -> Unit = {},
+    val onExtraSecurityTor: (Boolean) -> Unit = {},
+    val onGetConnected: () -> Unit = {},
 )
 
 @Composable
 fun KeylineSettingsTab(ui: SettingsUi, a: SettingsActions) {
+    var privacyInfo by rememberSaveable { mutableStateOf(false) }
+    if (privacyInfo) YourPrivacySheet(onDismiss = { privacyInfo = false })
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 8.dp).testTag("kl-settings-tab"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(KeylineColors.Surface).clickable(onClick = a.onProfile).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Avatar(ui.displayName, null, 56.dp, ring = true); Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(ui.displayName, color = KeylineColors.Text, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                Text("${ui.handle} · ${ui.visibility.title}", color = KeylineColors.Muted, fontSize = 14.sp)
+                Text(ui.handle, color = KeylineColors.Muted, fontSize = 14.sp)
             }
             Icon(KeylineIcons.Qr, "My QR", tint = KeylineColors.Accent)
         }
         Group {
-            SettingRow(if (ui.visibility == ProfileVisibility.PUBLIC) KeylineIcons.Globe else KeylineIcons.Incognito, "Public profile", ui.visibility.line, "kl-set-visibility",
-                trailing = { Switch(ui.visibility == ProfileVisibility.PUBLIC, { a.onVisibility(if (it) ProfileVisibility.PUBLIC else ProfileVisibility.ANONYMOUS) },
-                    colors = SwitchDefaults.colors(checkedThumbColor = KeylineColors.AccentInk, checkedTrackColor = KeylineColors.Accent), modifier = Modifier.testTag("kl-visibility-switch")) })
-            a.onUsername?.let { SettingRow(Icons.Default.Person, "Edit username", ui.handle, "kl-set-username", onClick = it) }
-            if (pc.android.KeylineFeatures.PLUS_ENABLED) {
-                // Re-enable: restore the Settings Plus row from src/plus. No Plus copy ships in the customer APK.
+            SettingRow(KeylineIcons.Globe, GetConnectedCopy.TITLE, GetConnectedCopy.SETTINGS_SUB, "kl-set-get-connected", onClick = a.onGetConnected)
+        }
+        // 1.1.0: the "Public profile" and "Edit username" rows are gone (usernames removed).
+        // Opt-in permanent contact link (reusable), off by default; one-time invites stay the default way to connect.
+        a.onPermanentLink?.let { toggle ->
+            Group {
+                SettingRow(KeylineIcons.Copy, "Permanent contact link",
+                    if (ui.permanentLink) PERMANENT_LINK_ON else PERMANENT_LINK_OFF, "kl-set-permanent-link",
+                    onClick = if (ui.permanentLink) a.onCopyPermanentLink else null, subMaxLines = 3,
+                    trailing = { Switch(ui.permanentLink, { toggle(it) },
+                        colors = SwitchDefaults.colors(checkedThumbColor = KeylineColors.AccentInk, checkedTrackColor = KeylineColors.Accent),
+                        modifier = Modifier.testTag("kl-permanent-link-switch")) })
             }
         }
+        if (pc.android.KeylineFeatures.PLUS_ENABLED) {
+            // Re-enable: restore the Settings Plus row from src/plus. No Plus copy ships in the customer APK.
+        }
         Group {
-            SettingRow(Icons.Default.Phone, "Transfer from old phone", "Move your Keyline account from another device", "kl-set-transfer", onClick = a.onTransfer)
+            SettingRow(Icons.Default.Phone, "Transfer from old phone", "Move your KeyLine account from another device", "kl-set-transfer", onClick = a.onTransfer)
             SettingRow(Icons.Default.Lock, "Back up my account", "Save an encrypted copy of your account", "kl-set-backup", onClick = a.onBackup)
+            // Keyline 2.0: first launch skips the welcome screen, so its "Already have Keyline? Restore" lives here now.
+            SettingRow(Icons.Default.Lock, RESTORE_ROW_TITLE, RESTORE_ROW_SUB, "kl-set-restore", onClick = a.onRestore)
             SettingRow(Icons.Default.Notifications, "Show notification previews", "When off, the lock screen only shows New message or Incoming call", "kl-set-previews",
                 trailing = { Switch(ui.showPreviews, { a.onShowPreviews(it) },
                     colors = SwitchDefaults.colors(checkedThumbColor = KeylineColors.AccentInk, checkedTrackColor = KeylineColors.Accent), modifier = Modifier.testTag("kl-previews-switch")) })
             SettingRow(KeylineIcons.Battery, "Notifications (Advanced)", ui.notif.title, "kl-set-notifications", onClick = a.onNotifications)
             SettingRow(KeylineIcons.Relay, "Network & Relays (Advanced)", ui.relaysSummary, "kl-set-network", onClick = a.onNetwork)
-            SettingRow(KeylineIcons.Globe, "T-Satellite eSIM", "Set up Starlink Direct-to-Cell backup and return to Keyline.", "kl-set-satellite", onClick = a.onSatellite)
+            SettingRow(KeylineIcons.Globe, "T-Satellite eSIM", "Set up Starlink Direct-to-Cell backup and return to KeyLine.", "kl-set-satellite", onClick = a.onSatellite)
             SettingRow(KeylineIcons.Shield, "Privacy & security", "App lock, screen protection, delivery receipts", "kl-set-privacy", onClick = a.onPrivacy)
+            SettingRow(KeylineIcons.Shield, EXTRA_TOR_TITLE, EXTRA_TOR_SUB, "kl-set-extra-tor", subMaxLines = 8, // Legal review subtitle is 3 sentences: never truncate
+                trailing = { Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton({ privacyInfo = true }, Modifier.testTag("kl-extra-tor-info")) { Icon(Icons.Default.Info, YOUR_PRIVACY_INFO_DESC, tint = KeylineColors.Muted) }
+                    Switch(ui.extraSecurityTor, { a.onExtraSecurityTor(it) },
+                    colors = SwitchDefaults.colors(checkedThumbColor = KeylineColors.AccentInk, checkedTrackColor = KeylineColors.Accent), modifier = Modifier.testTag("kl-extra-tor-switch")) } })
+            // Panic wipe PIN Settings row is behind KeylinePrivacyFlags.SHOW_PANIC_WIPE_PIN
+            // (off for 1.0.5 until proven on a real Android runtime). Keep in sync with
+            // chat.simplex.common.views.keyline.KeylinePrivacyFlags.
+            if (SHOW_PANIC_WIPE_PIN) {
+              SettingRow(Icons.Default.Delete, "Panic wipe PIN", "A second PIN that erases your chats, keys and files on this device.", "kl-set-panic-wipe", onClick = a.onPanicWipe)
+            }
+            SettingRow(Icons.Default.DateRange, "Disappearing messages", "Allow disappearing messages only if your contact allows them.", "kl-set-disappearing", onClick = a.onDisappearingMessages, subMaxLines = 3)
             SettingRow(Icons.Default.Face, "Appearance", "Dark (obsidian)", "kl-set-appearance", onClick = a.onAppearance)
             SettingRow(Icons.Default.Build, "All settings", "Database, profiles, chat preferences", "kl-set-all", onClick = a.onAllSettings)
         }
         Group {
-            SettingRow(Icons.Default.Favorite, "Support / Donate", "Voluntary BTC or XMR donation, never required", "kl-set-donate", onClick = a.onDonate)
-            SettingRow(Icons.Default.Info, "About Keyline", ui.version, "kl-set-about", onClick = a.onAbout)
+            // Keyline 2.0 (Legal): "Support", not "Donate"; only when this flavor has addresses (foss), never on google/Play.
+            if (pc.support.Donations.available) SettingRow(Icons.Default.Favorite, pc.support.Donations.TITLE, "Voluntary BTC or XMR support, never required", "kl-set-donate", onClick = a.onDonate)
+            SettingRow(Icons.Default.Info, "About KeyLine", ui.version, "kl-set-about", onClick = a.onAbout)
         }
         val ctx = LocalContext.current
         val openAplus: () -> Unit = a.onAplusSocial ?: { AffiliateLinks.openInCustomTab(ctx, KeylineTeamApps.APLUS_URL); Unit }
@@ -320,8 +401,8 @@ private fun Group(content: @Composable ColumnScope.() -> Unit) =
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(KeylineColors.Surface).padding(vertical = 4.dp), content = content)
 
 @Composable
-fun SettingRow(icon: ImageVector, title: String, sub: String?, tag: String, onClick: (() -> Unit)? = null, trailing: (@Composable () -> Unit)? = null) =
-    SettingRow(icon = icon, painter = null, title = title, sub = sub, tag = tag, onClick = onClick, trailing = trailing)
+fun SettingRow(icon: ImageVector, title: String, sub: String?, tag: String, onClick: (() -> Unit)? = null, trailing: (@Composable () -> Unit)? = null, subMaxLines: Int = 2) =
+    SettingRow(icon = icon, painter = null, title = title, sub = sub, tag = tag, onClick = onClick, trailing = trailing, subMaxLines = subMaxLines)
 
 @Composable
 fun SettingRow(
@@ -353,15 +434,73 @@ fun SettingRow(
     }
 }
 
+/** What Android currently allows for Keyline's notifications (read by the app; null in previews). */
+/** Keyline 1.1.0: [fullScreenCallsAllowed] = Android 14+ NotificationManager.canUseFullScreenIntent() (true below 14). */
+data class NotifDeliveryStatus(val notificationsAllowed: Boolean, val batteryUnrestricted: Boolean, val fullScreenCallsAllowed: Boolean = true)
+
+const val NOTIF_BLOCKED_LINE = "Notifications are turned off for KeyLine in Android settings, so nothing can show."
+const val NOTIF_BLOCKED_BUTTON = "Allow notifications"
+const val NOTIF_BATTERY_LINE = "Battery is not set to Unrestricted, so Android may stop KeyLine in the background."
+const val NOTIF_BATTERY_BUTTON = "Set battery to Unrestricted"
+const val NOTIF_ALL_OK_LINE = "Notifications are allowed and battery is Unrestricted."
+// Keyline 1.1.0 (Legal review): Android 14+ can switch off full-screen call alerts per app.
+const val NOTIF_FULLSCREEN_LINE = "Full-screen call alerts are off, so incoming calls may only show as a small notification."
+const val NOTIF_FULLSCREEN_BUTTON = "Allow full-screen calls"
+
+/**
+ * Keyline 2.0 : one-tap fix on home when Instant or Battery saver can't work. SimplexService does not start
+ * without POST_NOTIFICATIONS, and Android may stop an app whose battery is not Unrestricted; the setup prompt is asked once.
+ * Notifications first (nothing can show without them), then battery. Null = nothing to fix (or notifications are Off).
+ */
+enum class HomeDeliveryFix { NOTIFICATIONS, BATTERY, FULL_SCREEN }
+fun homeDeliveryFix(choice: NotifChoice, status: NotifDeliveryStatus): HomeDeliveryFix? = when {
+    choice == NotifChoice.OFF -> null
+    !status.notificationsAllowed -> HomeDeliveryFix.NOTIFICATIONS
+    !status.batteryUnrestricted -> HomeDeliveryFix.BATTERY
+    // RECOMMENDATION.md Phase A: Android 14+ full-screen call alerts off = calls may not ring on a locked screen
+    !status.fullScreenCallsAllowed -> HomeDeliveryFix.FULL_SCREEN
+    else -> null
+}
+
+/** The home banner: the same status row as Settings → Notifications (no new colours or layout). */
+@Composable
+fun HomeDeliveryFixRow(fix: HomeDeliveryFix, onFix: () -> Unit) = Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp).testTag("kl-home-delivery-fix")) {
+    when (fix) {
+        HomeDeliveryFix.NOTIFICATIONS -> NotifStatusRow(NOTIF_BLOCKED_LINE, NOTIF_BLOCKED_BUTTON, "kl-home-fix-notifications", onFix)
+        HomeDeliveryFix.BATTERY -> NotifStatusRow(NOTIF_BATTERY_LINE, NOTIF_BATTERY_BUTTON, "kl-home-fix-battery", onFix)
+        HomeDeliveryFix.FULL_SCREEN -> NotifStatusRow(NOTIF_FULLSCREEN_LINE, NOTIF_FULLSCREEN_BUTTON, "kl-home-fix-fullscreen", onFix)
+    }
+}
+
+@Composable
+private fun NotifStatusRow(line: String, button: String, tag: String, onClick: () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(14.dp)).background(KeylineColors.Surface)
+        .border(1.dp, KeylineColors.Outline, RoundedCornerShape(14.dp)).padding(12.dp).testTag(tag)) {
+        Text(line, color = KeylineColors.Text, fontSize = 14.sp, lineHeight = 19.sp)
+        TextButton(onClick, Modifier.testTag("$tag-button")) { Text(button, color = KeylineColors.Accent, fontWeight = FontWeight.SemiBold) }
+    }
+}
+
 /** Notifications choice with the trade-off in one line each (Settings → Notifications). */
 @Composable
-fun NotificationModeScreen(current: NotifChoice, onPick: (NotifChoice) -> Unit, onBack: () -> Unit) {
+fun NotificationModeScreen(current: NotifChoice, onPick: (NotifChoice) -> Unit, onBack: () -> Unit,
+                           status: NotifDeliveryStatus? = null, onAllowNotifications: () -> Unit = {}, onUnrestrictBattery: () -> Unit = {},
+                           onAllowFullScreen: () -> Unit = {}) {
     Column(Modifier.fillMaxSize().background(KeylineColors.Obsidian).systemBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp).testTag("kl-notif-screen"),
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) { IconButton(onBack) { Icon(Icons.Default.ArrowBack, "Back", tint = KeylineColors.Text) }
             Text("Notifications (Advanced)", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = KeylineColors.Text) }
+        Text(NOTIF_SETUP_INTRO, color = KeylineColors.Muted, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(horizontal = 4.dp).testTag("kl-notif-intro"))
+        // 1.0.5: show why nothing arrives (Android blocked notifications, or battery optimization stops the background connection).
+        if (status != null && current != NotifChoice.OFF) {
+            if (!status.notificationsAllowed) NotifStatusRow(NOTIF_BLOCKED_LINE, NOTIF_BLOCKED_BUTTON, "kl-notif-blocked", onAllowNotifications)
+            if (!status.batteryUnrestricted) NotifStatusRow(NOTIF_BATTERY_LINE, NOTIF_BATTERY_BUTTON, "kl-notif-battery", onUnrestrictBattery)
+            if (status.notificationsAllowed && !status.fullScreenCallsAllowed) NotifStatusRow(NOTIF_FULLSCREEN_LINE, NOTIF_FULLSCREEN_BUTTON, "kl-notif-fullscreen", onAllowFullScreen)
+            if (status.notificationsAllowed && status.batteryUnrestricted && status.fullScreenCallsAllowed)
+                Text(NOTIF_ALL_OK_LINE, color = KeylineColors.Accent, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp).testTag("kl-notif-ok"))
+        }
         NotifChoice.entries.forEach { NotifOption(it, it == current) { onPick(it) } }
-        Text("Why not Google push? Push services learn when you get messages and from which servers. Keyline never sends message content through push. " +
+        Text("Why not Google push? Push services learn when you get messages and from which servers. KeyLine never sends message content through push. " +
             "The battery saver checks the relays itself, so nothing goes through Google and it works the same on GrapheneOS.",
             color = KeylineColors.Muted, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 12.dp))
     }
@@ -373,7 +512,7 @@ enum class ProfileSheetTab { MY_QR, SCAN, SETTINGS }
 
 @Composable
 fun ProfileQrSheet(me: MeUi, initialTab: ProfileSheetTab = ProfileSheetTab.MY_QR, onCopy: (label: String, value: String) -> Unit, onShare: (String) -> Unit,
-                   onVisibility: (ProfileVisibility) -> Unit, onCreateLink: () -> Unit, onClose: () -> Unit,
+                   onCreateLink: () -> Unit, onClose: () -> Unit,
                    creatingLink: Boolean = false,
                    settings: @Composable () -> Unit = {},
                    onSavedNumbers: (() -> Unit)? = null,
@@ -401,11 +540,10 @@ fun ProfileQrSheet(me: MeUi, initialTab: ProfileSheetTab = ProfileSheetTab.MY_QR
                 Avatar(me.displayName, me.avatar, 72.dp, ring = true)
                 Text(me.displayName, color = KeylineColors.Text, fontWeight = FontWeight.Bold, fontSize = 22.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CopyChip(me.handle, "kl-copy-handle") { onCopy("Username", me.handle) }
-                    CopyChip("ID " + me.keylineId, "kl-copy-id") { onCopy("Keyline ID", me.keylineId) }
+                    CopyChip("ID " + me.keylineId, "kl-copy-id") { onCopy("KeyLine ID", me.keylineId) }
                 }
                 if (me.link != null) {
-                    QrCode(me.link, "My Keyline QR code", 230.dp)
+                    QrCode(me.link, "My KeyLine QR code", 230.dp)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         OutlinedButton({ onCopy("Invite link", me.link) }, shape = CircleShape) { Icon(KeylineIcons.Copy, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Copy link") }
                         Button({ onShare(me.link) }, shape = CircleShape, colors = ButtonDefaults.buttonColors(KeylineColors.Accent, KeylineColors.AccentInk)) {
@@ -417,16 +555,16 @@ fun ProfileQrSheet(me: MeUi, initialTab: ProfileSheetTab = ProfileSheetTab.MY_QR
                     colors = ButtonDefaults.buttonColors(KeylineColors.Accent, KeylineColors.AccentInk)) {
                     Text(if (creatingLink) "Creating invite…" else "Create a one-time invite")
                 }
-                VisibilityCard(me.visibility, onVisibility)
             }
             ProfileSheetTab.SCAN -> Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text("Point your camera at someone's Keyline QR code", color = KeylineColors.Muted)
+                Text("Point your camera at someone's KeyLine QR code", color = KeylineColors.Muted)
+                // 1.1.0: one subtitle under the title, in the existing hint style (the owner's wording).
+                if (onSavedNumbers != null) Text(PHONE_QR_SCAN_HINT, color = KeylineColors.Dim, fontSize = 13.sp, modifier = Modifier.testTag("kl-scan-phone-hint"))
                 Box(Modifier.size(280.dp).clip(RoundedCornerShape(24.dp)).background(KeylineColors.Surface).border(2.dp, KeylineColors.Accent, RoundedCornerShape(24.dp)).testTag("kl-scan-frame"),
                     contentAlignment = Alignment.Center) { scanner() }
                 Text("You'll see who it is before anything is sent.", color = KeylineColors.Dim, fontSize = 13.sp)
                 // 1.0.1: phone-number QR codes (tel:, vCard, MECARD, +number) are saved to Keyline's own number list.
                 if (onSavedNumbers != null) {
-                    Text(PHONE_QR_SCAN_HINT, color = KeylineColors.Dim, fontSize = 13.sp, modifier = Modifier.testTag("kl-scan-phone-hint"))
                     OutlinedButton(onSavedNumbers, shape = CircleShape, modifier = Modifier.testTag("kl-scan-saved-numbers")) {
                         Icon(Icons.Default.Phone, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Saved phone numbers") }
                 }
@@ -442,33 +580,14 @@ private fun CopyChip(text: String, tag: String, onClick: () -> Unit) =
         Text(text, color = KeylineColors.Text, fontSize = 13.sp, maxLines = 1); Spacer(Modifier.width(6.dp)); Icon(KeylineIcons.Copy, "Copy", Modifier.size(14.dp), tint = KeylineColors.Muted)
     }
 
-@Composable
-fun VisibilityCard(v: ProfileVisibility, onVisibility: (ProfileVisibility) -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(KeylineColors.Surface).padding(14.dp).testTag("kl-visibility")) {
-        Text("Profile visibility", color = KeylineColors.Text, fontWeight = FontWeight.Bold)
-        Row(Modifier.padding(top = 10.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ProfileVisibility.entries.forEach { o ->
-                val sel = o == v
-                Row(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(if (sel) KeylineColors.SurfaceHigh else Color.Transparent)
-                    .border(1.dp, if (sel) KeylineColors.Accent else KeylineColors.Outline, RoundedCornerShape(14.dp)).clickable { onVisibility(o) }.padding(12.dp)
-                    .testTag("kl-visibility-${o.name.lowercase()}"), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(if (o == ProfileVisibility.PUBLIC) KeylineIcons.Globe else KeylineIcons.Incognito, null, tint = if (sel) KeylineColors.Accent else KeylineColors.Muted, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(8.dp)); Text(o.title, color = KeylineColors.Text, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal)
-                                    }
-            }
-        }
-        Text(v.line, color = KeylineColors.Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp).testTag("kl-visibility-line"))
-    }
-}
-
 // ---------------- deep link confirmation ----------------
 
 /** "Connect on Keyline" / "Join group" from a keyline:// or keyline.tech link. Nothing happens until the user taps. */
 @Composable
 fun DeepLinkConfirmSheet(link: KeylineLink, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     val (title, who) = when (link) {
-        is KeylineLink.Connect -> "Connect on Keyline" to (link.handle ?: "Keyline contact")
-        is KeylineLink.Group -> "Join group" to (link.name ?: link.id ?: "Keyline group")
+        is KeylineLink.Connect -> "Connect on KeyLine" to (link.handle ?: "KeyLine contact")
+        is KeylineLink.Group -> "Join group" to (link.name ?: link.id ?: "KeyLine group")
         is KeylineLink.Plus -> "License" to "Open"
     }
     val src = link.source?.let { if (it.equals("aplussocial", true)) "A+ Social" else it }
@@ -481,15 +600,11 @@ fun DeepLinkConfirmSheet(link: KeylineLink, onConfirm: () -> Unit, onDismiss: ()
             Text(title, color = KeylineColors.Text, fontWeight = FontWeight.Bold, fontSize = 22.sp)
             Text(who, color = KeylineColors.Accent, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             src?.let { Text("From $it", color = KeylineColors.Muted, fontSize = 13.sp, modifier = Modifier.testTag("kl-deeplink-source")) }
-            // A connect link with only a @username or key is looked up in the public directory (verified on the phone).
-            val lookUp = !link.connectable && link is KeylineLink.Connect && (!link.handle.isNullOrBlank() || !link.pubkey.isNullOrBlank())
-            if (lookUp) Text("This link has no address in it. Keyline will look them up in the public directory first.",
-                color = KeylineColors.Muted, fontSize = 13.sp, modifier = Modifier.testTag("kl-deeplink-lookup"))
-            else if (!link.connectable) Text("This link has no Keyline address in it, so it can't connect by itself. Ask them for their Keyline QR code or invite link.",
+            if (!link.connectable) Text("This link has no KeyLine address in it, so it can't connect by itself. Ask them for their KeyLine QR code or invite link.",
                 color = KeylineColors.Amber, fontSize = 13.sp, modifier = Modifier.testTag("kl-deeplink-noaddr"))
-            Button(onConfirm, enabled = link.connectable || lookUp, modifier = Modifier.fillMaxWidth().height(52.dp).testTag("kl-deeplink-confirm"), shape = CircleShape,
+            Button(onConfirm, enabled = link.connectable, modifier = Modifier.fillMaxWidth().height(52.dp).testTag("kl-deeplink-confirm"), shape = CircleShape,
                 colors = ButtonDefaults.buttonColors(KeylineColors.Accent, KeylineColors.AccentInk)) {
-                Text(when { link is KeylineLink.Group -> "Join group"; lookUp -> "Find in directory"; else -> "Connect" }, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
+                Text(when { link is KeylineLink.Group -> "Join group"; else -> "Connect" }, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
             TextButton(onDismiss, Modifier.testTag("kl-deeplink-cancel")) { Text("Not now", color = KeylineColors.Muted) }
         }
     }
@@ -497,22 +612,20 @@ fun DeepLinkConfirmSheet(link: KeylineLink, onConfirm: () -> Unit, onDismiss: ()
 
 /** Shown when someone opens a one-time invite that was already used or has expired. */
 @Composable
-fun UsedInviteDialog(onDismiss: () -> Unit, onSearchUsername: (() -> Unit)? = null) {
+fun UsedInviteDialog(onDismiss: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxWidth().background(Color.Black.copy(alpha = 0.55f)).clickable(onClick = onDismiss).testTag("kl-used-invite-scrim"))
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(KeylineColors.Surface)
             .navigationBarsPadding().padding(22.dp).testTag("kl-used-invite-sheet"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.size(40.dp, 4.dp).clip(CircleShape).background(KeylineColors.Outline))
             Text("This invite was already used", color = KeylineColors.Text, fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = Modifier.testTag("kl-used-invite-title"))
-            Text("Ask for a new one or search their @username.", color = KeylineColors.Muted, fontSize = 15.sp, modifier = Modifier.testTag("kl-used-invite-body"))
-            if (onSearchUsername != null) Button(onSearchUsername, modifier = Modifier.fillMaxWidth().height(52.dp).testTag("kl-used-invite-search"), shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(KeylineColors.Accent, KeylineColors.AccentInk)) { Text("Search @username", fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
+            Text("Ask them for a new one.", color = KeylineColors.Muted, fontSize = 15.sp, modifier = Modifier.testTag("kl-used-invite-body"))
             TextButton(onDismiss, Modifier.testTag("kl-used-invite-ok")) { Text("OK", color = KeylineColors.Muted) }
         }
     }
 }
 
-// ---------------- Support / Donate ----------------
+// ---------------- Support ----------------
 
 @Composable
 fun SupportDonateScreen(wallets: List<pc.support.Donations.Wallet> = pc.support.Donations.wallets, onCopy: (label: String, value: String) -> Unit, onBack: () -> Unit) {
@@ -520,20 +633,20 @@ fun SupportDonateScreen(wallets: List<pc.support.Donations.Wallet> = pc.support.
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onBack) { Icon(Icons.Default.ArrowBack, "Back", tint = KeylineColors.Text) }
-            Text("Support / Donate", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = KeylineColors.Text)
+            Text(pc.support.Donations.TITLE, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = KeylineColors.Text)
         }
         Text(pc.support.Donations.DISCLAIMER, color = KeylineColors.Muted, fontSize = 14.sp, modifier = Modifier.testTag("kl-donate-disclaimer"))
         wallets.forEach { w ->
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(KeylineColors.Surface).padding(16.dp).testTag("kl-donate-${w.ticker.lowercase()}"),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) { Text(w.coin, color = KeylineColors.Text, fontWeight = FontWeight.Bold, fontSize = 18.sp); Spacer(Modifier.width(8.dp)); RecommendedPill(w.ticker, KeylineColors.Amber) }
-                QrCode(w.uri, "${w.coin} donation QR code", 200.dp)
+                QrCode(w.uri, "${w.coin} support QR code", 200.dp)
                 Text(w.address, color = KeylineColors.Text, fontSize = 13.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, modifier = Modifier.testTag("kl-donate-address"))
                 Button({ onCopy("${w.ticker} address", w.address) }, shape = CircleShape, modifier = Modifier.testTag("kl-donate-copy-${w.ticker.lowercase()}"),
                     colors = ButtonDefaults.buttonColors(KeylineColors.Accent, KeylineColors.AccentInk)) { Icon(KeylineIcons.Copy, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Copy address") }
             }
         }
-        Text("Always check the address after pasting. Donations can't be refunded.", color = KeylineColors.Dim, fontSize = 12.sp)
+        Text("Always check the address after pasting. Transfers can't be refunded.", color = KeylineColors.Dim, fontSize = 12.sp)
     }
 }
 
@@ -545,10 +658,11 @@ fun AboutKeylineScreen(version: String, onBack: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onBack) { Icon(Icons.Default.ArrowBack, "Back", tint = KeylineColors.Text) }
-            Text("About Keyline", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = KeylineColors.Text)
+            Text("About KeyLine", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = KeylineColors.Text)
         }
+        Text(KeylineConsent.NOTICE, color = KeylineColors.Text, fontSize = 13.sp, modifier = Modifier.fillMaxWidth().testTag("kl-about-notice")) // 2.0, plain text
         Spacer(Modifier.height(12.dp))
-        Image(painterResource(R.drawable.keyline_logo), "Keyline logo", Modifier.size(96.dp).clip(RoundedCornerShape(24.dp)))
+        Image(painterResource(R.drawable.keyline_logo), "KeyLine logo", Modifier.size(96.dp).clip(RoundedCornerShape(24.dp)))
         Text(version, color = KeylineColors.Text, fontWeight = FontWeight.Bold, fontSize = 20.sp)
         Text("Private calls and chats. No phone number. No account.", color = KeylineColors.Muted, fontSize = 15.sp)
         Text("Open-source credits and licences are in Settings → Legal.", color = KeylineColors.Dim, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
@@ -557,10 +671,13 @@ fun AboutKeylineScreen(version: String, onBack: () -> Unit) {
 
 // ---------------- Legal & open-source credits (the only place upstream names appear) ----------------
 
+/** Legal (27 Nov 2026): the one upstream attribution line, also in NOTICE.md and at the top of LICENSE. */
+const val KEYLINE_UPSTREAM_ATTRIBUTION = "Based on SimpleX Chat, copyright SimpleX Chat Ltd, licensed AGPLv3. Not affiliated with or endorsed by SimpleX Chat Ltd."
+
 val OPEN_SOURCE_CREDITS = listOf(
-    Triple("SimpleX Chat", "© SimpleX Chat Ltd and contributors", "AGPL-3.0. Keyline is a modified version of the SimpleX Chat app and its core. As AGPL §13 requires, the complete source of this modified version is available from the Keyline team on request."),
+    Triple("SimpleX Chat", "© SimpleX Chat Ltd and contributors", "AGPL-3.0. KeyLine is a modified version of the SimpleX Chat app and its core. Complete source for this version: github.com/zenv99/keyline (tag v2.0)."),
     Triple("SimpleX relays (preset operator)", "Operated by SimpleX Chat Ltd", "Preset relays are used under their operator's published privacy policy and conditions of use."),
-    Triple("Flux relays", "Operated by InFlux Technologies", "Used under Flux's published conditions of use."),
+    Triple("Flux relays", "Operated by InFlux Technologies", "Used under Flux's published privacy policy and conditions of use."),
     Triple("Tor (tor-android)", "© The Tor Project, Guardian Project", "BSD-3-Clause"),
     Triple("WebRTC", "© The WebRTC project authors", "BSD-3-Clause"),
     Triple("Bouncy Castle", "© Legion of the Bouncy Castle", "MIT"),
@@ -570,22 +687,94 @@ val OPEN_SOURCE_CREDITS = listOf(
     Triple("OkHttp, kotlinx", "© Square, JetBrains", "Apache-2.0"),
 )
 
+/**
+ * Legal review: tappable phrases inside a credits card (card name -> phrase -> operator's own page).
+ * SimpleX: simplex.chat/privacy is the operators' "Privacy Policy and Conditions of Use"; the conditions text the core
+ * embeds is PRIVACY.md. Flux: runonflux.com privacy policy and terms of service. Source link: the public repo.
+ */
+val LEGAL_CARD_LINKS: Map<String, List<Pair<String, String>>> = mapOf(
+    "SimpleX Chat" to listOf("github.com/zenv99/keyline" to "https://github.com/zenv99/keyline"),
+    "SimpleX relays (preset operator)" to listOf(
+        "privacy policy" to "https://simplex.chat/privacy/",
+        "conditions of use" to "https://github.com/simplex-chat/simplex-chat/blob/stable/PRIVACY.md"),
+    "Flux relays" to listOf(
+        "privacy policy" to "https://runonflux.com/privacy-policy/",
+        "conditions of use" to "https://runonflux.com/terms-of-service/"),
+)
+const val VIEW_FULL_LICENSES = "View full licenses"
+const val FULL_LICENSES_TITLE = "Open-source licenses"
+/** Generated at build time from the Gradle runtime classpath, the core's cabal plan and the bundled native libraries. */
+const val FULL_LICENSES_ASSET = "keyline-licenses.txt"
+
+/** Card text with its [LEGAL_CARD_LINKS] phrases as links (opened by the system, like any other link in the app). */
+fun legalCardText(name: String, text: String, linkColor: Color): androidx.compose.ui.text.AnnotatedString =
+    androidx.compose.ui.text.buildAnnotatedString {
+        append(text)
+        LEGAL_CARD_LINKS[name].orEmpty().forEach { (phrase, url) ->
+            val i = text.indexOf(phrase)
+            if (i >= 0) addLink(androidx.compose.ui.text.LinkAnnotation.Url(url,
+                androidx.compose.ui.text.TextLinkStyles(androidx.compose.ui.text.SpanStyle(color = linkColor))), i, i + phrase.length)
+        }
+    }
+
 @Composable
-fun LegalCreditsScreen(onBack: () -> Unit, onFullLicense: (() -> Unit)? = null, version: String = "Keyline 1.0.2", onRelayConditions: (() -> Unit)? = null) {
+fun FullLicensesScreen(onBack: () -> Unit, text: String? = null) {
+    val ctx = LocalContext.current
+    val body = remember(text) { text ?: runCatching { ctx.assets.open(FULL_LICENSES_ASSET).bufferedReader().use { it.readText() } }.getOrDefault("") }
+    BackHandler(onBack = onBack)
+    Column(Modifier.fillMaxSize().background(KeylineColors.Obsidian).systemBarsPadding().padding(16.dp).testTag("kl-licenses"),
+        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) { IconButton(onBack) { Icon(Icons.Default.ArrowBack, "Back", tint = KeylineColors.Text) }
+            Text(FULL_LICENSES_TITLE, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = KeylineColors.Text) }
+        // One Text per paragraph in a lazy list: the file is long (full license texts), a single Text would be slow.
+        val paras = remember(body) { body.split("\n\n") }
+        androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxSize().testTag("kl-licenses-list"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(paras.size) { i -> Text(paras[i], color = KeylineColors.Muted, fontSize = 12.sp) }
+        }
+    }
+}
+
+/** Settings > Legal "Contact KeyLine" (address approved by the owner, 27 Nov 2026). The release gate fails if this is ever set back to a PLACEHOLDER. */
+const val CONTACT_URI = "mailto:privacy@keyline.tech"
+const val CONTACT_LABEL = "Contact KeyLine"
+
+@Composable
+fun LegalCreditsScreen(onBack: () -> Unit, onFullLicense: (() -> Unit)? = null, version: String = "KeyLine 1.0.2",
+                       consentRecord: KeylineConsent.Record? = null) {
+    var licenses by rememberSaveable { mutableStateOf(false) }
+    var doc by rememberSaveable { mutableStateOf<KeylineConsent.Doc?>(null) }
+    if (licenses) { FullLicensesScreen(onBack = { licenses = false }); return }
+    doc?.let { d -> KeylineLegalDocScreen(d, onBack = { doc = null }); return }
     Column(Modifier.fillMaxSize().background(KeylineColors.Obsidian).systemBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp).testTag("kl-legal"),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) { IconButton(onBack) { Icon(Icons.Default.ArrowBack, "Back", tint = KeylineColors.Text) }
             Text("Legal & open-source credits", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = KeylineColors.Text) }
+        Text(KeylineConsent.NOTICE, color = KeylineColors.Text, fontSize = 13.sp, modifier = Modifier.testTag("kl-legal-notice")) // 2.0, plain text, no logo
         Text("$version is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License version 3. It comes with no warranty.",
             color = KeylineColors.Muted, fontSize = 13.sp)
+        Text(KEYLINE_UPSTREAM_ATTRIBUTION, color = KeylineColors.Text, fontSize = 13.sp, modifier = Modifier.testTag("kl-legal-attribution"))
         OPEN_SOURCE_CREDITS.forEach { (name, who, lic) ->
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(KeylineColors.Surface).padding(14.dp)) {
                 Text(name, color = KeylineColors.Text, fontWeight = FontWeight.SemiBold); Text(who, color = KeylineColors.Muted, fontSize = 13.sp)
-                Text(lic, color = KeylineColors.Dim, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+                Text(legalCardText(name, lic, KeylineColors.Blue), color = KeylineColors.Dim, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
             }
         }
         onFullLicense?.let { TextButton(it) { Text("Read the full AGPL-3.0 licence", color = KeylineColors.Blue) } }
-        onRelayConditions?.let { TextButton(it, modifier = Modifier.testTag("kl-legal-relay-conditions")) { Text("Preset relay operators' conditions of use", color = KeylineColors.Blue) } }
+        TextButton({ licenses = true }, modifier = Modifier.testTag("kl-legal-full-licenses")) { Text(VIEW_FULL_LICENSES, color = KeylineColors.Blue) }
+        // 2.0 (review vc419 check): the core-provided "Preset relay operators' conditions of use" row was a duplicate of the bundled
+        // "Relay operators' Conditions of Use" below (same PRIVACY.md, "Updated November 1, 2026"), so it was removed.
+        // KeyLine 2.0: the three documents accepted on the consent screen (bundled copies) and the on-device record
+        KeylineConsent.Doc.values().forEach { d ->
+            TextButton({ doc = d }, modifier = Modifier.testTag("kl-legal-doc-${d.name.lowercase()}")) { Text(d.shortLabel, color = KeylineColors.Blue) }
+        }
+        // KeyLine 2.0: contact row (same TextButton style as the rows above). CONTACT_URI is the approved contact address.
+        val uri = androidx.compose.ui.platform.LocalUriHandler.current
+        TextButton({ runCatching { uri.openUri(CONTACT_URI) } }, modifier = Modifier.testTag("kl-legal-contact")) { Text(CONTACT_LABEL, color = KeylineColors.Blue) }
+        consentRecord?.let { r ->
+            val date = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(java.util.Date(r.acceptedAtMs))
+            Text("Accepted on this phone: Terms of Use ${r.termsVersion}, Privacy Policy ${r.privacyVersion}, relay operators' conditions #${r.conditionsId}, $date.",
+                color = KeylineColors.Muted, fontSize = 12.sp, modifier = Modifier.testTag("kl-legal-consent-record"))
+        }
     }
 }
 
@@ -613,7 +802,7 @@ fun TSatelliteSetupScreen(onBack: () -> Unit, onOpenEnrollment: (() -> Unit)? = 
             colors = ButtonDefaults.buttonColors(containerColor = KeylineColors.Accent, contentColor = KeylineColors.AccentInk)) {
             Text("Open T-Satellite setup", fontWeight = FontWeight.Bold)
         }
-        Text("Opens T-Mobile's official enrollment page. When you finish, just return to Keyline — detection is automatic.", color = KeylineColors.Dim, fontSize = 13.sp)
+        Text("Opens T-Mobile's official enrollment page. When you finish, just return to KeyLine — detection is automatic.", color = KeylineColors.Dim, fontSize = 13.sp)
     }
 }
 

@@ -58,6 +58,7 @@ class MessagesFetcherWork(
     }
     val durationSeconds = inputData.getInt(INPUT_DATA_DURATION, 60)
     var shouldReschedule = true
+    var releaseTor: () -> Unit = {}
     try {
       // In case of self-destruct is enabled the initialization process will not start in SimplexApp, Let's start it here
       if (DatabaseUtils.ksSelfDestructPassword.get() != null && chatModel.chatDbStatus.value == null) {
@@ -74,6 +75,8 @@ class MessagesFetcherWork(
           return@withTimeout
         }
         Log.w(TAG, "Worker: starting work")
+        // Keyline 1.1.0: Tor on for messages: Tor runs only for the check (bounded wait for bootstrap), then stops after its grace
+        releaseTor = chat.simplex.common.views.keyline.KeylineTor.holdForFetch(maxWaitMs = 30_000)
         // Give some time to start receiving messages
         delay(10_000)
         while (!isStopped) {
@@ -92,6 +95,7 @@ class MessagesFetcherWork(
       Log.d(TAG, "Worker: unexpected exception: ${e.stackTraceToString()}")
     }
 
+    runCatching { releaseTor() }
     if (shouldReschedule) reschedule()
     return Result.success()
   }

@@ -22,17 +22,22 @@ interface OnionControl {
     /** ms until the descriptor was uploaded, or null if unknown/timeout (callers then rely on dial retries). */
     fun awaitPublished(onion: String, timeoutMs: Long): Long?
     fun delOnion(onion: String)
+    /** Keyline 1.0.5: HSDir uploads seen so far for [onion] (HS_DESC UPLOADED events), or -1 if not tracked. */
+    fun uploadCount(onion: String): Int = -1
+    /** Keyline 1.0.5: forget HS client state (SIGNAL NEWNYM -> hs_client_purge_state) so a Tor-only dial can re-ask all HSDirs. */
+    fun purgeHsClientState() {}
 }
 
 class TorControl(host: String, port: Int, private val cookieFile: File? = null, timeoutMs: Int = 10_000) : OnionControl, AutoCloseable {
     private val sock = Socket().apply { connect(InetSocketAddress(host, port), timeoutMs); soTimeout = 0 }
     private val w = OutputStreamWriter(sock.getOutputStream(), Charsets.US_ASCII)
     private val replies = LinkedBlockingQueue<List<String>>()
-    private val events = LinkedBlockingQueue<String>()
+    private val uploads = java.util.concurrent.ConcurrentHashMap<String, Int>()   // onion id -> HS_DESC UPLOADED count
+    private val uploadLock = Object()
     private val reader = thread(isDaemon = true, name = "tor-control") {
         val r = BufferedReader(InputStreamReader(sock.getInputStream(), Charsets.US_ASCII)); var cur = mutableListOf<String>()
         try { while (true) { val l = r.readLine() ?: break
-            if (l.startsWith("650")) { events.put(l); continue }
+            if (l.startsWith("650")) { onEvent(l); continue }
             cur.add(l); if (l.length >= 4 && l[3] == ' ') { replies.put(cur); cur = mutableListOf() } } } catch (_: Exception) {}
     }
 
@@ -51,21 +56,39 @@ class TorControl(host: String, port: Int, private val cookieFile: File? = null, 
     fun getInfo(key: String): String = cmd("GETINFO $key").first().substringAfter("=")
     fun bootstrapped(): Boolean = getInfo("status/bootstrap-phase").contains("PROGRESS=100")
 
-    override fun addOnion(virtualPort: Int, localPort: Int): String {
-        cmd("SETEVENTS HS_DESC"); events.clear()
-        val r = cmd("ADD_ONION NEW:ED25519-V3 Flags=DiscardPK Port=$virtualPort,127.0.0.1:$localPort")
-        return r.first { it.contains("ServiceID=") }.substringAfter("ServiceID=").trim() + ".onion"
+    /** "650 HS_DESC UPLOADED <id> <auth> <hsdir> ..." */
+    private fun onEvent(l: String) {
+        val p = l.split(' ')
+        if (p.size >= 4 && p[1] == "HS_DESC" && p[2] == "UPLOADED") {
+            uploads.merge(p[3].removeSuffix(".onion"), 1, Int::plus)
+            synchronized(uploadLock) { uploadLock.notifyAll() }
+        }
     }
 
+    override fun addOnion(virtualPort: Int, localPort: Int): String {
+        cmd("SETEVENTS HS_DESC")
+        val r = cmd("ADD_ONION NEW:ED25519-V3 Flags=DiscardPK Port=$virtualPort,127.0.0.1:$localPort")
+        val id = r.first { it.contains("ServiceID=") }.substringAfter("ServiceID=").trim()
+        uploads.putIfAbsent(id, 0)
+        return "$id.onion"
+    }
+
+    override fun uploadCount(onion: String): Int = uploads[onion.removeSuffix(".onion")] ?: 0
+
+    /** ms (from this call) until the first HS_DESC UPLOADED of [onion], or null on timeout. */
     override fun awaitPublished(onion: String, timeoutMs: Long): Long? {
         val id = onion.removeSuffix(".onion"); val t0 = System.nanoTime(); val deadline = t0 + timeoutMs * 1_000_000
-        while (System.nanoTime() < deadline) {
-            val e = events.poll((deadline - System.nanoTime()) / 1_000_000, TimeUnit.MILLISECONDS) ?: break
-            if (e.contains("HS_DESC UPLOADED $id")) return (System.nanoTime() - t0) / 1_000_000
+        synchronized(uploadLock) {
+            while (true) {
+                if ((uploads[id] ?: 0) > 0) return (System.nanoTime() - t0) / 1_000_000
+                val left = (deadline - System.nanoTime()) / 1_000_000; if (left <= 0) return null
+                uploadLock.wait(left.coerceAtMost(250))
+            }
         }
-        return null
     }
 
-    override fun delOnion(onion: String) { runCatching { cmd("DEL_ONION ${onion.removeSuffix(".onion")}") } }
+    override fun purgeHsClientState() { runCatching { cmd("SIGNAL NEWNYM") } }
+
+    override fun delOnion(onion: String) { uploads.remove(onion.removeSuffix(".onion")); runCatching { cmd("DEL_ONION ${onion.removeSuffix(".onion")}") } }
     override fun close() { runCatching { sock.close() } }
 }

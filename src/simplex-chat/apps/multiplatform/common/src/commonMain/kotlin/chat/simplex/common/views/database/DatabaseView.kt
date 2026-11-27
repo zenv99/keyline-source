@@ -553,19 +553,27 @@ suspend fun deleteChatAsync(m: ChatModel) {
   deleteChatDatabaseFilesAndState()
 }
 
+/** Chat and agent database files (plus .bak / .exported) removed by a database reset or panic-wipe. */
+fun chatStorageWipeDatabaseFiles(): List<File> = listOf(
+  File(dataDir, chatDatabaseFileName),
+  File(dataDir, "$chatDatabaseFileName.bak"),
+  File(dataDir, "$chatDatabaseFileName.exported"),
+  File(dataDir, agentDatabaseFileName),
+  File(dataDir, "$agentDatabaseFileName.bak"),
+  File(dataDir, "$agentDatabaseFileName.exported"),
+)
+
+/** File and cache directories removed by a database reset or panic-wipe. */
+fun chatStorageWipeDirectories(): List<File> = listOf(
+  filesDir,
+  remoteHostsDir,
+  tmpDir,
+  getMigrationTempFilesDirectory(),
+  wallpapersDir,
+)
+
 fun deleteChatDatabaseFilesAndState() {
-  val chat = File(dataDir, chatDatabaseFileName)
-  val chatBak = File(dataDir, "$chatDatabaseFileName.bak")
-  val chatExported = File(dataDir, "$chatDatabaseFileName.exported")
-  val agent = File(dataDir, agentDatabaseFileName)
-  val agentBak = File(dataDir, "$agentDatabaseFileName.bak")
-  val agentExported = File(dataDir, "$agentDatabaseFileName.exported")
-  chat.delete()
-  chatBak.delete()
-  chatExported.delete()
-  agent.delete()
-  agentBak.delete()
-  agentExported.delete()
+  chatStorageWipeDatabaseFiles().forEach { it.delete() }
   filesDir.deleteRecursively()
   filesDir.mkdir()
   remoteHostsDir.deleteRecursively()

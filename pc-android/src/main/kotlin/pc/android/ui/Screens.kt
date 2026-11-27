@@ -34,55 +34,44 @@ import pc.security.*
 internal fun ScreenColumn(content: @Composable ColumnScope.() -> Unit) =
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
 
-// ---------------- Onboarding: pick a username, done (< 10 s) ----------------
+// ---------------- Onboarding: one tap, done (< 10 s) ----------------
 /** One screen. The key is generated silently when the user taps Start; backup is offered later, not here. */
 @Composable
 fun KeylineHeader() {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.testTag("pc-keyline-header")) {
-        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(pc.android.R.drawable.keyline_logo), contentDescription = "Keyline logo", modifier = Modifier.size(44.dp))
+        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(pc.android.R.drawable.keyline_logo), contentDescription = "KeyLine logo", modifier = Modifier.size(44.dp))
         Spacer(Modifier.width(12.dp))
-        Text("Keyline", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Text("KeyLine", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
     }
 }
 
 @Composable
-fun OnboardingScreen(busy: Boolean, error: String? = null, onStart: (username: String?) -> Unit, onRestore: () -> Unit) {
-    var name by remember { mutableStateOf("") }
-    val check = Username.check(name)
+fun OnboardingScreen(busy: Boolean, error: String? = null, onStart: () -> Unit, onRestore: () -> Unit) {
     ScreenColumn {
         Spacer(Modifier.height(32.dp))
         KeylineHeader()
         Spacer(Modifier.height(8.dp))
-        Text("Pick a username", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
-        Text("Friends find you by it. No phone number, no email.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        OutlinedTextField(name, { name = it }, prefix = { Text("@") }, singleLine = true, placeholder = { Text("ada.42") },
-            isError = name.isNotBlank() && check is Username.Check.Bad,
-            supportingText = { if (name.isNotBlank() && check is Username.Check.Bad) Text(check.why) },
-            modifier = Modifier.fillMaxWidth().testTag("pc-username-input"))
+        Text("No phone number, no email.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("pc-error")) }
-        Button(onClick = { onStart((check as? Username.Check.Ok)?.name) }, enabled = !busy && check is Username.Check.Ok,
-            modifier = Modifier.fillMaxWidth().height(56.dp).testTag("pc-create")) {
+        Button(onClick = onStart, enabled = !busy, modifier = Modifier.fillMaxWidth().height(56.dp).testTag("pc-create")) {
             if (busy) { CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp); Spacer(Modifier.width(12.dp)); Text("Setting up…") } else Text("Start")
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = { onStart(null) }, enabled = !busy, modifier = Modifier.testTag("pc-skip")) { Text("Skip for now") }
-            TextButton(onClick = onRestore, enabled = !busy) { Text("Restore backup") }
-        }
+        TextButton(onClick = onRestore, enabled = !busy) { Text("Restore backup") }
     }
 }
 
-// ---------------- Me: username + invite QR ----------------
+// ---------------- Me: invite QR ----------------
 /**
  * The QR is an invite: scanning it adds you with no extra friction. Under it is the full pc1 key (never shown).
  * Backup is offered here later as one dismissible card.
  */
 @Composable
-fun NumberCardScreen(s: IdentityRepository.State, username: String?, inviteText: String, pendingRequests: Int, showBackupPrompt: Boolean,
+fun NumberCardScreen(s: IdentityRepository.State, inviteText: String, pendingRequests: Int, showBackupPrompt: Boolean,
                      onShare: () -> Unit, onAdd: () -> Unit, onRequests: () -> Unit, onSettings: () -> Unit, onBackup: () -> Unit, onDismissBackup: () -> Unit) {
     ScreenColumn {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(username?.let { Username.display(it) } ?: "Me", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f).testTag("pc-username"))
+            Text("Me", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f).testTag("pc-me"))
             TextButton(onClick = onSettings, modifier = Modifier.testTag("pc-open-settings")) { Text("Settings") }
         }
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))
@@ -98,26 +87,20 @@ fun NumberCardScreen(s: IdentityRepository.State, username: String?, inviteText:
         FilledTonalButton(onClick = onRequests, modifier = Modifier.fillMaxWidth().testTag("pc-open-inbox")) { Text(if (pendingRequests > 0) "Requests ($pendingRequests)" else "Requests") }
         if (showBackupPrompt) Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(16.dp).testTag("pc-backup-prompt")) {
             Text("Back up your account", style = MaterialTheme.typography.titleMedium)
-            Text("If you lose this phone, a backup is the only way to keep your username and contacts.", style = MaterialTheme.typography.bodySmall)
+            Text("If you lose this phone, a backup is the only way to keep your contacts.", style = MaterialTheme.typography.bodySmall)
             Row { TextButton(onClick = onBackup) { Text("Back up") }; TextButton(onClick = onDismissBackup) { Text("Later") } }
         }
     }
 }
 
-// ---------------- Add contact: @username or QR ----------------
+// ---------------- Add contact: QR ----------------
 @Composable
-fun AddContactScreen(onScanned: (String) -> Unit, onLookup: (String) -> Unit, lookup: UsernameResolver.Result?, lookupNote: String?, onPick: (PublicIdentity) -> Unit, onBack: () -> Unit) {
-    var name by remember { mutableStateOf("") }; var camera by remember { mutableStateOf(false) }
+fun AddContactScreen(onScanned: (String) -> Unit, onBack: () -> Unit) {
+    var camera by remember { mutableStateOf(false) }
     ScreenColumn {
         Text("Add contact", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         if (camera) QrScannerView(onResult = { camera = false; onScanned(it) }) else
             Button(onClick = { camera = true }, modifier = Modifier.fillMaxWidth().height(52.dp).testTag("pc-open-camera")) { Text("Scan their QR code") }
-        Text("or find a username", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        OutlinedTextField(name, { name = it }, prefix = { Text("@") }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("pc-find-input"))
-        FilledTonalButton(onClick = { onLookup(name) }, enabled = Username.check(name) is Username.Check.Ok, modifier = Modifier.testTag("pc-find")) { Text("Find") }
-        lookupNote?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("pc-lookup-note")) }
-        lookup?.let { UsernameResultView(it, onPick) }
-        Text(USERNAME_DISCLAIMER, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         TextButton(onClick = onBack) { Text("Back") }
     }
 }
@@ -151,55 +134,17 @@ fun VerifyInPersonScreen(me: PublicIdentity, contacts: List<IdentityRepository.C
     }
 }
 
-// ---------------- Username (optional lookup handle) ----------------
-const val USERNAME_DISCLAIMER = "A username only helps people find you. It doesn't prove who anyone is: anyone can try a lookalike name. Only their QR code points to exactly one person."
-
-@Composable
-fun UsernameScreen(current: UsernameClaim?, onClaim: (String) -> Unit, onBack: () -> Unit) {
-    var input by remember { mutableStateOf(current?.username ?: "") }
-    val check = Username.check(input)
-    ScreenColumn {
-        Text("Username (optional)", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        Text(USERNAME_DISCLAIMER, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("pc-username-disclaimer"))
-        OutlinedTextField(input, { input = it }, label = { Text("@username") }, prefix = { Text("@") }, singleLine = true, isError = input.isNotBlank() && check is Username.Check.Bad,
-            supportingText = { Text(if (check is Username.Check.Bad && input.isNotBlank()) check.why else "a–z, 0–9, dot, underscore; 3–20 characters") }, modifier = Modifier.fillMaxWidth().testTag("pc-username-input"))
-        Button(onClick = { onClaim(input) }, enabled = check is Username.Check.Ok, modifier = Modifier.fillMaxWidth().testTag("pc-username-claim")) { Text(if (current == null) "Claim username" else "Change / renew") }
-        current?.let { Text("Current: ${Username.display(it.username)}. Renews automatically each month while this phone is active; unused names are released after 35 days.", style = MaterialTheme.typography.bodySmall) }
-        TextButton(onClick = onBack) { Text("Back") }
-    }
-}
-
-/** Lookup result: every claimant is listed; contested names and lookalikes get a warning; nothing here marks anyone verified. */
-@Composable
-fun UsernameResultView(r: UsernameResolver.Result, onPick: (PublicIdentity) -> Unit) {
-    Column(Modifier.testTag("pc-username-result"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        when (r.status) {
-            UsernameResolver.Status.NOT_FOUND -> Text("No one has ${Username.display(r.username)}.")
-            UsernameResolver.Status.UNIQUE -> Text("${Username.display(r.username)} found. A name doesn't prove who someone is; from now on the app remembers this key and warns you if it changes.", style = MaterialTheme.typography.bodyMedium)
-            UsernameResolver.Status.CONTESTED -> Text("${r.claimants.size} people claim ${Username.display(r.username)}. Ask your friend to show their QR code instead.",
-                color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("pc-contested"))
-        }
-        if (r.pinChanged) Text("This name pointed to a different key before. It may be someone else now.", color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("pc-pin-changed"))
-        if (r.lookalikes.isNotEmpty()) Text("Similar names exist: ${r.lookalikes.joinToString { Username.display(it) }}. Check the spelling.", modifier = Modifier.testTag("pc-lookalikes"))
-        r.claimants.forEach { c -> ListItem(headlineContent = { Text(Username.display(c.claim.username) + if (c.pinned) "  (added before)" else "") },
-            supportingContent = { Text("Key " + SafetyCode.fingerprint(c.identity).take(10).chunked(5).joinToString(" ") + " · since " + java.text.DateFormat.getDateInstance().format(java.util.Date(c.claim.firstClaimedAt * 1000))) },
-            trailingContent = { TextButton(onClick = { onPick(c.identity) }) { Text("Add") } }, modifier = Modifier.testTag("pc-claimant")) }
-    }
-}
-
 // ---------------- Settings: essentials only ----------------
 @Composable
-fun SettingsScreen(username: String?, powBits: Int, onPowBits: (Int) -> Unit, onUsername: () -> Unit, onBackup: () -> Unit, onVerifyInPerson: () -> Unit, onRotate: () -> Unit, onBack: () -> Unit,
+fun SettingsScreen(powBits: Int, onPowBits: (Int) -> Unit, onBackup: () -> Unit, onVerifyInPerson: () -> Unit, onRotate: () -> Unit, onBack: () -> Unit,
                    privateCalls: Boolean = true, onPrivateCalls: (Boolean) -> Unit = {}, plusStatus: String? = null, onPlus: (() -> Unit)? = null, onNumbers: (() -> Unit)? = null) {
     ScreenColumn {
         Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        ListItem(headlineContent = { Text("Username") }, supportingContent = { Text(username?.let { Username.display(it) } ?: "Not set") },
-            trailingContent = { TextButton(onClick = onUsername, modifier = Modifier.testTag("pc-open-username")) { Text("Edit") } })
         ListItem(headlineContent = { Text("Back up") }, supportingContent = { Text("Save an encrypted copy of your account") },
             trailingContent = { TextButton(onClick = onBackup, modifier = Modifier.testTag("pc-open-backup")) { Text("Open") } })
         ListItem(headlineContent = { Text("Check a contact in person") }, supportingContent = { Text("Optional: scan each other's code") },
             trailingContent = { TextButton(onClick = onVerifyInPerson, modifier = Modifier.testTag("pc-open-verify")) { Text("Open") } })
-        ListItem(headlineContent = { Text("Private calls over Tor") }, supportingContent = { Text("Hides your IP address. Uses a third-party relay only if Tor can't connect.") },
+        ListItem(headlineContent = { Text("Private calls over Tor") }, supportingContent = { Text("Routes voice calls through Tor so the other person and the call relay do not see your IP. If the person you call has it off, calls use an encrypted relay instead, which can see your IP address.") },
             trailingContent = { Switch(privateCalls, onPrivateCalls, modifier = Modifier.testTag("pc-private-calls")) })
         // Plus settings row lives in src/plus; omitted from the customer APK.
         if (pc.android.KeylineFeatures.PLUS_ENABLED && onPlus != null) { /* re-enable via src/plus */ }

@@ -155,11 +155,12 @@ private fun TimedMessagesFeatureSection(
       )
     }
   }
+  val copyNotice = generalGetString(MR.strings.contacts_can_still_copy_or_screenshot_messages)
   SectionTextFooter(
     if ((allowFeature.value == FeatureAllowed.ALWAYS || allowFeature.value == FeatureAllowed.YES) && ttl.value != null) {
-      ChatFeature.TimedMessages.allowDescription(allowFeature.value) + "\n" + generalGetString(MR.strings.time_to_disappear_is_set_only_for_new_contacts)
+      ChatFeature.TimedMessages.allowDescription(allowFeature.value) + "\n" + generalGetString(MR.strings.time_to_disappear_is_set_only_for_new_contacts) + "\n" + copyNotice
     } else {
-      ChatFeature.TimedMessages.allowDescription(allowFeature.value)
+      ChatFeature.TimedMessages.allowDescription(allowFeature.value) + "\n" + copyNotice
     }
   )
 }

@@ -20,7 +20,7 @@ import pc.android.ui.*
 import pc.identity.SeedWrapper
 import java.io.File
 
-enum class Screen { ONBOARD, CARD, ADD, INBOX, SETTINGS, USERNAME, VERIFY, BACKUP, RESTORE, ROTATE, PLUS, NUMBERS }
+enum class Screen { ONBOARD, CARD, ADD, INBOX, SETTINGS, VERIFY, BACKUP, RESTORE, ROTATE, PLUS, NUMBERS }
 
 class PrivateNumberActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -60,10 +60,9 @@ fun PrivateNumberApp(repo: IdentityRepository, plus: PlusLicenseStore? = null, n
     var pendingBackup by remember { mutableStateOf<ByteArray?>(null) }; var restoreBytes by remember { mutableStateOf<ByteArray?>(null) }
     var settings by remember { mutableStateOf(repo.settings()) }
     val voicePrefs = remember { ctx.getSharedPreferences("pc-voice", android.content.Context.MODE_PRIVATE) }
-    var privateCalls by remember { mutableStateOf(voicePrefs.getBoolean("onion_default", true)) }
+    var privateCalls by remember { mutableStateOf(voicePrefs.getBoolean("onion_default", false)) }
     var plusStatus by remember { mutableStateOf(plus?.status()) }; var plusMsg by remember { mutableStateOf<String?>(null) }; var plusOk by remember { mutableStateOf(false) }
     var inbox by remember { mutableStateOf(state?.let { repo.inbox(it) }) }; var tick by remember { mutableIntStateOf(0) }
-    var lookup by remember { mutableStateOf<pc.identity.UsernameResolver.Result?>(null) }; var lookupNote by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(state) { state?.let { inbox = repo.inbox(it); runCatching { HeartbeatWorker.schedule(ctx) } } }
     fun go(s: Screen) { error = null; screen = s }
     fun work(block: suspend () -> Unit) { busy = true; scope.launch { try { block() } catch (e: Exception) { error = e.message ?: e.javaClass.simpleName } finally { busy = false } } }
@@ -81,31 +80,26 @@ fun PrivateNumberApp(repo: IdentityRepository, plus: PlusLicenseStore? = null, n
     BackHandler(enabled = screen != Screen.ONBOARD && screen != Screen.CARD) { go(if (state == null) Screen.ONBOARD else Screen.CARD) }
 
     when (screen) {
-        Screen.ONBOARD -> OnboardingScreen(busy, error, onStart = { name -> work {
-                val s = withContext(Dispatchers.Default) { repo.create().also { s -> name?.let { repo.claimUsername(s, it) } } }
-                settings = repo.settings(); state = s; go(Screen.CARD)
-                if (name != null) scope.launch(Dispatchers.IO) { runCatching { repo.publishCurrentUsername(s, UsernameSync.directory(repo)); if (repo.outbox().isNotEmpty()) UsernameSync.scheduleRetry(ctx) } } } },
+        Screen.ONBOARD -> OnboardingScreen(busy, error, onStart = { work {
+                val s = withContext(Dispatchers.Default) { repo.create() }
+                settings = repo.settings(); state = s; go(Screen.CARD) } },
             onRestore = { open.launch(arrayOf("*/*")) })
-        Screen.CARD -> state?.let { s -> key(tick) { NumberCardScreen(s, settings.username?.username, repo.currentInvite(s).toText(settings.username?.username), inbox?.pending()?.size ?: 0,
+        Screen.CARD -> state?.let { s -> key(tick) { NumberCardScreen(s, repo.currentInvite(s).toText(), inbox?.pending()?.size ?: 0,
             repo.showBackupPrompt(s),
             onShare = { ctx.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
-                .putExtra(android.content.Intent.EXTRA_TEXT, repo.currentInvite(s).toText(settings.username?.username)), "Share invite")) },
-            onAdd = { lookup = null; lookupNote = null; go(Screen.ADD) }, onRequests = { go(Screen.INBOX) }, onSettings = { go(Screen.SETTINGS) },
+                .putExtra(android.content.Intent.EXTRA_TEXT, repo.currentInvite(s).toText()), "Share invite")) },
+            onAdd = { go(Screen.ADD) }, onRequests = { go(Screen.INBOX) }, onSettings = { go(Screen.SETTINGS) },
             onBackup = { go(Screen.BACKUP) }, onDismissBackup = { settings = settings.copy(backupPromptDismissedAt = System.currentTimeMillis() / 1000); repo.saveSettings(settings); tick++ }) } }
         Screen.ADD -> AddContactScreen(
             onScanned = { t -> val p = pc.inbox.Invite.parse(t)
-                if (p == null) toast("That QR code isn't a contact invite") else { val name = p.third?.let { "@$it" } ?: "Contact"; repo.observeKey(name, p.first); toast("Added $name"); go(Screen.CARD) } },
-            onLookup = { n -> if (settings.relays.isEmpty()) { lookup = null; lookupNote = "No directory is set up in this test build, so usernames can't be looked up yet. Scan their QR code instead." }
-                else work { lookupNote = null; lookup = withContext(Dispatchers.IO) { pc.discovery.RelayClient(settings.relays.first(), settings.socksPort).use { r ->
-                    pc.discovery.Directory(listOf(r)).lookupUsername(n, System.currentTimeMillis() / 1000, repo.contacts().firstOrNull { it.name == "@" + pc.identity.Username.normalize(n) }?.trust?.key) } } } },
-            lookup = lookup, lookupNote = lookupNote,
-            onPick = { k -> lookup?.let { repo.observeKey("@" + it.username, k) }; toast("Added"); go(Screen.CARD) }, onBack = { go(Screen.CARD) })
+                if (p == null) toast("That QR code isn't a contact invite") else { repo.observeKey("Contact", p.first); toast("Added Contact"); go(Screen.CARD) } },
+            onBack = { go(Screen.CARD) })
         Screen.INBOX -> inbox?.let { ib -> key(tick) { RequestInboxScreen(ib.all(), ib.params,
             onAccept = { ib.accept(it)?.let { r -> repo.observeKey(r.displayName, r.sender) }; inboxChanged() },
             onBlock = { ib.block(it); inboxChanged() }, onReport = { ib.report(it, "reported from inbox"); inboxChanged() }, onBack = { go(Screen.CARD) }) } }
-        Screen.SETTINGS -> SettingsScreen(settings.username?.username, settings.powBits,
+        Screen.SETTINGS -> SettingsScreen(settings.powBits,
             onPowBits = { b -> settings = settings.copy(powBits = b); repo.saveSettings(settings); inbox?.params = settings.powParams },
-            onUsername = { go(Screen.USERNAME) }, onBackup = { go(Screen.BACKUP) }, onVerifyInPerson = { go(Screen.VERIFY) }, onRotate = { go(Screen.ROTATE) }, onBack = { go(Screen.CARD) },
+            onBackup = { go(Screen.BACKUP) }, onVerifyInPerson = { go(Screen.VERIFY) }, onRotate = { go(Screen.ROTATE) }, onBack = { go(Screen.CARD) },
             privateCalls = privateCalls, onPrivateCalls = { v -> privateCalls = v; voicePrefs.edit().putBoolean("onion_default", v).apply() },
             plusStatus = plusStatus, onPlus = plus?.takeIf { pc.android.KeylineFeatures.PLUS_ENABLED }?.let { { plusMsg = null; go(Screen.PLUS) } }, onNumbers = { go(Screen.NUMBERS) })
         Screen.NUMBERS -> pc.android.home.KeylineTheme { Surface(color = pc.android.home.KeylineColors.Obsidian) {
@@ -114,10 +108,6 @@ fun PrivateNumberApp(repo: IdentityRepository, plus: PlusLicenseStore? = null, n
             // Unlock UI is kept in src/plus; not compiled into the customer APK.
             go(Screen.SETTINGS)
         }
-        Screen.USERNAME -> state?.let { s -> UsernameScreen(settings.username, onClaim = { n -> work {
-                val r = withContext(Dispatchers.IO) { repo.changeUsername(s, n, UsernameSync.directory(repo)) }
-                if (r is IdentityRepository.UsernameChange.Failed) toast(r.why) else { if (repo.outbox().isNotEmpty()) UsernameSync.scheduleRetry(ctx); settings = repo.settings(); go(Screen.SETTINGS) } } },
-            onBack = { go(Screen.SETTINGS) }) }
         Screen.VERIFY -> state?.let { s -> VerifyInPersonScreen(s.publicKey, repo.contacts(), onVerified = { n, k -> repo.markVerified(n, k, pc.identity.VerifyMethod.QR_IN_PERSON); toast("Checked"); go(Screen.SETTINGS) }, onBack = { go(Screen.SETTINGS) }) }
         Screen.BACKUP -> state?.let { s -> PassphraseScreen("Back up", "Your account is saved in a file locked with this passphrase. Without it nobody, including us, can open the file. Write it down somewhere safe.",
             confirm = true, action = "Create backup file", busy = busy, error = error,

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Keyline</string>
+    <string name="app_name" translatable="false">KeyLine</string>
     <string name="thousand_abbreviation">k</string>
     <!-- Connect via Link - MainActivity.kt -->
     <string name="connect_via_contact_link">Über den Kontaktadressen-Link verbinden?</string>
@@ -37,15 +37,15 @@
     <string name="description_via_one_time_link">über einen Einmal-Link</string>
     <string name="description_via_one_time_link_incognito">Inkognito über einen Einmal-Link</string>
     <!-- FormattedText, SimpleX links - ChatModel.kt -->
-    <string name="simplex_link_contact">Keyline-Kontaktadressen-Link</string>
-    <string name="simplex_link_invitation">Keyline-Einmal-Einladungslink</string>
-    <string name="simplex_link_group">Keyline-Gruppen-Link</string>
+    <string name="simplex_link_contact">KeyLine-Kontaktadressen-Link</string>
+    <string name="simplex_link_invitation">KeyLine-Einmal-Einladungslink</string>
+    <string name="simplex_link_group">KeyLine-Gruppen-Link</string>
     <string name="simplex_link_connection">über %1$s</string>
-    <string name="simplex_link_mode">Keyline-Links</string>
+    <string name="simplex_link_mode">KeyLine-Links</string>
     <string name="simplex_link_mode_description">Beschreibung</string>
     <string name="simplex_link_mode_full">Vollständiger Link</string>
     <string name="simplex_link_mode_browser">Über den Browser</string>
-    <string name="simplex_link_mode_browser_warning">Das Öffnen des Links über den Browser kann die Privatsphäre und Sicherheit der Verbindung reduzieren. Keyline-Links, denen nicht vertraut wird, werden rot markiert.</string>
+    <string name="simplex_link_mode_browser_warning">Das Öffnen des Links über den Browser kann die Privatsphäre und Sicherheit der Verbindung reduzieren. KeyLine-Links, denen nicht vertraut wird, werden rot markiert.</string>
     <!-- SimpleXAPI.kt -->
     <string name="error_setting_network_config">Fehler bei der Aktualisierung der Netzwerkkonfiguration.</string>
     <!-- API Error Responses - SimpleXAPI.kt -->
@@ -84,7 +84,7 @@
     <string name="icon_descr_instant_notifications">Sofortige Benachrichtigungen</string>
     <string name="service_notifications">Sofortige Benachrichtigungen!</string>
     <string name="service_notifications_disabled">Sofortige Benachrichtigungen sind deaktiviert!</string>
-    <string name="to_preserve_privacy_simplex_has_background_service_instead_of_push_notifications_it_uses_a_few_pc_battery"><![CDATA[Um Ihre Privatsphäre zu schützen, <b>läuft Keyline im Hintergrund ab</b>, anstatt Push-Benachrichtigungen zu nutzen.]]></string>
+    <string name="to_preserve_privacy_simplex_has_background_service_instead_of_push_notifications_it_uses_a_few_pc_battery"><![CDATA[Um Ihre Privatsphäre zu schützen, <b>läuft KeyLine im Hintergrund ab</b>, anstatt Push-Benachrichtigungen zu nutzen.]]></string>
     <string name="it_can_disabled_via_settings_notifications_still_shown"><![CDATA[<b>Diese können über die Einstellungen deaktiviert werden</b> – solange die App läuft, werden Benachrichtigungen weiterhin angezeigt.]]></string>
     <string name="turn_off_battery_optimization"><![CDATA[Um Benachrichtigungen sofort zu erhalten, <b>Erlauben Sie es</b> im nächsten Dialog.]]></string>
     <string name="turning_off_service_and_periodic">Die Akkuoptimierung ist aktiv, der Hintergrunddienst und die periodische Nachfrage nach neuen Nachrichten ist abgeschaltet. Sie können diese Funktion in den Einstellungen wieder aktivieren.</string>
@@ -96,12 +96,12 @@
     <string name="database_initialization_error_title">Die Datenbank kann nicht initialisiert werden</string>
     <string name="database_initialization_error_desc">Die Datenbank arbeitet nicht richtig. Für weitere Informationen antippen.</string>
     <!-- SimpleX Chat foreground Service -->
-    <string name="simplex_service_notification_title">Keyline-Chat-Hintergrunddienst</string>
+    <string name="simplex_service_notification_title">KeyLine-Chat-Hintergrunddienst</string>
     <string name="simplex_service_notification_text">Empfange Nachrichten …</string>
     <string name="hide_notification">Verberge</string>
     <!-- Notification channels -->
-    <string name="ntf_channel_messages">Keyline-Chat-Nachrichten</string>
-    <string name="ntf_channel_calls">Keyline-Chat-Anrufe</string>
+    <string name="ntf_channel_messages">KeyLine-Chat-Nachrichten</string>
+    <string name="ntf_channel_calls">KeyLine-Chat-Anrufe</string>
     <!-- Notifications -->
     <string name="settings_notifications_mode_title">Benachrichtigungsdienst</string>
     <string name="settings_notification_preview_mode_title">Vorschau anzeigen</string>
@@ -124,16 +124,16 @@
     <string name="notification_contact_connected">Verbunden</string>
     <!-- local authentication notice - SimpleXAPI.kt -->
     <!-- LocalAuthentication.kt -->
-    <string name="auth_simplex_lock_turned_on">Keyline-Sperre aktiviert</string>
+    <string name="auth_simplex_lock_turned_on">KeyLine-Sperre aktiviert</string>
     <string name="auth_you_will_be_required_to_authenticate_when_you_start_or_resume">Sie müssen sich authentifizieren, wenn Sie die im Hintergrund befindliche App nach 30 Sekunden starten oder fortsetzen.</string>
     <string name="auth_unlock">Entsperren</string>
     <string name="auth_log_in_using_credential">Melden Sie sich mit Ihren Zugangsdaten an</string>
-    <string name="auth_enable_simplex_lock">Keyline-Sperre aktivieren</string>
-    <string name="auth_disable_simplex_lock">Keyline-Sperre deaktivieren</string>
+    <string name="auth_enable_simplex_lock">KeyLine-Sperre aktivieren</string>
+    <string name="auth_disable_simplex_lock">KeyLine-Sperre deaktivieren</string>
     <string name="auth_confirm_credential">Bestätigen Sie Ihre Zugangsdaten</string>
     <string name="auth_unavailable">Authentifizierung nicht verfügbar</string>
-    <string name="auth_device_authentication_is_not_enabled_you_can_turn_on_in_settings_once_enabled">Geräteauthentifizierung ist nicht aktiviert. Sie können die Keyline-Sperre über die Einstellungen aktivieren, sobald Sie die Geräteauthentifizierung aktiviert haben.</string>
-    <string name="auth_device_authentication_is_disabled_turning_off">Geräteauthentifizierung ist deaktiviert. Keyline-Sperre wird ausgeschaltet.</string>
+    <string name="auth_device_authentication_is_not_enabled_you_can_turn_on_in_settings_once_enabled">Geräteauthentifizierung ist nicht aktiviert. Sie können die KeyLine-Sperre über die Einstellungen aktivieren, sobald Sie die Geräteauthentifizierung aktiviert haben.</string>
+    <string name="auth_device_authentication_is_disabled_turning_off">Geräteauthentifizierung ist deaktiviert. KeyLine-Sperre wird ausgeschaltet.</string>
     <string name="auth_stop_chat">Chat beenden</string>
     <string name="auth_open_chat_console">Chat-Konsole öffnen</string>
     <!-- Chat Alerts - ChatItemView.kt -->
@@ -246,12 +246,12 @@
     <string name="gallery_image_button">Bild</string>
     <string name="gallery_video_button">Video</string>
     <!-- help - ChatHelpView.kt -->
-    <string name="thank_you_for_installing_simplex">Danke, dass Sie Keyline installiert haben!</string>
+    <string name="thank_you_for_installing_simplex">Danke, dass Sie KeyLine installiert haben!</string>
     <string name="to_start_a_new_chat_help_header">Um einen neuen Chat zu starten</string>
     <string name="chat_help_tap_button">Schaltfläche tippen</string>
     <string name="above_then_preposition_continuation">Danach die gewünschte Aktion auswählen:</string>
     <string name="to_connect_via_link_title">Über Link verbinden</string>
-    <string name="if_you_received_simplex_invitation_link_you_can_open_in_browser">Wenn Sie einen Keyline-Chat-Einladungslink erhalten haben, können Sie ihn in Ihrem Browser öffnen:</string>
+    <string name="if_you_received_simplex_invitation_link_you_can_open_in_browser">Wenn Sie einen KeyLine-Chat-Einladungslink erhalten haben, können Sie ihn in Ihrem Browser öffnen:</string>
     <string name="desktop_scan_QR_code_from_app_via_scan_QR_code"><![CDATA[💻 Desktop: Angezeigten QR-Code aus der App scannen, über <b>QR-Code scannen</b>.]]></string>
     <string name="mobile_tap_open_in_mobile_app_then_tap_connect_in_app"><![CDATA[📱 Mobiltelefon: Tippen Sie in der App auf „<b>In mobiler App öffnen</b>“ und dann auf „<b>Verbinden</b>“.]]></string>
     <!-- Contact Request Alert Dialogue - ChatListNavLinkView.kt -->
@@ -294,9 +294,9 @@
     <string name="icon_descr_cancel_link_preview">Linkvorschau abbrechen</string>
     <string name="icon_descr_settings">Einstellungen</string>
     <string name="image_descr_qr_code">QR-Code</string>
-    <string name="icon_descr_address">Keyline-Adresse</string>
+    <string name="icon_descr_address">KeyLine-Adresse</string>
     <string name="icon_descr_help">Hilfe</string>
-    <string name="image_descr_simplex_logo">Keyline-Logo</string>
+    <string name="image_descr_simplex_logo">KeyLine-Logo</string>
     <string name="icon_descr_email">E-Mail</string>
     <string name="icon_descr_more_button">Mehr</string>
     <!-- Connection info - ContactConnectionInfoView.kt -->
@@ -317,15 +317,15 @@
     <string name="one_time_link">Einmal-Einladungslink</string>
     <!-- settings - SettingsView.kt -->
     <string name="your_settings">Einstellungen</string>
-    <string name="your_simplex_contact_address">Ihre Keyline-Adresse</string>
+    <string name="your_simplex_contact_address">Ihre KeyLine-Adresse</string>
     <string name="database_passphrase_and_export">Datenbank-Passwort und -Export</string>
-    <string name="about_simplex_chat">Über Keyline</string>
-    <string name="how_to_use_simplex_chat">Wie man Keyline nutzt</string>
+    <string name="about_simplex_chat">Über KeyLine</string>
+    <string name="how_to_use_simplex_chat">Wie man KeyLine nutzt</string>
     <string name="markdown_help">Markdown-Hilfe</string>
     <string name="markdown_in_messages">Markdown in Nachrichten</string>
     <string name="chat_with_the_founder">Senden Sie Fragen und Ideen</string>
     <string name="send_us_an_email">Senden Sie uns eine E-Mail</string>
-    <string name="chat_lock">Keyline-Sperre</string>
+    <string name="chat_lock">KeyLine-Sperre</string>
     <string name="chat_console">Chat-Konsole</string>
     <string name="smp_servers_preset_address">Voreingestellte Serveradresse</string>
     <string name="smp_servers_add">Server hinzufügen</string>
@@ -343,7 +343,7 @@
     <string name="smp_servers_invalid_address">Ungültige Serveradresse!</string>
     <string name="smp_servers_check_address">Überprüfen Sie die Serveradresse und versuchen Sie es nochmal.</string>
     <string name="smp_servers_delete_server">Server löschen</string>
-    <string name="install_simplex_chat_for_terminal">Installieren Sie Keyline als Terminalanwendung</string>
+    <string name="install_simplex_chat_for_terminal">Installieren Sie KeyLine als Terminalanwendung</string>
     <string name="star_on_github">Stern auf GitHub vergeben</string>
     <string name="contribute">Unterstützen Sie uns</string>
     <string name="rate_the_app">Bewerten Sie die App</string>
@@ -394,7 +394,7 @@
     <string name="profile_is_only_shared_with_your_contacts">Das Profil wird nur mit Ihren Kontakten geteilt.</string>
     <string name="display_name_cannot_contain_whitespace">Der angezeigte Name darf keine Leerzeichen enthalten.</string>
     <string name="display_name">Geben Sie Ihren Namen ein:</string>
-    <string name="about_simplex">Über Keyline</string>
+    <string name="about_simplex">Über KeyLine</string>
     <!-- markdown demo - MarkdownHelpView.kt -->
     <string name="how_to_use_markdown">Wie Sie Markdowns anwenden</string>
     <string name="you_can_use_markdown_to_format_messages__prompt">Sie können Markdowns verwenden, um Nachrichten zu formatieren:</string>
@@ -455,7 +455,7 @@
     <string name="relay_server_protects_ip">Relais-Server schützen Ihre IP-Adresse, können aber die Anrufdauer erfassen.</string>
     <string name="relay_server_if_necessary">Relais-Server werden nur genutzt, wenn sie benötigt werden. Ihre IP-Adresse kann von Anderen erfasst werden.</string>
     <!-- Call Lock Screen -->
-    <string name="open_simplex_chat_to_accept_call">Öffnen Sie Keyline, um den Anruf anzunehmen.</string>
+    <string name="open_simplex_chat_to_accept_call">Öffnen Sie KeyLine, um den Anruf anzunehmen.</string>
     <string name="allow_accepting_calls_from_lock_screen">Aktivieren Sie Anrufe vom Sperrbildschirm über die Einstellungen.</string>
     <string name="open_verb">Öffnen</string>
     <!-- Call overlay -->
@@ -499,7 +499,7 @@
     <string name="settings_section_title_you">Meine Daten</string>
     <string name="settings_section_title_settings">Einstellungen</string>
     <string name="settings_section_title_help">Hilfe</string>
-    <string name="settings_section_title_support">Unterstützung von Keyline</string>
+    <string name="settings_section_title_support">Unterstützung von SimpleX Chat</string>
     <string name="settings_section_title_device">Gerät</string>
     <string name="settings_section_title_chats">Chats</string>
     <string name="settings_developer_tools">Entwicklertools</string>
@@ -886,7 +886,7 @@
     <string name="new_in_version">Neu in %s</string>
     <string name="prohibit_sending_disappearing">Das Senden von verschwindenden Nachrichten nicht erlauben.</string>
     <string name="v4_2_security_assessment">Sicherheits-Gutachten</string>
-    <string name="v4_2_security_assessment_desc">Die Sicherheit von Keyline wurde von Trail of Bits überprüft.</string>
+    <string name="v4_2_security_assessment_desc">Die Sicherheit von SimpleX Chat wurde von Trail of Bits überprüft.</string>
     <string name="whats_new">Was ist neu</string>
     <string name="v4_2_group_links_desc">Administratoren können Links für den Beitritt zu Gruppen erstellen.</string>
     <string name="v4_2_auto_accept_contact_requests">Kontaktanfragen automatisch annehmen</string>
@@ -1078,8 +1078,8 @@
     <string name="la_auth_failed">Authentifizierung fehlgeschlagen</string>
     <string name="alert_title_msg_bad_id">Falsche Nachrichten-ID</string>
     <string name="network_socks_toggle_use_socks_proxy">SOCKS-Proxy nutzen</string>
-    <string name="la_lock_mode">Keyline-Sperrmodus</string>
-    <string name="lock_not_enabled">Keyline-Sperre ist nicht aktiviert!</string>
+    <string name="la_lock_mode">KeyLine-Sperrmodus</string>
+    <string name="lock_not_enabled">KeyLine-Sperre ist nicht aktiviert!</string>
     <string name="disable_onion_hosts_when_not_supported"><![CDATA[Setzen Sie <i>Verwende .onion-Hosts</i> auf \"Nein\", wenn der SOCKS-Proxy sie nicht unterstützt.]]></string>
     <string name="submit_passcode">Bestätigen</string>
     <string name="la_mode_system">System</string>
@@ -1087,7 +1087,7 @@
     <string name="alert_text_msg_bad_id">Die ID der nächsten Nachricht ist falsch (kleiner oder gleich der vorherigen). \nDies kann passieren, wenn es einen Fehler gegeben hat oder die Verbindung kompromittiert wurde.</string>
     <string name="alert_text_decryption_error_n_messages_failed_to_decrypt">%1$d Nachrichten konnten nicht entschlüsselt werden.</string>
     <string name="alert_text_msg_bad_hash">Der Hash der vorherigen Nachricht unterscheidet sich.</string>
-    <string name="you_can_turn_on_lock">Sie können die Keyline-Sperre über die Einstellungen aktivieren.</string>
+    <string name="you_can_turn_on_lock">Sie können die KeyLine-Sperre über die Einstellungen aktivieren.</string>
     <string name="network_socks_proxy_settings">SOCKS-Proxy-Einstellungen</string>
     <string name="la_lock_mode_system">System-Authentifizierung</string>
     <string name="smp_server_test_upload_file">Datei hochladen</string>
@@ -1125,26 +1125,26 @@
     <string name="error_setting_address">Fehler bei der Adresseinstellung</string>
     <string name="learn_more">Mehr erfahren</string>
     <string name="scan_qr_to_connect_to_contact">Um eine Verbindung herzustellen, kann Ihr Kontakt den QR-Code scannen oder den Link in der App verwenden.</string>
-    <string name="simplex_address">Keyline-Adresse</string>
+    <string name="simplex_address">KeyLine-Adresse</string>
     <string name="you_wont_lose_your_contacts_if_delete_address">Sie werden Ihre damit verbundenen Kontakte nicht verlieren, wenn Sie diese Adresse später löschen.</string>
     <string name="customize_theme_title">Design anpassen</string>
     <string name="theme_colors_section_title">Interface-Farben</string>
-    <string name="add_address_to_your_profile">Fügen Sie die Adresse Ihrem Profil hinzu, damit Ihre Keyline-Kontakte sie mit anderen Personen teilen können. Es wird eine Profilaktualisierung an Ihre Keyline-Kontakte gesendet.</string>
+    <string name="add_address_to_your_profile">Fügen Sie die Adresse Ihrem Profil hinzu, damit Ihre KeyLine-Kontakte sie mit anderen Personen teilen können. Es wird eine Profilaktualisierung an Ihre KeyLine-Kontakte gesendet.</string>
     <string name="all_your_contacts_will_remain_connected_update_sent">Alle Ihre Kontakte bleiben verbunden. Es wird eine Profilaktualisierung an Ihre Kontakte gesendet.</string>
-    <string name="create_simplex_address">Keyline-Adresse erstellen</string>
-    <string name="share_with_contacts">Mit Keyline-Kontakten teilen</string>
+    <string name="create_simplex_address">KeyLine-Adresse erstellen</string>
+    <string name="share_with_contacts">Mit KeyLine-Kontakten teilen</string>
     <string name="your_contacts_will_remain_connected">Ihre Kontakte bleiben weiterhin verbunden.</string>
     <string name="auto_accept_contact">Automatisch akzeptieren</string>
     <string name="enter_welcome_message_optional">Geben Sie eine Begrüßungsmeldung ein … (optional)</string>
     <string name="invite_friends">Freunde einladen</string>
-    <string name="email_invite_subject">Lassen Sie uns über Keyline schreiben</string>
-    <string name="profile_update_will_be_sent_to_contacts">Profil-Aktualisierung wird an Ihre Keyline-Kontakte gesendet.</string>
-    <string name="save_auto_accept_settings">Keyline-Adress-Einstellungen speichern</string>
+    <string name="email_invite_subject">Lassen Sie uns über KeyLine schreiben</string>
+    <string name="profile_update_will_be_sent_to_contacts">Profil-Aktualisierung wird an Ihre KeyLine-Kontakte gesendet.</string>
+    <string name="save_auto_accept_settings">KeyLine-Adress-Einstellungen speichern</string>
     <string name="save_settings_question">Einstellungen speichern?</string>
-    <string name="share_address_with_contacts_question">Die Adresse mit Keyline-Kontakten teilen?</string>
+    <string name="share_address_with_contacts_question">Die Adresse mit KeyLine-Kontakten teilen?</string>
     <string name="stop_sharing">Teilen beenden</string>
     <string name="stop_sharing_address">Das Teilen der Adresse beenden?</string>
-    <string name="email_invite_body">Hallo! \nVerbinden Sie sich per Keyline mit mir: %s</string>
+    <string name="email_invite_body">Hallo! \nVerbinden Sie sich per KeyLine mit mir: %s</string>
     <string name="enter_welcome_message">Geben Sie eine Begrüßungsmeldung ein …</string>
     <string name="group_welcome_preview">Vorschau</string>
     <string name="you_can_share_this_address_with_your_contacts">Sie können diese Adresse mit Ihren Kontakten teilen, um sie mit %s verbinden zu lassen.</string>
@@ -1155,8 +1155,8 @@
     <string name="color_received_message">Empfangene Nachricht</string>
     <string name="color_secondary">Zweite Farbe</string>
     <string name="color_sent_message">Gesendete Nachricht</string>
-    <string name="theme_simplex">Keyline</string>
-    <string name="learn_more_about_address">Über die Keyline-Adresse</string>
+    <string name="theme_simplex">KeyLine</string>
+    <string name="learn_more_about_address">Über die KeyLine-Adresse</string>
     <string name="one_time_link_short">Einmal-Link</string>
     <string name="color_primary_variant">Erste Akzentfarbe</string>
     <string name="continue_to_next_step">Weiter</string>
@@ -1349,7 +1349,7 @@
     <string name="disable_notifications_button">Benachrichtigungen deaktivieren</string>
     <string name="system_restricted_background_in_call_title">Keine Anrufe im Hintergrund</string>
     <string name="turn_off_system_restriction_button">App-Einstellungen öffnen</string>
-    <string name="system_restricted_background_desc">Keyline kann nicht im Hintergrund ablaufen. Sie erhalten Benachrichtigungen nur dann, solange die App läuft.</string>
+    <string name="system_restricted_background_desc">KeyLine kann nicht im Hintergrund ablaufen. Sie erhalten Benachrichtigungen nur dann, solange die App läuft.</string>
     <string name="system_restricted_background_in_call_desc">Die App kann nach einer Minute im Hintergrund geschlossen werden.</string>
     <string name="system_restricted_background_warn"><![CDATA[Wählen Sie bitte in den App-Einstellungen <b>App-Akkuverbrauch</b> / <b>Unbeschränkt</b> , um Benachrichtigungen zu aktivieren.]]></string>
     <string name="rcv_group_event_n_members_connected">%s, %s und %d weitere Mitglieder wurden mit Ihnen verbunden</string>
@@ -1411,7 +1411,7 @@
     <string name="connect_plan_connect_to_yourself">Mit Ihnen selbst verbinden?</string>
     <string name="contact_tap_to_connect">Zum Verbinden tippen</string>
     <string name="connect_plan_you_are_already_in_group_vName"><![CDATA[Sie sind bereits Mitglied in der Gruppe <b>%1$s</b>.]]></string>
-    <string name="connect_plan_this_is_your_own_simplex_address">Das ist Ihre eigene Keyline-Adresse!</string>
+    <string name="connect_plan_this_is_your_own_simplex_address">Das ist Ihre eigene KeyLine-Adresse!</string>
     <string name="correct_name_to">Richtiger Name für %s?</string>
     <string name="delete_messages__question">Sollen %d Nachrichten gelöscht werden?</string>
     <string name="connect_with_contact_name_question">Mit %1$s verbinden?</string>
@@ -1519,8 +1519,8 @@
     <string name="disable_sending_recent_history">Den Nachrichtenverlauf nicht an neue Mitglieder senden.</string>
     <string name="or_show_this_qr_code">Oder diesen QR-Code anzeigen</string>
     <string name="recent_history_is_sent_to_new_members">Bis zu 100 der letzten Nachrichten werden an neue Mitglieder gesendet.</string>
-    <string name="code_you_scanned_is_not_simplex_link_qr_code">Der von Ihnen gescannte Code ist kein Keyline-Link-QR-Code.</string>
-    <string name="the_text_you_pasted_is_not_a_link">Der von Ihnen eingefügte Text ist kein Keyline-Link.</string>
+    <string name="code_you_scanned_is_not_simplex_link_qr_code">Der von Ihnen gescannte Code ist kein KeyLine-Link-QR-Code.</string>
+    <string name="the_text_you_pasted_is_not_a_link">Der von Ihnen eingefügte Text ist kein KeyLine-Link.</string>
     <string name="enable_camera_access">Kamera-Zugriff aktivieren</string>
     <string name="you_can_view_invitation_link_again">Den Einladungslink können Sie in den Details der Verbindung nochmals sehen.</string>
     <string name="keep_unused_invitation_question">Nicht genutzte Einladung behalten?</string>
@@ -1537,7 +1537,7 @@
     <string name="tap_to_scan">Zum Scannen tippen</string>
     <string name="keep_invitation_link">Behalten</string>
     <string name="tap_to_paste_link">Tippen, um den Link einzufügen</string>
-    <string name="search_or_paste_simplex_link">Suchen oder Keyline-Link einfügen</string>
+    <string name="search_or_paste_simplex_link">Suchen oder KeyLine-Link einfügen</string>
     <string name="chat_is_stopped_you_should_transfer_database">Der Chat wurde gestoppt. Wenn diese Datenbank bereits auf einem anderen Gerät von Ihnen verwendet wurde, sollten Sie diese dorthin zurück übertragen, bevor Sie den Chat starten.</string>
     <string name="start_chat_question">Chat starten?</string>
     <string name="show_internal_errors">Interne Fehler anzeigen</string>
@@ -1711,17 +1711,17 @@
     <string name="network_type_network_wifi">WiFi</string>
     <string name="network_type_ethernet">Kabelgebundenes Netzwerk</string>
     <string name="files_and_media_not_allowed">Dateien und Medien sind nicht erlaubt</string>
-    <string name="simplex_links_not_allowed">Keyline-Links sind nicht erlaubt</string>
+    <string name="simplex_links_not_allowed">KeyLine-Links sind nicht erlaubt</string>
     <string name="voice_messages_not_allowed">Sprachnachrichten sind nicht erlaubt</string>
-    <string name="simplex_links">Keyline-Links</string>
-    <string name="group_members_can_send_simplex_links">Mitglieder können Keyline-Links versenden.</string>
+    <string name="simplex_links">KeyLine-Links</string>
+    <string name="group_members_can_send_simplex_links">Mitglieder können KeyLine-Links versenden.</string>
     <string name="feature_roles_admins">Administratoren</string>
     <string name="feature_roles_all_members">Alle Mitglieder</string>
     <string name="feature_enabled_for">Aktiviert für</string>
     <string name="feature_roles_owners">Eigentümer</string>
-    <string name="simplex_links_are_prohibited_in_group">Keyline-Links sind nicht erlaubt.</string>
-    <string name="prohibit_sending_simplex_links">Das Senden von Keyline-Links nicht erlauben.</string>
-    <string name="allow_to_send_simplex_links">Das Senden von Keyline-Links erlauben.</string>
+    <string name="simplex_links_are_prohibited_in_group">KeyLine-Links sind nicht erlaubt.</string>
+    <string name="prohibit_sending_simplex_links">Das Senden von KeyLine-Links nicht erlauben.</string>
+    <string name="allow_to_send_simplex_links">Das Senden von KeyLine-Links erlauben.</string>
     <string name="audio_device_speaker">Lautsprecher</string>
     <string name="audio_device_earpiece">Kopfhörer</string>
     <string name="forward_chat_item">Weiterleiten</string>
@@ -2031,7 +2031,7 @@
     <string name="chat_database_exported_save">Sie können das exportierte Archiv speichern.</string>
     <string name="reset_all_hints">Alle Hinweise zurücksetzen</string>
     <string name="new_message">Neue Nachricht</string>
-    <string name="error_parsing_uri_desc">Bitte überprüfen Sie, ob der Keyline-Link korrekt ist.</string>
+    <string name="error_parsing_uri_desc">Bitte überprüfen Sie, ob der KeyLine-Link korrekt ist.</string>
     <string name="error_parsing_uri_title">Ungültiger Link</string>
     <string name="settings_section_title_chat_database">Chat-Datenbank</string>
     <string name="switching_profile_error_title">Fehler beim Wechseln des Profils</string>
@@ -2083,7 +2083,7 @@
     <string name="v6_1_customizable_message_descr">Anpassbares Format des Nachrichtenfelds</string>
     <string name="v6_1_delete_many_messages_descr">Bis zu 200 Nachrichten löschen oder moderieren</string>
     <string name="v6_1_forward_many_messages_descr">Bis zu 20 Nachrichten auf einmal weiterleiten</string>
-    <string name="v6_1_better_security_descr">Die Keyline-Protokolle wurden von Trail of Bits überprüft.</string>
+    <string name="v6_1_better_security_descr">Die SimpleX-Protokolle wurden von Trail of Bits überprüft.</string>
     <string name="v6_1_better_calls_descr">Während des Anrufs zwischen Audio und Video wechseln</string>
     <string name="v6_1_switch_chat_profile_descr">Das Chat-Profil für Einmal-Einladungen wechseln</string>
     <string name="network_session_mode_session_description">Bei jedem Neustart der App, werden neue SOCKS-Anmeldeinformationen genutzt</string>
@@ -2099,16 +2099,16 @@
     <string name="no_media_servers_configured_for_private_routing">Keine Server für das Herunterladen von Dateien.</string>
     <string name="no_media_servers_configured_for_sending">Keine Server für das Versenden von Dateien.</string>
     <string name="connection_error_quota">Nicht ausgelieferte Nachrichten</string>
-    <string name="share_simplex_address_on_social_media">Die Keyline-Adresse auf sozialen Medien teilen.</string>
+    <string name="share_simplex_address_on_social_media">Die KeyLine-Adresse auf sozialen Medien teilen.</string>
     <string name="connection_security">Verbindungs-Sicherheit</string>
     <string name="share_1_time_link_with_a_friend">Den Einmal-Einladungslink mit einem Freund teilen</string>
-    <string name="simplex_address_and_1_time_links_are_safe_to_share">Die Keyline-Adresse und Einmal-Links können sicher über beliebige Messenger geteilt werden.</string>
+    <string name="simplex_address_and_1_time_links_are_safe_to_share">Die KeyLine-Adresse und Einmal-Links können sicher über beliebige Messenger geteilt werden.</string>
     <string name="you_can_set_connection_name_to_remember">Sie können einen Verbindungsnamen festlegen, um sich zu merken, mit wem der Link geteilt wurde.</string>
     <string name="address_settings">Adress-Einstellungen</string>
     <string name="create_1_time_link">Einmal-Link erstellen</string>
     <string name="for_social_media">Für soziale Medien</string>
     <string name="or_to_share_privately">Oder zum privaten Teilen</string>
-    <string name="simplex_address_or_1_time_link">Keyline-Adresse oder Einmal-Link?</string>
+    <string name="simplex_address_or_1_time_link">KeyLine-Adresse oder Einmal-Link?</string>
     <string name="onboarding_choose_server_operators">Server-Betreiber</string>
     <string name="onboarding_network_operators">Netzwerk-Betreiber</string>
     <string name="onboarding_network_operators_app_will_use_different_operators">Die App verwendet für jede Unterhaltung Server von unterschiedlichen Betreibern, um Ihre Privatsphäre zu schützen.</string>
@@ -2345,7 +2345,7 @@
     <string name="unsupported_connection_link">Verbindungs-Link wird nicht unterstützt</string>
     <string name="short_link_button_text">Verkürzter Link</string>
     <string name="full_link_button_text">Vollständiger Link</string>
-    <string name="simplex_link_channel">Keyline-Kanallink</string>
+    <string name="simplex_link_channel">KeyLine-Kanallink</string>
     <string name="link_requires_newer_app_version_please_upgrade">Für diesen Link wird eine neuere App-Version benötigt. Bitte aktualisieren Sie die App oder bitten Sie Ihren Kontakt einen kompatiblen Link zu senden.</string>
     <string name="network_smp_web_port_all">Alle Server</string>
     <string name="network_smp_web_port_off">Aus</string>
@@ -2466,7 +2466,7 @@
     <string name="v6_4_1_keep_chats_clean">Ihre Chats übersichtlich halten</string>
     <string name="v6_4_1_welcome_contacts_descr">Sie können eine Profil-Biografie und eine Begrüßungsmeldung eingeben.</string>
     <string name="v6_4_1_short_address_share">Ihre Adresse teilen</string>
-    <string name="v6_4_1_short_address">Verkürzte Keyline-Adresse</string>
+    <string name="v6_4_1_short_address">Verkürzte KeyLine-Adresse</string>
     <string name="time_to_disappear_is_set_only_for_new_contacts">Die Zeit bis zum Verschwinden wird nur für neue Kontakte eingestellt.</string>
     <string name="v6_4_1_short_address_update">Ihre Adresse aktualisieren</string>
     <string name="connect_use_incognito_profile">Inkognito-Profil nutzen</string>
@@ -2493,7 +2493,7 @@
     <string name="sanitize_links_toggle">Link-Tracking entfernen</string>
     <string name="chat_banner_connect_to_use_bot">Verbinden tippen, um den Bot zu nutzen.</string>
     <string name="cant_send_commands_alert_text">Um Befehle senden zu können, müssen Sie verbunden sein.</string>
-    <string name="simplex_link_relay">Keyline Relais-Adresse</string>
+    <string name="simplex_link_relay">KeyLine Relais-Adresse</string>
     <string name="error_marking_member_support_chat_read">Fehler beim Markieren als gelesen</string>
     <string name="proxy_destination_error_unknown_ca">Fingerabdruck in der Zielserveradresse stimmt nicht mit dem Zertifikat überein: %1$s.</string>
     <string name="smp_proxy_error_unknown_ca">Fingerabdruck in der Weiterleitungsserveradresse stimmt nicht mit dem Zertifikat überein: %1$s.</string>
@@ -2695,9 +2695,9 @@
     <string name="v6_5_reliability">Zuverlässigkeit: Mehrere Relais pro Kanal.</string>
     <string name="v6_5_safe_web_links">Sichere Web-Links</string>
     <string name="v6_5_security">Sicherheit: Nur die Eigentümer des Kanals besitzen die Schlüssel.</string>
-    <string name="onboarding_send_1_time_link">Den Link über einen beliebigen Messenger versenden – es ist sicher. Bitte in Keyline einfügen.</string>
+    <string name="onboarding_send_1_time_link">Den Link über einen beliebigen Messenger versenden – es ist sicher. Bitte in KeyLine einfügen.</string>
     <string name="talk_to_someone">Mit Jemandem sprechen</string>
-    <string name="v6_5_non_profit_governance_descr">Für ein dauerhaftes Keyline-Netzwerk.</string>
+    <string name="v6_5_non_profit_governance_descr">Für ein dauerhaftes SimpleX-Netzwerk.</string>
     <string name="onboarding_post_address">Diese Adresse in Ihrem Social‑Media‑Profil, auf Ihrer Webseite oder in Ihrer E‑Mail‑Signatur verwenden.</string>
     <string name="v6_5_invite_friends_descr">Wir haben das Verbinden für neue Nutzer vereinfacht.</string>
     <string name="your_public_address">Ihre öffentliche Adresse</string>
@@ -2723,7 +2723,7 @@
     <string name="group_members_can_add_message_reactions_channel">Abonnenten können eine Reaktion auf Nachrichten geben.</string>
     <string name="group_members_can_send_voice_channel">Abonnenten können Sprachnachrichten versenden.</string>
     <string name="group_members_can_send_files_channel">Abonnenten können Dateien und Medien versenden.</string>
-    <string name="group_members_can_send_simplex_links_channel">Abonnenten können Keyline-Links versenden.</string>
+    <string name="group_members_can_send_simplex_links_channel">Abonnenten können KeyLine-Links versenden.</string>
     <string name="group_members_can_send_reports_channel">Abonnenten können Nachrichten an Moderatoren melden.</string>
     <string name="recent_history_is_sent_to_new_members_channel">Bis zu 100 der letzten Nachrichten werden an neue Abonnenten gesendet.</string>
     <string name="recent_history_is_not_sent_to_new_members_channel">Der Nachrichtenverlauf wird nicht an neue Abonnenten gesendet.</string>
@@ -2779,10 +2779,10 @@
     <string name="close_behavior_dialog_minimize">In den Infobereich minimieren</string>
     <string name="close_behavior_dialog_title">In den Infobereich minimieren?</string>
     <string name="appearance_minimize_to_tray">In den Infobereich minimieren</string>
-    <string name="tray_quit">Keyline beenden</string>
-    <string name="tray_show">Keyline anzeigen</string>
-    <string name="tray_tooltip">Keyline</string>
-    <string name="tray_tooltip_unread">Keyline — %d ungelesen</string>
+    <string name="tray_quit">KeyLine beenden</string>
+    <string name="tray_show">KeyLine anzeigen</string>
+    <string name="tray_tooltip">KeyLine</string>
+    <string name="tray_tooltip_unread">KeyLine — %d ungelesen</string>
     <string name="error_deleting_message">Fehler beim Löschen der Nachricht</string>
     <string name="from_history">Aus dem Nachrichtenverlauf</string>
     <string name="another_instance_title">App ist bereits gestartet</string>
@@ -2793,7 +2793,7 @@
     <string name="channel_owner_count_singular">%1$d Eigentümer</string>
     <string name="channel_owner_count_plural">%1$d Eigentümer</string>
     <string name="channel_owners_contributors_count">%1$d Eigentümer und Mitwirkende</string>
-    <string name="badge_supported_simplex">%1$s hat Keyline unterstützt. Der Badge ist am %2$s abgelaufen.</string>
+    <string name="badge_supported_simplex">%1$s hat SimpleX Chat unterstützt. Der Badge ist am %2$s abgelaufen.</string>
     <string name="relay_status_acknowledged_roster">Bestätigter Relaisbestand</string>
     <string name="webpage_code_footer">Fügen Sie diesen Code in Ihre Webseite ein. Er zeigt die Vorschau Ihres Kanals / Ihrer Gruppe an.</string>
     <string name="advanced_options">Erweiterte Optionen</string>
@@ -2815,8 +2815,8 @@
     <string name="webpage_url_footer">Dies wird Abonnenten angezeigt und zum Laden der Vorschau genutzt.</string>
     <string name="more_privacy">Weitere Privatsphäre</string>
     <string name="embed_only_your_page">Nur Ihre oben genannte Seite kann die Vorschau anzeigen.</string>
-    <string name="badge_invested">%s hat sich am Keyline-Crowdfunding beteiligt.</string>
-    <string name="badge_supports_simplex">%s unterstützt Keyline.</string>
+    <string name="badge_invested">%s hat sich am SimpleX Chat-Crowdfunding beteiligt.</string>
+    <string name="badge_supports_simplex">%s unterstützt SimpleX Chat.</string>
     <string name="group_member_role_observer_channel">Abonnent</string>
     <string name="settings_section_title_support_project">Unterstützen Sie das Projekt</string>
     <string name="badge_unknown_key_desc">Der Badge ist mit einem Schlüssel signiert, den diese App‑Version nicht erkennt. Aktualisieren Sie die App, um diesen Badge zu verifizieren.</string>
@@ -2865,7 +2865,7 @@
     <string name="v7_0_channels_wider_messages">Einfacher zu lesen.</string>
     <string name="v7_0_channels_relays">Ihre Relais verwalten.</string>
     <string name="v7_0_simplex_names_descr">Öffentliche Namen für Ihren Kanal oder Ihr Unternehmen.</string>
-    <string name="v7_0_simplex_names">Öffentliche Keyline-Namen (BETA)</string>
+    <string name="v7_0_simplex_names">Öffentliche KeyLine-Namen (BETA)</string>
     <string name="info_row_file_servers">Datei-Server</string>
     <string name="share_text_file_servers">Datei-Server: %s</string>
     <string name="group_invitations">Gruppeneinladungen</string>
@@ -2923,8 +2923,8 @@
     <string name="badges_level_supporter">Unterstützer</string>
     <string name="v7_1_supporter_badge_title">Unterstützer-Badges</string>
     <string name="supporter_perks">Vorteile für Unterstützer</string>
-    <string name="badges_support_simplex_title">Keyline unterstützen</string>
-    <string name="badges_banner_title">Keyline unterstützen</string>
+    <string name="badges_support_simplex_title">SimpleX unterstützen</string>
+    <string name="badges_banner_title">SimpleX unterstützen</string>
     <string name="badges_error_bad_service_response">Der Badge-Dienst hat eine unerwartete Antwort zurückgegeben: %1$s</string>
     <string name="badges_error_unknown">Der Code konnte nicht eingelöst werden.</string>
     <string name="badges_error_badge_ended">Der Code wurde akzeptiert, aber der zugehörige Badge ist bereits abgelaufen.</string>
@@ -2938,7 +2938,7 @@
     <string name="badges_error_code_invalid">Dieser Code wurde nicht erkannt.</string>
     <string name="badges_error_already_active">Dieses Profil hat bereits einen Badge.</string>
     <string name="badges_error_rate_limited">Zu viele Versuche. Bitte versuchen Sie es später erneut.</string>
-    <string name="badges_banner_dismiss_message">Sie können Keyline später in den Einstellungen unterstützen.</string>
+    <string name="badges_banner_dismiss_message">Sie können SimpleX später in den Einstellungen unterstützen.</string>
     <string name="badges_your_badge">Ihr Badge</string>
     <string name="badges_how_it_works_p2">Um einem Kontakt oder Server nachzuweisen, dass Sie einen Badge besitzen, erzeugt die App einen neuen Nachweis, der nur den Badge-Typ und das auf eine Woche gerundete Ablaufdatum offenlegt.</string>
     <string name="badges_support_ended_on">Ihr Badge ist am %1$s abgelaufen.</string>
@@ -3013,7 +3013,7 @@
     <string name="badges_level_legend_file_storage">Für 21 Tage gespeichert</string>
     <string name="badges_level_supporter_file_storage">Für 7 Tage gespeichert</string>
     <string name="badges_level_supporter_summary">Unterstützer: Dateien bis 2 GB sind 7 Tage lang verfügbar.</string>
-    <string name="badges_larger_files_longer">Unterstützen Sie Keyline, um größere Dateien zu senden, die länger verfügbar bleiben.</string>
+    <string name="badges_larger_files_longer">Unterstützen Sie SimpleX, um größere Dateien zu senden, die länger verfügbar bleiben.</string>
     <string name="emoji_category_symbols">Symbole</string>
     <string name="keystore_key_storage_tee">TEE</string>
     <string name="chat_layout_terminal">Terminal</string>
@@ -3100,11 +3100,11 @@
     <string name="badges_investor_offer_supporter">Not available.</string>
     <string name="badges_investor_offer_legend">Not available.</string>
     <string name="badges_investor_offer_learn_more">Mehr erfahren auf Wefunder</string>
-    <string name="v7_1_invest">Werden Sie Miteigentümer von Keyline! 🚀</string>
+    <string name="v7_1_invest">Werden Sie Miteigentümer von SimpleX Chat! 🚀</string>
     <string name="v7_1_supporter_badge_descr">Größere Dateien, die länger verfügbar bleiben.</string>
-    <string name="v7_1_supporter_badge_get">Unterstützen Sie Keyline und erhalten Sie einen Badge.</string>
+    <string name="v7_1_supporter_badge_get">Unterstützen Sie SimpleX und erhalten Sie einen Badge.</string>
     <string name="v7_1_supporter_badge_have">Sie haben bereits einen Badge!</string>
-    <string name="v7_1_simplex_names">Öffentliche Keyline-Namen</string>
+    <string name="v7_1_simplex_names">Öffentliche KeyLine-Namen</string>
     <string name="v7_1_simplex_names_descr">Der Verkauf startet am 12. Dezember.</string>
     <string name="v7_1_channels">Sicherere Kanäle</string>
     <string name="v7_1_channels_descr">Moderatoren hinzufügen und jede Nachricht signieren.</string>

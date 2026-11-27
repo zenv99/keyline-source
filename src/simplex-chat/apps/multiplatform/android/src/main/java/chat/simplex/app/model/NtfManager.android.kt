@@ -166,6 +166,10 @@ object NtfManager {
     }
   }
 
+  /** Keyline 2.0: Android 14+ grants full-screen intents only to calling/alarm apps or by the user (true below 14). */
+  private fun keylineFullScreenAllowed(): Boolean =
+    android.os.Build.VERSION.SDK_INT < 34 || runCatching { manager.canUseFullScreenIntent() }.getOrDefault(true)
+
   fun notifyCallInvitation(invitation: RcvCallInvitation): Boolean {
     val keyguardManager = getKeyguardManager(context)
     Log.d(
@@ -173,7 +177,7 @@ object NtfManager {
       "notifyCallInvitation pre-requests: " +
           "keyguard locked ${keyguardManager.isKeyguardLocked}, " +
           "callOnLockScreen ${appPreferences.callOnLockScreen.get()}, " +
-          "onForeground ${isAppOnForeground}"
+          "onForeground ${isAppOnForeground}, fullScreenAllowed ${keylineFullScreenAllowed()}"
     )
     if (isAppOnForeground) return false
     val contactId = invitation.contact.id
@@ -187,6 +191,14 @@ object NtfManager {
         val fullScreenPendingIntent = PendingIntent.getActivity(context, 0, fullScreenIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         NotificationCompat.Builder(context, CallChannel)
           .setFullScreenIntent(fullScreenPendingIntent, true)
+          .also { b ->
+            // Keyline 2.0: Android 14+ without the full-screen permission shows this as a heads-up instead of opening CallActivity.
+            // Upstream's locked-screen notification had no tap target and no buttons then, so the call could not be answered from it.
+            if (!keylineFullScreenAllowed()) b
+              .setContentIntent(fullScreenPendingIntent)
+              .addAction(R.drawable.ntf_icon, generalGetString(MR.strings.accept), chatPendingIntent(AcceptCallAction, invitation.user.userId, contactId))
+              .addAction(R.drawable.ntf_icon, generalGetString(MR.strings.reject), chatPendingIntent(RejectCallAction, invitation.user.userId, contactId, true))
+          }
       } else {
         val soundUri = Uri.parse(ContentResolver.SCHEME_ANDROID_RESOURCE + "://" + context.packageName + "/raw/ring_once")
         val fullScreenPendingIntent = PendingIntent.getActivity(context, 0, Intent(), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)

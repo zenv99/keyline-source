@@ -24,6 +24,9 @@ import java.io.File
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class EsimInstallGuideTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
+    // Keyline 2.0: Get a number is hidden in the app (KeylineFeatures.GET_A_NUMBER off); these tests still cover the hidden code.
+    @org.junit.Before fun showHiddenGetANumber() { pc.android.KeylineFeatures.getANumberForTests = true }
+    @org.junit.After fun hideGetANumberAgain() { pc.android.KeylineFeatures.getANumberForTests = false }
     private fun store() = NumberOrderStore(File(ApplicationProvider.getApplicationContext<android.content.Context>().noBackupFilesDir, "orders-" + System.nanoTime() + ".txt"))
 
     @Test fun defaults_and_help_urls() {

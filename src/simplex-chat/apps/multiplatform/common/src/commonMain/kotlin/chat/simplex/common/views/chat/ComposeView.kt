@@ -328,7 +328,8 @@ private fun isWebmUri(uri: URI): Boolean = getFileName(uri)?.lowercase()?.endsWi
 fun showLargeFileAlert(fileSize: Long, incognito: Boolean, senderProfile: LocalProfile?) {
   val title = generalGetString(MR.strings.large_file)
   val text = largeFileMessage(fileSize, incognito, expiredBadgeReason(fileSize, senderProfile))
-  if (!incognito && fileSize <= MAX_FILE_SIZE_XFTP_LEGEND && noShownBadge()) {
+  // Keyline 1.0.5: no upsell to the upstream project's paid supporter badge (it was labelled "Support Keyline").
+  if (!chat.simplex.common.PcBranding.KEYLINE && !incognito && fileSize <= MAX_FILE_SIZE_XFTP_LEGEND && noShownBadge()) {
     AlertManager.shared.showAlertDialog(
       title = title,
       text = text,

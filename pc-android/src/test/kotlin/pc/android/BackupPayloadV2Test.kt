@@ -6,7 +6,7 @@ import org.junit.Assert.*
 
 
 
-/** 1.3.7: the backup payload carries the @username (v2) and still reads v1 files from earlier versions. */
+/** 1.3.7 backups (payload v2) may carry an @username; it still decodes so old backups restore. 1.1.0 ignores it (usernames removed 27 Nov 2026). */
 class BackupPayloadV2Test {
     @Test fun v2_roundtrip_and_v1_compat() {
         val seed = ByteArray(32) { it.toByte() }; val nostr = ByteArray(32) { (it + 1).toByte() }

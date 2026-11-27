@@ -57,7 +57,7 @@ class CallManager(val chatModel: ChatModel) {
       )
       showCallView.value = true
       val startWebRtc: () -> Unit = {
-        val useRelay = controller.appPrefs.webrtcPolicyRelay.get()
+        val useRelay = controller.appPrefs.webrtcPolicyRelay.get() || PcCallHooks.forceRelay?.invoke() == true // Keyline 1.1.0
         val iceServers = getIceServers()
         callCommand.add(WCallCommand.Start(
           media = invitation.callType.media,

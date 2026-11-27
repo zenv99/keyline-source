@@ -10,6 +10,9 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// Keyline release version name; also used for the release APK file names (keyline-<version>-<abi>.apk).
+val keylineVersionName = "2.0"
+
 android {
     compileSdk = 36
 
@@ -52,8 +55,8 @@ android {
         }
     }
 
-    // Keyline production release signing. The JKS lives only in a local gitignored keys directory (not published; see BUILDING.md)
-    // (gitignored). Without the properties file the pcTest variant is simply unsigned.
+    // Keyline production release signing. The JKS lives only in keys-local/ at the repository root
+    // (gitignored, not published). Without the properties file the pcTest variant is simply unsigned.
     val pcKeyProps = Properties().apply {
         val release = rootProject.file("../../../../keys-local/release-keystore.properties")
         val legacy = rootProject.file("../../../../keys-local/pc-test.properties")
@@ -73,7 +76,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro", "pc-test-rules.pro")
-            manifestPlaceholders["app_name"] = "Keyline"
+            manifestPlaceholders["app_name"] = "KeyLine"
             manifestPlaceholders["provider_authorities"] = "tech.keyline.app.provider"
             manifestPlaceholders["extract_native_libs"] = true
             ndk { debugSymbolLevel = "NONE" }
@@ -156,14 +159,20 @@ android {
         "zh-rCN"
     )
     ndkVersion = "23.1.7779620"
+    // TESTONLY: -PkeylineAbi=x86_64 builds an emulator APK. Default remains arm64/armeabi-v7a phone ABIs.
+    val testAbi = (project.findProperty("keylineAbi") as String?)
     if (isBundle) {
-        defaultConfig.ndk.abiFilters("arm64-v8a", "armeabi-v7a")
+        if (testAbi != null) defaultConfig.ndk.abiFilters(testAbi)
+        else defaultConfig.ndk.abiFilters("arm64-v8a", "armeabi-v7a")
     } else {
         splits {
             abi {
                 isEnable = true
                 reset()
-                if (isRelease) {
+                if (testAbi != null) {
+                    include(testAbi)
+                    isUniversalApk = false
+                } else if (isRelease) {
                     include("arm64-v8a", "armeabi-v7a")
                 } else {
                     include("arm64-v8a", "armeabi-v7a")
@@ -180,9 +189,11 @@ androidComponents {
         v.applicationId.set("tech.keyline.app")
         v.packaging.jniLibs.useLegacyPackaging.set(true)
     }
-    // Keyline 1.0.4-test: versionName "1.0.4", versionCode 413 (1.0.3-test was 412, 1.0.2 was 411, 1.0.1-test was 410, 1.0 was 409, 1.3.8 was 408, 1.3.7 was 407, 1.3.6 was 406, 1.3.5 was 405, 1.3.4 was 404, 1.3.3 was 403, 1.3.2 was 402, 1.3.1 was 401, 1.3 was 400) (the earlier 1.0-1.2 public APKs shipped as 399);
+    // Keyline 2.0 was developed as 1.1.0 (usernames removed, one-time invites, no upstream preset chat); versionName "2.0", versionCode 421 (420 may already be installed from a test build, so 2.0 must be above it; 419 was the vc419 2.0 candidates; 418 was the last "1.1.0" build: Get connected paid links ON + Legal review per-link labels; 417 added the Faster-call/Tor fix for video + swipe2; 416 was the first 1.1.0 build with PC-58/75/78/80/62/82 + Legal review was 416; the first 1.1.0 merge build was 415; 1.0.5-test was 414, 1.0.4-test was 413, 1.0.3-test was 412, 1.0.2 was 411, 1.0.1-test was 410, 1.0 was 409, 1.3.8 was 408, 1.3.7 was 407, 1.3.6 was 406, 1.3.5 was 405, 1.3.4 was 404, 1.3.3 was 403, 1.3.2 was 402, 1.3.1 was 401, 1.3 was 400) (the earlier 1.0-1.2 public APKs shipped as 399);
     // the SimpleX core version is shown in-app as "core x.y.z"
-    onVariants(selector().all()) { v -> v.outputs.forEach { it.versionName.set("1.0.4"); it.versionCode.set(413) } }
+    // Keyline 2.0 (27 Nov 2026: the next public release is versionName "2.0"): versionCode 421, so it updates over any
+    // 420 test build already installed (and stays distinguishable from the 418 "1.1.0" test APKs).
+    onVariants(selector().all()) { v -> v.outputs.forEach { it.versionName.set(keylineVersionName); it.versionCode.set(421) } }
 }
 
 // The graph is checked rather than the requested task, because every aggregate task
@@ -355,7 +366,24 @@ val keylineBrandImageApkGuard by tasks.registering(Exec::class) {
     }
 }
 tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(keylineBrandSourceGuard, keylineBrandImageSourceGuard) }
+// Keyline 2.0: release file names keyline-2.0-arm64-v8a.apk / keyline-2.0-armeabi-v7a.apk, copied into outputs/apk/keyline
+// only after both brand guards pass (the guards keep scanning outputs/apk/foss/pcTest, so nothing is scanned twice).
+val keylineReleaseApks by tasks.registering(Copy::class) {
+    dependsOn(keylineBrandApkGuard, keylineBrandImageApkGuard)
+    from(layout.buildDirectory.dir("outputs/apk/foss/pcTest")) { include("android-foss-*-pcTest.apk") }
+    into(layout.buildDirectory.dir("outputs/apk/keyline"))
+    rename("android-foss-(.+)-pcTest\\.apk", "keyline-$keylineVersionName-\$1.apk")
+}
 tasks.matching { it.name == "assembleFossPcTest" }.configureEach {
     dependsOn("testFossPcTestUnitTest")
-    finalizedBy(keylineBrandApkGuard, keylineBrandImageApkGuard)
+    finalizedBy(keylineBrandApkGuard, keylineBrandImageApkGuard, keylineReleaseApks)
+}
+
+// F-Droid reproducible-builds workaround: assets/dexopt/baseline.prof and
+// baseline.profm are often non-deterministic across otherwise identical builds.
+// https://f-droid.org/en/docs/Reproducible_Builds/#bug-baselineprof-not-deterministic
+tasks.whenTaskAdded {
+    if (name.contains("ArtProfile")) {
+        enabled = false
+    }
 }

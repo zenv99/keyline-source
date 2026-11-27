@@ -201,7 +201,8 @@ private fun ModalData.NewChatSheetLayout(
     ),
     Triple(
       painterResource(MR.images.ic_bigtop_updates),
-      stringResource(MR.strings.create_channel_button),
+      // KeyLine 2.0 (review option 3 #6): the sheet item names the group type and its label
+      if (chat.simplex.common.PcBranding.KEYLINE) stringResource(MR.strings.keyline_new_public_group_sheet) else stringResource(MR.strings.create_channel_button),
       createChannel,
     )
   )

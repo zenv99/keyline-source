@@ -15,12 +15,16 @@ sealed class AttachmentOption {
 }
 
 @Composable
-fun ChooseAttachmentView(attachmentOption: MutableState<AttachmentOption?>, hide: () -> Unit) {
+fun ChooseAttachmentView(
+  attachmentOption: MutableState<AttachmentOption?>,
+  hide: () -> Unit,
+  /** When false, the row is wrap-content only. Keyline reserves IME/nav/compose-bar space once, below the card. */
+  applySystemInsets: Boolean = true,
+) {
   Box(
     modifier = Modifier
       .fillMaxWidth()
-      .navigationBarsPadding()
-      .imePadding()
+      .then(if (applySystemInsets) Modifier.navigationBarsPadding().imePadding() else Modifier)
       .wrapContentHeight()
       .onFocusChanged { focusState ->
         if (!focusState.hasFocus) hide()

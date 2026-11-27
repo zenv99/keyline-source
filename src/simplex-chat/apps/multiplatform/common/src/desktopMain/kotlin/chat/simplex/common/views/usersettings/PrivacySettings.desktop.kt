@@ -13,5 +13,6 @@ actual fun PrivacyDeviceSection(
 ) {
   SectionView(stringResource(MR.strings.settings_section_title_device)) {
     ChatLockItem(showSettingsModal, setPerformLA)
+    PanicWipePinItem(showSettingsModal, setPerformLA)
   }
 }

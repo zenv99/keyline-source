@@ -197,7 +197,7 @@ fun nameBadgeInline(badge: LocalBadge, fontSize: TextUnit, onBadgeClick: (() -> 
 
 @Composable
 private fun BadgeGlyph(badge: LocalBadge, modifier: Modifier, onBadgeClick: (() -> Unit)? = null) {
-  val mod = modifier.let { if (onBadgeClick != null) it.clickable(onClick = onBadgeClick) else it }
+  val mod = modifier.let { if (onBadgeClick != null && !chat.simplex.common.PcBranding.KEYLINE) it.clickable(onClick = onBadgeClick) else it }
   if (badge.status == BadgeStatus.Failed || badge.status == BadgeStatus.UnknownKey) {
     Icon(painterResource(MR.images.ic_warning_filled), contentDescription = null, tint = WarningOrange, modifier = mod)
   } else {
@@ -220,8 +220,18 @@ fun badgeTypeName(t: BadgeType): String = when (t) {
 }
 
 fun showBadgeInfoAlert(name: String, badge: LocalBadge, uriHandler: UriHandler) {
+  // KeyLine 2.0 (Legal): no upstream badge info, "Support SimpleX" or crowdfunding link from a badge tap.
+  if (chat.simplex.common.PcBranding.KEYLINE) return
   // a verified badge's type is signed and can't be faked, so the real (possibly unknown) type name is the title
   val title = badgeTypeName(badge.badge.badgeType)
+  // Keyline 1.0.5: badges are issued by the upstream project, not by Keyline. Say so plainly (Legal to confirm the copy),
+  // with no link to buy a badge and no redirect (earlier builds said "%s supports Keyline." / "invested in Keyline crowdfunding").
+  if (chat.simplex.common.PcBranding.KEYLINE && badge.status != BadgeStatus.Failed && badge.status != BadgeStatus.UnknownKey) {
+    val text = if (badge.badge.badgeType is BadgeType.Investor) "$name has an investor badge from the upstream open-source project's crowdfunding. KeyLine does not sell or issue badges."
+      else "$name has a supporter badge from the upstream open-source project. KeyLine does not sell or issue badges."
+    AlertManager.shared.showAlertMsg(title = title, text = text)
+    return
+  }
   when {
     badge.status == BadgeStatus.Failed ->
       AlertManager.shared.showAlertMsg(

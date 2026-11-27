@@ -14,7 +14,9 @@ object WebRtcCallMapping {
     fun inputs(connected: Boolean, local: Candidate?, remote: Candidate?, e2eFrames: Boolean, keyChanged: Boolean?, millis: Long, startedRelayOnly: Boolean = false): CallSecurityInputs {
         val transport = when {
             !connected || local == null || remote == null -> null
-            local == Candidate.RELAY && remote == Candidate.RELAY -> Transport.RELAY
+            // Keyline 1.0.5: a TURN relay on EITHER side carries the media, so the relay (not the peer) sees our IP: RELAY.
+            // (was: relay only when both candidates were relay, so a local-relay call showed as DIRECT, "peer sees IP")
+            local == Candidate.RELAY || remote == Candidate.RELAY -> Transport.RELAY
             else -> Transport.DIRECT
         }
         // Downgrade: the call started relay-only (IP hidden from the peer) and then went direct.

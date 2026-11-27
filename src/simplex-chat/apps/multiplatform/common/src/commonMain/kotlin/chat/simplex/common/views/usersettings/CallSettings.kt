@@ -56,6 +56,11 @@ fun CallSettingsLayout(
         generalGetString(MR.strings.relay_server_if_necessary)
       }
     )
+    if (chat.simplex.common.PcBranding.KEYLINE) {
+      // Keyline 2.0 (Legal): who runs the relay and what it sees, plain text; then the live VPN/relay status line
+      SectionTextFooter(generalGetString(MR.strings.keyline_relay_help))
+      chat.simplex.common.views.call.PcCallHooks.relayStatusLine?.let { line -> Box(Modifier.padding(horizontal = chat.simplex.common.ui.theme.DEFAULT_PADDING, vertical = 4.dp)) { line() } }
+    }
     SectionBottomSpacer()
   }
 }

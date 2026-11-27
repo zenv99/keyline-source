@@ -118,8 +118,8 @@ object TSatelliteSetup {
     val STEPS = listOf(
         "Confirm this phone is unlocked and has room for a second eSIM.",
         "Tap Open T-Satellite setup. T-Mobile's official enrollment page opens — activate the satellite eSIM there.",
-        "When activation finishes, come back to Keyline. You don't need to reconfigure anything.",
-        "Keyline detects T-Satellite automatically and switches SecureComms into Low-Bandwidth / High-Latency mode until Cellular or Wi-Fi returns.",
+        "When activation finishes, come back to KeyLine. You don't need to reconfigure anything.",
+        "KeyLine detects T-Satellite automatically and switches SecureComms into Low-Bandwidth / High-Latency mode until Cellular or Wi-Fi returns.",
     )
 
     fun enrollmentIntent(): Intent = Intent(Intent.ACTION_VIEW, Uri.parse(ENROLL_URL)).apply {
@@ -145,7 +145,7 @@ object MayaTravelEsim {
     const val TITLE = "Travel eSIM"
     const val PILL = "Travel eSIM"
     const val CARD_LINE =
-        "Data-only travel eSIM. Sold by Maya Mobile, not by Keyline."
+        "Data-only travel eSIM. Sold by Maya Mobile, not by KeyLine."
 
     fun affiliateIntent(): Intent = AffiliateLinks.customTabIntent(MAYA_AFFILIATE_URL)
 

@@ -92,14 +92,13 @@
         <!-- Keyline connection links: keyline://c#<payload> (KeylineLinks) -->
         <data android:scheme="keyline" android:host="c" />
       </intent-filter>
-      <!-- https://keyline.tech/u/<handle>, /g/<id> (autoVerify needs assetlinks.json on keyline.tech; until then Android asks which app opens it) -->
+      <!-- https://keyline.tech/g/<id> (autoVerify needs assetlinks.json on keyline.tech; until then Android asks which app opens it). 1.1.0: /u/<name> removed with usernames. -->
       <intent-filter android:autoVerify="true">
         <action android:name="android.intent.action.VIEW" />
         <category android:name="android.intent.category.DEFAULT" />
         <category android:name="android.intent.category.BROWSABLE" />
         <data android:scheme="https" />
         <data android:host="keyline.tech" />
-        <data android:pathPrefix="/u/" />
         <data android:pathPrefix="/g/" />
       </intent-filter>
       <!-- Keyline 1.3.8: https://keyline.tech/c#<payload> is NOT a verified App Link any more. A verified link let Android skip the

@@ -1,10 +1,10 @@
 <resources>
-  <string name="app_name">Keyline</string>
+  <string name="app_name">KeyLine</string>
 
   <string name="thousand_abbreviation">k</string>
 
   <!-- Connect via Link - MainActivity.kt -->
-  <string name="connect_via_contact_link">Connect via contact address?</string>
+  <string name="connect_via_contact_link">Connect via permanent contact link?</string>
   <string name="connect_via_invitation_link">Connect via one-time link?</string>
   <string name="connect_via_group_link">Join group?</string>
   <string name="connect_use_current_profile">Use current profile</string>
@@ -13,7 +13,7 @@
   <string name="profile_will_be_sent_to_contact_sending_link">Your profile will be sent to the contact that you received this link from.</string>
   <string name="you_will_join_group">You will connect to all group members.</string>
   <string name="connect_plan_open_chat">Open chat</string>
-  <string name="connect_plan_join_name">Join channel %s</string>
+  <string name="connect_plan_join_name">Join public group %s</string>
   <string name="connect_plan_connect_to_name">Connect to %s</string>
   <string name="connect_plan_open_new_chat">Open new chat</string>
   <string name="connect_plan_open_group">Open group</string>
@@ -24,7 +24,7 @@
   <string name="connect_plan_you_are_admin">You are an admin</string>
   <string name="connect_plan_you_are_owner">You are an owner</string>
   <string name="error_parsing_uri_title">Invalid link</string>
-  <string name="error_parsing_uri_desc">Please check that Keyline link is correct.</string>
+  <string name="error_parsing_uri_desc">Please check that KeyLine link is correct.</string>
   <string name="app_link_not_supported">Update the app to open this link.</string>
 
   <!-- MainActivity.kt -->
@@ -83,7 +83,8 @@
   <string name="e2ee_info_e2ee"><![CDATA[Messages are protected by <b>end-to-end encryption</b>.]]></string>
   <string name="e2ee_info_no_pq"><![CDATA[Messages, files and calls are protected by <b>end-to-end encryption</b> with perfect forward secrecy, repudiation and break-in recovery.]]></string>
   <string name="e2ee_info_pq"><![CDATA[Messages, files and calls are protected by <b>quantum resistant e2e encryption</b> with perfect forward secrecy, repudiation and break-in recovery.]]></string>
-  <string name="e2ee_info_no_e2ee"><![CDATA[Messages in this channel are <b>not end-to-end encrypted</b>. Chat relays can see these messages.]]></string>
+  <!-- KeyLine 2.0 (owner chose option C: keep Public group, labelled). review option-3 wording, approved 27 Nov 2026 (legal-2.0/option3-replacements.md). -->
+  <string name="e2ee_info_no_e2ee">Posts in this public group aren\'t end-to-end encrypted. The relay servers can read them, and anyone with the link can join.</string>
   <string name="e2ee_info_no_pq_short">This chat is protected by end-to-end encryption.</string>
   <string name="e2ee_info_pq_short">This chat is protected by quantum resistant end-to-end encryption.</string>
 
@@ -107,17 +108,17 @@
   <string name="description_via_one_time_link_incognito">incognito via one-time link</string>
 
   <!-- FormattedText, SimpleX links - ChatModel.kt -->
-  <string name="simplex_link_contact">Keyline contact address</string>
-  <string name="simplex_link_invitation">Keyline one-time invitation</string>
-  <string name="simplex_link_group">Keyline group link</string>
-  <string name="simplex_link_channel">Keyline channel link</string>
-  <string name="simplex_link_relay">Keyline relay address</string>
+  <string name="simplex_link_contact">KeyLine permanent contact link</string>
+  <string name="simplex_link_invitation">KeyLine one-time invitation</string>
+  <string name="simplex_link_group">KeyLine group link</string>
+  <string name="simplex_link_channel">KeyLine public group link</string>
+  <string name="simplex_link_relay">KeyLine relay address</string>
   <string name="simplex_link_connection">via %1$s</string>
-  <string name="simplex_link_mode">Keyline links</string>
+  <string name="simplex_link_mode">KeyLine links</string>
   <string name="simplex_link_mode_description">Description</string>
   <string name="simplex_link_mode_full">Full link</string>
   <string name="simplex_link_mode_browser">Via browser</string>
-  <string name="simplex_link_mode_browser_warning">Opening the link in the browser may reduce connection privacy and security. Untrusted Keyline links will be red.</string>
+  <string name="simplex_link_mode_browser_warning">Opening the link in the browser may reduce connection privacy and security. Untrusted KeyLine links will be red.</string>
 
   <!-- Reports - ChatModel.kt -->
   <string name="report_reason_spam">Spam</string>
@@ -207,9 +208,9 @@
   <string name="simplex_name_no_valid_link">No valid link</string>
   <string name="simplex_name_no_valid_link_desc">The public name %1$s is registered, but it has no valid link.</string>
   <string name="simplex_name_unconfirmed">Unconfirmed name</string>
-  <string name="simplex_name_unconfirmed_desc">The public name %1$s is registered, but not added to profile. Please add it to your address or channel profile, if you are the owner.</string>
-  <string name="channel_temporarily_unavailable">Channel temporarily unavailable</string>
-  <string name="channel_no_active_relays_try_later">Channel has no active relays. Please try to join later.</string>
+  <string name="simplex_name_unconfirmed_desc">The public name %1$s is registered, but not added to profile. Please add it to your address or public group profile, if you are the owner.</string>
+  <string name="channel_temporarily_unavailable">Public group temporarily unavailable</string>
+  <string name="channel_no_active_relays_try_later">Public group has no active relays. Please try to join later.</string>
   <string name="app_update_required">App update required</string>
   <string name="group_link_requires_newer_version">This group requires a newer version of the app. Please update the app to join.</string>
   <string name="connection_error_auth">Connection link removed</string>
@@ -264,7 +265,7 @@
   <string name="icon_descr_instant_notifications">Instant notifications</string>
   <string name="service_notifications">Instant notifications!</string>
   <string name="service_notifications_disabled">Instant notifications are disabled!</string>
-  <string name="to_preserve_privacy_simplex_has_background_service_instead_of_push_notifications_it_uses_a_few_pc_battery"><![CDATA[To improve privacy, <b>Keyline runs in background</b> instead of using push notifications.]]></string>
+  <string name="to_preserve_privacy_simplex_has_background_service_instead_of_push_notifications_it_uses_a_few_pc_battery"><![CDATA[To improve privacy, <b>KeyLine runs in background</b> instead of using push notifications.]]></string>
   <string name="it_can_disabled_via_settings_notifications_still_shown"><![CDATA[<b>It can be disabled via settings</b> – notifications will still be shown while the app is running.]]></string>
   <string name="turn_off_battery_optimization"><![CDATA[<b>Allow it</b> in the next dialog to receive notifications instantly.]]></string>
   <string name="turning_off_service_and_periodic">Battery optimization is active, turning off background service and periodic requests for new messages. You can re-enable them via settings.</string>
@@ -274,7 +275,7 @@
   <string name="turn_off_battery_optimization_button">Allow</string>
   <string name="turn_off_system_restriction_button">Open app settings</string>
   <string name="disable_notifications_button">Disable notifications</string>
-  <string name="system_restricted_background_desc">Keyline can\'t run in background. You will receive the notifications only when the app is running.</string>
+  <string name="system_restricted_background_desc">KeyLine can\'t run in background. You will receive the notifications only when the app is running.</string>
   <string name="system_restricted_background_warn"><![CDATA[To enable notifications, please choose <b>App battery usage</b> / <b>Unrestricted</b> in the app settings.]]></string>
   <string name="system_restricted_background_in_call_title">No background calls</string>
   <string name="system_restricted_background_in_call_desc">The app may be closed after 1 minute in background.</string>
@@ -286,7 +287,7 @@
   <string name="xiaomi_ignore_battery_optimization"><![CDATA[<b>Xiaomi devices</b>: please enable Autostart in the system settings for notifications to work.]]></string>
 
   <!-- SimpleX Chat foreground Service -->
-  <string name="simplex_service_notification_title">Keyline service</string>
+  <string name="simplex_service_notification_title">KeyLine service</string>
   <string name="simplex_service_notification_text">Receiving messages…</string>
   <string name="call_service_notification_audio_call">Audio call</string>
   <string name="call_service_notification_video_call">Video call</string>
@@ -294,8 +295,8 @@
   <string name="hide_notification">Hide</string>
 
   <!-- Notification channels -->
-  <string name="ntf_channel_messages">Keyline messages</string>
-  <string name="ntf_channel_calls">Keyline calls</string>
+  <string name="ntf_channel_messages">KeyLine messages</string>
+  <string name="ntf_channel_calls">KeyLine calls</string>
 
   <!-- Notifications -->
   <string name="settings_notifications_mode_title">Notification service</string>
@@ -321,10 +322,10 @@
 
   <!-- local authentication notice - SimpleXAPI.kt -->
   <string name="la_notice_title_simplex_lock">Enable biometrics?</string>
-  <string name="la_notice_to_protect_your_information_turn_on_simplex_lock_you_will_be_prompted_to_complete_authentication_before_this_feature_is_enabled">Protect Keyline with your fingerprint, face or phone PIN, or a Keyline passcode. You\'ll confirm once to turn it on.</string>
+  <string name="la_notice_to_protect_your_information_turn_on_simplex_lock_you_will_be_prompted_to_complete_authentication_before_this_feature_is_enabled">Protect KeyLine with your fingerprint, face or phone PIN, or a KeyLine passcode. You\'ll confirm once to turn it on.</string>
   <string name="la_notice_turn_on">Enable biometrics</string>
   <string name="la_notice_not_now">Not now</string>
-  <string name="la_lock_mode">Keyline Lock mode</string>
+  <string name="la_lock_mode">KeyLine Lock mode</string>
   <string name="la_lock_mode_system">System authentication</string>
   <string name="la_lock_mode_passcode">Passcode entry</string>
   <string name="la_auth_failed">Authentication failed</string>
@@ -340,22 +341,22 @@
   <string name="la_please_remember_to_store_password">Please remember or store it securely - there is no way to recover a lost password!</string>
 
   <!-- LocalAuthentication.kt -->
-  <string name="auth_simplex_lock_turned_on">Keyline Lock turned on</string>
+  <string name="auth_simplex_lock_turned_on">KeyLine Lock turned on</string>
   <string name="auth_you_will_be_required_to_authenticate_when_you_start_or_resume">You will be required to authenticate when you start or resume the app after 30 seconds in background.</string>
   <string name="auth_unlock">Unlock</string>
   <string name="auth_log_in_using_credential">Log in using your credential</string>
-  <string name="auth_enable_simplex_lock">Enable Keyline Lock</string>
-  <string name="auth_disable_simplex_lock">Disable Keyline Lock</string>
+  <string name="auth_enable_simplex_lock">Enable KeyLine Lock</string>
+  <string name="auth_disable_simplex_lock">Disable KeyLine Lock</string>
   <string name="auth_confirm_credential">Confirm your credential</string>
   <string name="auth_unavailable">Authentication unavailable</string>
-  <string name="auth_device_authentication_is_not_enabled_you_can_turn_on_in_settings_once_enabled">Device authentication is not enabled. You can turn on Keyline Lock via Settings, once you enable device authentication.</string>
-  <string name="auth_device_authentication_is_disabled_turning_off">Device authentication is disabled. Turning off Keyline Lock.</string>
+  <string name="auth_device_authentication_is_not_enabled_you_can_turn_on_in_settings_once_enabled">Device authentication is not enabled. You can turn on KeyLine Lock via Settings, once you enable device authentication.</string>
+  <string name="auth_device_authentication_is_disabled_turning_off">Device authentication is disabled. Turning off KeyLine Lock.</string>
   <string name="auth_stop_chat">Stop chat</string>
   <string name="auth_open_chat_console">Open chat console</string>
   <string name="auth_open_chat_profiles">Change chat profiles</string>
   <string name="auth_open_migration_to_another_device">Open migration screen</string>
-  <string name="lock_not_enabled">Keyline Lock not enabled!</string>
-  <string name="you_can_turn_on_lock">You can turn on Keyline Lock via Settings.</string>
+  <string name="lock_not_enabled">KeyLine Lock not enabled!</string>
+  <string name="you_can_turn_on_lock">You can turn on KeyLine Lock via Settings.</string>
 
   <!-- Chat Alerts - ChatItemView.kt -->
   <string name="message_delivery_error_title">Message delivery error</string>
@@ -394,7 +395,7 @@
   <string name="copy_verb">Copy</string>
   <string name="save_simplex_name_question">Save public name?</string>
   <string name="get_simplex_name_beta">Get public name (BETA)</string>
-  <string name="channel_simplex_name">Channel public name</string>
+  <string name="channel_simplex_name">Public group public name</string>
   <string name="register_test_name">How to register a test name</string>
   <string name="simplex_name_sales">public name sale starts in</string>
   <string name="until_register_simplex_domain">until you can register a public name</string>
@@ -502,8 +503,8 @@
   <string name="connect_with_someone">Create your link</string>
   <string name="invite_someone_privately">Invite someone privately</string>
   <string name="a_link_for_one_person">A link for one person to connect</string>
-  <string name="create_your_public_address">Create your public address</string>
-  <string name="your_public_address">Your public address</string>
+  <string name="create_your_public_address">Create your permanent contact link</string>
+  <string name="your_public_address">Your permanent contact link</string>
   <string name="for_anyone_to_reach_you">For anyone to reach you</string>
   <string name="loading_chats">Loading chats…</string>
   <string name="no_filtered_chats">No filtered chats</string>
@@ -517,7 +518,7 @@
   <string name="open_to_accept">Open to accept</string>
   <string name="contact_should_accept">contact should accept…</string>
   <string name="connect_with_contact_name_question">Connect with %1$s?</string>
-  <string name="search_or_paste_simplex_link">Search or paste Keyline link</string>
+  <string name="search_or_paste_simplex_link">Search or paste KeyLine link</string>
 
   <!-- ChatView.kt -->
   <string name="no_selected_chat">No selected chat</string>
@@ -536,7 +537,7 @@
   <string name="chat_list_favorites">Favorites</string>
   <string name="chat_list_contacts">Contacts</string>
   <string name="chat_list_groups">Groups</string>
-  <string name="chat_list_channels">Channels</string>
+  <string name="chat_list_channels">Public groups</string>
   <string name="chat_list_businesses">Businesses</string>
   <string name="chat_list_notes">Notes</string>
   <string name="chat_list_group_reports">Reports</string>
@@ -559,11 +560,11 @@
   <string name="chat_banner_your_contact">Your contact</string>
   <string name="chat_banner_bot">Bot</string>
   <string name="chat_banner_join_group">Tap Join group</string>
-  <string name="chat_banner_join_channel">Tap Join channel</string>
+  <string name="chat_banner_join_channel">Tap Join group. Not end-to-end encrypted.</string>
   <string name="chat_banner_your_group">Your group</string>
-  <string name="chat_banner_your_channel">Your channel</string>
+  <string name="chat_banner_your_channel">Your public group</string>
   <string name="chat_banner_group">Group</string>
-  <string name="chat_banner_channel">Channel</string>
+  <string name="chat_banner_channel">Public group</string>
   <string name="chat_banner_business_connection">Business connection</string>
   <string name="chat_banner_your_business_contact">Your business contact</string>
 
@@ -573,19 +574,19 @@
   <string name="share_file">Share file…</string>
   <string name="forward_message">Forward message…</string>
   <string name="forward_multiple">Forward messages…</string>
-  <string name="share_channel">Share channel…</string>
+  <string name="share_channel">Share public group…</string>
   <string name="share_address">Share address…</string>
   <string name="cannot_share_message_alert_title">Cannot send message</string>
   <string name="cannot_share_message_alert_text">Selected chat preferences prohibit this message.</string>
   <string name="share_via_chat">Share via chat</string>
   <string name="tap_to_open">Tap to open</string>
-  <string name="chat_link_channel">Channel link</string>
+  <string name="chat_link_channel">Public group link</string>
   <string name="chat_link_group">Group link</string>
   <string name="chat_link_business_address">Business address</string>
-  <string name="chat_link_contact_address">Contact address</string>
+  <string name="chat_link_contact_address">Permanent contact link</string>
   <string name="chat_link_one_time">One-time link</string>
   <string name="chat_link_from_owner">(from owner)</string>
-  <string name="error_sharing_channel">Error sharing channel</string>
+  <string name="error_sharing_channel">Error sharing public group</string>
   <string name="error_sharing_address">Error sharing address</string>
   <string name="owner_verification_passed">Link signature verified.</string>
   <string name="owner_verification_failed">⚠️ Signature verification failed: %s.</string>
@@ -618,7 +619,7 @@
   <string name="compose_send_direct_message_to_connect">Send direct message to connect</string>
   <string name="compose_forward_messages_n">Forwarding %1$s messages</string>
   <string name="compose_save_messages_n">Saving %1$s messages</string>
-  <string name="simplex_links_not_allowed">Keyline links not allowed</string>
+  <string name="simplex_links_not_allowed">KeyLine links not allowed</string>
   <string name="files_and_media_not_allowed">Files and media not allowed</string>
   <string name="voice_messages_not_allowed">Voice messages not allowed</string>
   <string name="compose_message_placeholder">Message</string>
@@ -634,7 +635,7 @@
   <string name="report_sent_alert_title">Report sent to moderators</string>
   <string name="report_sent_alert_msg_view_in_support_chat">You can view your reports in Chat with admins.</string>
   <string name="compose_view_join_group">Join group</string>
-  <string name="compose_view_join_channel">Join channel</string>
+  <string name="compose_view_join_channel">Join public group</string>
   <string name="compose_view_broadcast">Broadcast</string>
   <string name="compose_view_add_message">Add message</string>
   <string name="compose_view_connect">Connect</string>
@@ -652,7 +653,7 @@
   <string name="observer_cant_send_message_title">you are observer</string>
   <string name="you_are_subscriber">you are subscriber</string>
   <string name="observer_cant_send_message_desc">Please contact group admin.</string>
-  <string name="channel_role_label">channel</string>
+  <string name="channel_role_label">public group</string>
   <string name="cant_send_message_rejected">request to join rejected</string>
   <string name="cant_send_message_group_deleted">group is deleted</string>
   <string name="cant_send_message_mem_removed">removed from group</string>
@@ -798,7 +799,7 @@
   <string name="show_signature">Show signature</string>
   <string name="show_encryption">Show encryption</string>
   <string name="signature_missing_alert_title">Signature missing</string>
-  <string name="signature_missing_alert_desc">Sent before the channel started signing, or fake.</string>
+  <string name="signature_missing_alert_desc">Sent before the public group started signing, or fake.</string>
   <string name="live_message">Live message!</string>
   <string name="send_live_message_desc">Send a live message - it will update for the recipient(s) as you type it</string>
   <string name="send_verb">Send</string>
@@ -835,7 +836,7 @@
   <string name="gallery_video_button">Video</string>
 
   <!-- help - ChatHelpView.kt -->
-  <string name="thank_you_for_installing_simplex">Thank you for installing Keyline!</string>
+  <string name="thank_you_for_installing_simplex">Thank you for installing KeyLine!</string>
   <string name="you_can_connect_to_simplex_chat_founder"><![CDATA[You can <font color="#0088ff">connect to the upstream project's developers</font>.]]></string>
   <string name="to_start_a_new_chat_help_header">To start a new chat</string>
   <string name="chat_help_tap_button">Tap button</string>
@@ -843,7 +844,7 @@
   <string name="add_contact_button_to_create_link_or_connect_via_link"><![CDATA[<b>Add contact</b>: to create a new invitation link, or connect via a link you received.]]></string>
   <string name="create_group_button_to_create_new_group"><![CDATA[<b>Create group</b>: to create a new group.]]></string>
   <string name="to_connect_via_link_title">To connect via link</string>
-  <string name="if_you_received_simplex_invitation_link_you_can_open_in_browser">If you received Keyline invitation link, you can open it in your browser:</string>
+  <string name="if_you_received_simplex_invitation_link_you_can_open_in_browser">If you received KeyLine invitation link, you can open it in your browser:</string>
   <string name="desktop_scan_QR_code_from_app_via_scan_QR_code"><![CDATA[💻 desktop: scan displayed QR code from the app, via <b>Scan QR code</b>.]]></string>
   <string name="mobile_tap_open_in_mobile_app_then_tap_connect_in_app"><![CDATA[📱 mobile: tap <b>Open in mobile app</b>, then tap <b>Connect</b> in the app.]]></string>
 
@@ -918,10 +919,10 @@
   <string name="icon_descr_cancel_link_preview">cancel link preview</string>
   <string name="icon_descr_settings">Settings</string>
   <string name="image_descr_qr_code">QR Code</string>
-  <string name="icon_descr_address">Keyline Address</string>
+  <string name="icon_descr_address">Permanent contact link</string>
   <string name="icon_descr_help">help</string>
   <string name="icon_descr_simplex_team">Upstream project team</string>
-  <string name="image_descr_simplex_logo">Keyline Logo</string>
+  <string name="image_descr_simplex_logo">KeyLine Logo</string>
   <string name="icon_descr_email">Email</string>
   <string name="icon_descr_more_button">More</string>
 
@@ -936,7 +937,7 @@
   <string name="you_will_be_connected_when_your_contacts_device_is_online">You will be connected when your contact\'s device is online, please wait or check later!</string>
   <string name="share_invitation_link">Share 1-time link</string>
   <string name="learn_more">Learn more</string>
-  <string name="learn_more_about_address">About Keyline address</string>
+  <string name="learn_more_about_address">About permanent contact links</string>
 
   <string name="connect__a_new_random_profile_will_be_shared">A new random profile will be shared.</string>
   <string name="connect__your_profile_will_be_shared">Your profile %1$s will be shared.</string>
@@ -946,17 +947,17 @@
   <string name="if_you_cant_meet_in_person">If you can\'t meet in person, show QR code in a video call, or share the link.</string>
 
   <!-- User Address Learn More - UserAddressLearnMore.kt -->
-  <string name="share_address_publicly">Share address publicly</string>
-  <string name="share_simplex_address_on_social_media">Share Keyline address on social media.</string>
-  <string name="you_wont_lose_your_contacts_if_delete_address">You won\'t lose your contacts if you later delete your address.</string>
+  <string name="share_address_publicly">Share permanent link publicly</string>
+  <string name="share_simplex_address_on_social_media">A permanent contact link can be used many times, by anyone who has it. Share it only where you want to be reachable. One-time links are more private.</string>
+  <string name="you_wont_lose_your_contacts_if_delete_address">You won\'t lose your contacts if you later delete your permanent contact link.</string>
   <string name="share_1_time_link_with_a_friend">Share 1-time link with a friend</string>
   <string name="one_time_link_can_be_used_with_one_contact_only"><![CDATA[1-time link can be used <i>with one contact only</i> - share in person or via any messenger.]]></string>
   <string name="you_can_set_connection_name_to_remember">You can set connection name, to remember who the link was shared with.</string>
   <string name="connection_security">Connection security</string>
-  <string name="simplex_address_and_1_time_links_are_safe_to_share">Keyline address and 1-time links are safe to share via any messenger.</string>
+  <string name="simplex_address_and_1_time_links_are_safe_to_share">Permanent contact links and one-time links are safe to share via any messenger. One-time links are more private.</string>
   <string name="to_protect_against_your_link_replaced_compare_codes">To protect against your link being replaced, you can compare contact security codes.</string>
   <string name="read_more_in_user_guide_with_link"><![CDATA[Read more in <font color="#0088ff">User Guide</font>.]]></string>
-  <string name="address_or_1_time_link">Address or 1-time link?</string>
+  <string name="address_or_1_time_link">Permanent link or one-time link?</string>
 
   <!-- PasteToConnect.kt -->
   <string name="connect_via_link">Connect via link</string>
@@ -972,17 +973,17 @@
   <string name="paste_link">Paste link</string>
   <string name="one_time_link">One-time invitation link</string>
   <string name="one_time_link_short">1-time link</string>
-  <string name="simplex_address">Keyline address</string>
+  <string name="simplex_address">Permanent contact link</string>
   <string name="verify_simplex_name_action">Verify name</string>
   <string name="verify_simplex_names">Verify public names</string>
   <string name="simplex_name_not_verified">public name not verified</string>
   <string name="your_simplex_name">Your public name</string>
   <string name="set_simplex_name">Set public name</string>
   <string name="error_saving_simplex_name">Error saving name</string>
-  <string name="simplex_name_owner_no_channel_link">The public name %1$s is registered without channel link. Add channel link to the name via the registration page.</string>
-  <string name="simplex_name_owner_no_address">The public name %1$s is registered without Keyline address. Add your Keyline address to the name via the registration page.</string>
-  <string name="set_user_simplex_name_footer">Let people connect to you via name registered with your Keyline address.</string>
-  <string name="set_channel_simplex_name_footer">Let people join via name registered with this channel link.</string>
+  <string name="simplex_name_owner_no_channel_link">The public name %1$s is registered without public group link. Add public group link to the name via the registration page.</string>
+  <string name="simplex_name_owner_no_address">The public name %1$s is registered without a permanent contact link. Add your permanent contact link to the name via the registration page.</string>
+  <string name="set_user_simplex_name_footer">Let people connect to you via name registered with your permanent contact link.</string>
+  <string name="set_channel_simplex_name_footer">Let people join via name registered with this public group link.</string>
   <string name="or_show_this_qr_code">Or show this code</string>
   <string name="full_link_button_text">Full link</string>
   <string name="short_link_button_text">Short link</string>
@@ -998,12 +999,12 @@
   <string name="retry_verb">Retry</string>
   <string name="share_this_1_time_link">Share this 1-time invite link</string>
   <string name="paste_the_link_you_received">Paste the link you received</string>
-  <string name="the_text_you_pasted_is_not_a_link">The text you pasted is not a Keyline link.</string>
+  <string name="the_text_you_pasted_is_not_a_link">The text you pasted is not a KeyLine link.</string>
   <string name="tap_to_paste_link">Tap to paste link</string>
   <string name="loading_profile">Loading profile…</string>
 
   <string name="invalid_qr_code">Invalid QR code</string>
-  <string name="code_you_scanned_is_not_simplex_link_qr_code">The code you scanned is not a Keyline link QR code.</string>
+  <string name="code_you_scanned_is_not_simplex_link_qr_code">The code you scanned is not a KeyLine link QR code.</string>
 
   <string name="deleted_chats">Archived contacts</string>
   <string name="no_filtered_contacts">No filtered contacts</string>
@@ -1030,18 +1031,18 @@
 
   <!-- settings - SettingsView.kt -->
   <string name="your_settings">Your settings</string>
-  <string name="your_simplex_contact_address">Your Keyline address</string>
+  <string name="your_simplex_contact_address">Your permanent contact link</string>
   <string name="your_chat_profiles">Your chat profiles</string>
   <string name="create_chat_profile">Create chat profile</string>
   <string name="database_passphrase_and_export">Database passphrase &amp; export</string>
-  <string name="about_simplex_chat">About Keyline</string>
+  <string name="about_simplex_chat">About KeyLine</string>
   <string name="how_to_use_simplex_chat">How to use it</string>
   <string name="markdown_help">Markdown help</string>
   <string name="markdown_in_messages">Markdown in messages</string>
   <string name="chat_with_the_founder">Send questions and ideas</string>
   <string name="send_us_an_email">Send us email</string>
   <string name="follow_simplex_network_news">Follow upstream network news</string>
-  <string name="chat_lock">Keyline Lock</string>
+  <string name="chat_lock">KeyLine Lock</string>
   <string name="chat_console">Chat console</string>
   <string name="message_servers">Message servers</string>
   <string name="smp_servers_preset_address">Preset server address</string>
@@ -1065,7 +1066,7 @@
   <string name="smp_save_servers_question">Save servers?</string>
   <string name="media_and_file_servers">Media &amp; file servers</string>
   <string name="subscription_percentage">Show percentage</string>
-  <string name="install_simplex_chat_for_terminal">Install Keyline for terminal</string>
+  <string name="install_simplex_chat_for_terminal">Install KeyLine for terminal</string>
   <string name="reset_all_hints">Reset all hints</string>
   <string name="star_on_github">Star on GitHub</string>
   <string name="contribute">Contribute</string>
@@ -1190,39 +1191,39 @@
   <string name="prefs_error_saving_settings">Error saving settings</string>
 
   <!-- Address Items - UserAddressView.kt -->
-  <string name="create_address">Create address</string>
-  <string name="delete_address__question">Delete address?</string>
+  <string name="create_address">Create permanent contact link</string>
+  <string name="delete_address__question">Delete permanent contact link?</string>
   <string name="your_contacts_will_remain_connected">Your contacts will remain connected.</string>
   <string name="all_your_contacts_will_remain_connected">All your contacts will remain connected.</string>
   <string name="all_your_contacts_will_remain_connected_update_sent">All your contacts will remain connected. Profile update will be sent to your contacts.</string>
   <string name="share_link">Share link</string>
-  <string name="add_address_to_your_profile">Add address to your profile, so that your Keyline contacts can share it with other people. Profile update will be sent to your Keyline contacts.</string>
-  <string name="create_simplex_address">Create Keyline address</string>
-  <string name="share_with_contacts">Share with Keyline contacts</string>
-  <string name="share_address_with_contacts_question">Share address with Keyline contacts?</string>
-  <string name="profile_update_will_be_sent_to_contacts">Profile update will be sent to your Keyline contacts.</string>
-  <string name="stop_sharing_address">Stop sharing address?</string>
+  <string name="add_address_to_your_profile">Add your permanent contact link to your profile, so that your KeyLine contacts can share it with other people. Profile update will be sent to your KeyLine contacts.</string>
+  <string name="create_simplex_address">Create permanent contact link</string>
+  <string name="share_with_contacts">Share with KeyLine contacts</string>
+  <string name="share_address_with_contacts_question">Share permanent contact link with KeyLine contacts?</string>
+  <string name="profile_update_will_be_sent_to_contacts">Profile update will be sent to your KeyLine contacts.</string>
+  <string name="stop_sharing_address">Stop sharing permanent contact link?</string>
   <string name="stop_sharing">Stop sharing</string>
   <string name="auto_accept_contact">Auto-accept</string>
   <string name="group_invitations">Group invitations</string>
   <string name="address_welcome_message">Welcome message</string>
   <string name="enter_welcome_message_optional">Enter welcome message… (optional)</string>
   <string name="save_settings_question">Save settings?</string>
-  <string name="save_auto_accept_settings">Save Keyline address settings</string>
-  <string name="delete_address">Delete address</string>
+  <string name="save_auto_accept_settings">Save permanent contact link settings</string>
+  <string name="delete_address">Delete permanent contact link</string>
   <string name="invite_friends">Invite friends</string>
-  <string name="email_invite_subject">Let\'s talk in Keyline</string>
-  <string name="email_invite_body">Hi!\nConnect to me via Keyline: %s</string>
+  <string name="email_invite_subject">Let\'s talk in KeyLine</string>
+  <string name="email_invite_body">Hi!\nConnect to me via KeyLine: %s</string>
   <string name="for_social_media">For social media</string>
   <string name="or_to_share_privately">Or to share privately</string>
-  <string name="simplex_address_or_1_time_link">Keyline address or 1-time link?</string>
+  <string name="simplex_address_or_1_time_link">Permanent contact link or one-time link?</string>
   <string name="create_1_time_link">Create 1-time link</string>
   <string name="new_1_time_link">New 1-time link</string>
-  <string name="onboarding_send_1_time_link">Send the link via any messenger - it\'s secure. Ask to paste into Keyline.</string>
+  <string name="onboarding_send_1_time_link">Send the link via any messenger - it\'s secure. Ask to paste into KeyLine.</string>
   <string name="onboarding_or_show_qr_code">Or show QR in person or via video call.</string>
-  <string name="onboarding_post_address">Use this address in your social media profile, website, or email signature.</string>
+  <string name="onboarding_post_address">This link can be used many times. Use it in your social media profile, website, or email signature. One-time links are more private.</string>
   <string name="onboarding_or_use_qr_code">Or use this QR - print or show online.</string>
-  <string name="address_settings">Address settings</string>
+  <string name="address_settings">Permanent contact link settings</string>
   <string name="business_address">Business address</string>
   <string name="add_your_team_members_to_conversations">Add your team members to the conversations.</string>
   <string name="add_short_link">Upgrade address</string>
@@ -1257,7 +1258,7 @@
   <string name="save_and_notify_contact">Save and notify contact</string>
   <string name="save_and_notify_contacts">Save and notify contacts</string>
   <string name="save_and_notify_group_members">Save and notify group members</string>
-  <string name="save_and_notify_channel_subscribers">Save and notify channel subscribers</string>
+  <string name="save_and_notify_channel_subscribers">Save and notify public group subscribers</string>
   <string name="exit_without_saving">Exit without saving</string>
 
   <!-- HiddenProfileView.kt -->
@@ -1280,7 +1281,7 @@
   <string name="create_address_button">Create</string>
   <string name="invalid_name">Invalid name!</string>
   <string name="correct_name_to">Correct name to %s?</string>
-  <string name="about_simplex">About Keyline</string>
+  <string name="about_simplex">About KeyLine</string>
 
   <!-- markdown demo - MarkdownHelpView.kt -->
   <string name="how_to_use_markdown">How to use markdown</string>
@@ -1340,7 +1341,7 @@
   <string name="onboarding_private_and_secure">Private and secure messaging.</string>
   <string name="onboarding_first_network">The first network where you own\nyour contacts and groups.</string>
   <string name="get_started">Get started</string>
-  <string name="why_simplex_is_built">How Keyline works</string>
+  <string name="why_simplex_is_built">How KeyLine works</string>
   <string name="onboarding_your_profile">Your profile</string>
   <string name="onboarding_on_your_phone">On your phone, not on servers.</string>
   <string name="onboarding_no_account">No account. No phone. No email. No ID.\nThe most secure encryption.</string>
@@ -1384,7 +1385,7 @@
   <string name="onboarding_conditions_accept">Accept</string>
   <string name="onboarding_choose_server_operators">Server operators</string>
   <string name="onboarding_network_operators">Network operators</string>
-  <string name="onboarding_network_operators_simplex_flux_agreement">Keyline includes two independent relay operators: the preset relays and Flux.</string>
+  <string name="onboarding_network_operators_simplex_flux_agreement">KeyLine includes two independent relay operators: the preset relays and Flux.</string>
   <string name="onboarding_network_operators_app_will_use_different_operators">The app protects your privacy by using different operators in each conversation.</string>
   <string name="onboarding_network_operators_cant_see_who_talks_to_whom">When more than one operator is enabled, none of them has metadata to learn who communicates with whom.</string>
   <string name="onboarding_network_operators_app_will_use_for_routing">For example, if your contact receives messages via a preset relay, your app will deliver them via a Flux relay.</string>
@@ -1433,7 +1434,7 @@
   <string name="relay_server_if_necessary">Relay server is only used if necessary. Another party can observe your IP address.</string>
 
   <!-- Call Lock Screen -->
-  <string name="open_simplex_chat_to_accept_call">Open Keyline to accept call</string>
+  <string name="open_simplex_chat_to_accept_call">Open KeyLine to accept call</string>
   <string name="allow_accepting_calls_from_lock_screen">Enable calls from lock screen via Settings.</string>
   <string name="open_verb">Open</string>
   <string name="open_external_link_title">Open external link?</string>
@@ -1531,6 +1532,22 @@
   <string name="app_passcode_replaced_with_self_destruct">App passcode is replaced with self-destruct passcode.</string>
   <string name="empty_chat_profile_is_created">An empty chat profile with the provided name is created, and the app opens as usual.</string>
   <string name="if_you_enter_passcode_data_removed">If you enter this passcode when opening the app, all app data will be irreversibly removed!</string>
+  <string name="panic_wipe_pin">Panic wipe PIN</string>
+  <string name="enable_panic_wipe_pin">Enable panic wipe PIN</string>
+  <string name="change_panic_wipe_pin">Change panic wipe PIN</string>
+  <string name="panic_wipe_pin_enabled">Panic wipe PIN enabled!</string>
+  <string name="panic_wipe_pin_changed">Panic wipe PIN changed!</string>
+  <string name="if_you_enter_panic_wipe_pin">If you enter your panic wipe PIN while opening the app:</string>
+  <string name="panic_wipe_deletes_chats_keys_files">All chats, keys and files on this device are deleted.</string>
+  <string name="app_passcode_replaced_with_panic_wipe_pin">The app passcode is replaced with the panic wipe PIN.</string>
+  <string name="empty_chat_profile_after_panic_wipe">An empty chat profile with the name you set is created, and the app opens as usual.</string>
+  <string name="panic_wipe_sent_messages_remain_legal_notice">Messages you sent stay on your contacts\' devices. Using this to destroy data you\'re legally required to keep or hand over may be illegal.</string>
+  <string name="if_you_enter_panic_wipe_pin_data_removed">If you enter this PIN when opening the app, all chats, keys and files will be permanently deleted from this device. This can\'t be undone.</string>
+  <string name="panic_wipe_pin_requires_app_passcode">To set a panic wipe PIN, turn on KeyLine Lock and choose Passcode (not System).</string>
+  <string name="panic_wipe_new_display_name">New display name after wipe:</string>
+  <string name="enabled_panic_wipe_pin">Enable panic wipe PIN</string>
+  <string name="panic_wipe_pin_on">On</string>
+  <string name="panic_wipe_pin_off">Off</string>
   <string name="set_passcode">Set passcode</string>
   <string name="these_settings_are_for_your_current_profile">These settings are for your current profile</string>
   <string name="receipts_section_description_1">They can be overridden in contact and group settings.</string>
@@ -1571,7 +1588,7 @@
   <string name="settings_section_title_settings">Settings</string>
   <string name="settings_section_title_chat_database">Chat database</string>
   <string name="settings_section_title_help">Help</string>
-  <string name="settings_section_title_support">Support Keyline</string>
+  <string name="settings_section_title_support">Support SimpleX Chat</string>
   <string name="settings_section_title_app">App</string>
   <string name="settings_section_title_device">Device</string>
   <string name="settings_section_title_chats">Chats</string>
@@ -1753,7 +1770,7 @@
   <string name="mtr_error_different">different migration in the app/database: %s / %s</string>
   <string name="database_migrations">Migrations: %s</string>
   <string name="database_downgrade_warning">Warning: you may lose some data!</string>
-  <string name="down_migration_warning_chat_relays">If you joined or created channels, they will stop working permanently.</string>
+  <string name="down_migration_warning_chat_relays">If you joined or created public groups, they will stop working permanently.</string>
 
   <!-- ChatModel.chatRunning interactions -->
   <string name="chat_is_stopped_indication">Chat is stopped</string>
@@ -1771,10 +1788,10 @@
   <string name="youve_accepted_group_invitation_connecting_to_inviting_group_member">You joined this group. Connecting to inviting group member.</string>
   <string name="leave_group_button">Leave</string>
   <string name="leave_group_question">Leave group?</string>
-  <string name="leave_channel_question">Leave channel?</string>
+  <string name="leave_channel_question">Leave public group?</string>
   <string name="leave_chat_question">Leave chat?</string>
   <string name="you_will_stop_receiving_messages_from_this_group_chat_history_will_be_preserved">You will stop receiving messages from this group. Chat history will be preserved.</string>
-  <string name="you_will_stop_receiving_messages_from_this_channel_chat_history_will_be_preserved">You will stop receiving messages from this channel. Chat history will be preserved.</string>
+  <string name="you_will_stop_receiving_messages_from_this_channel_chat_history_will_be_preserved">You will stop receiving messages from this public group. Chat history will be preserved.</string>
   <string name="you_will_stop_receiving_messages_from_this_chat_chat_history_will_be_preserved">You will stop receiving messages from this chat. Chat history will be preserved.</string>
   <string name="icon_descr_add_members">Invite members</string>
   <string name="icon_descr_group_inactive">Group inactive</string>
@@ -1813,9 +1830,9 @@
   <string name="rcv_group_event_member_deleted">removed %1$s</string>
   <string name="rcv_group_event_user_deleted">removed you</string>
   <string name="rcv_group_event_group_deleted">deleted group</string>
-  <string name="rcv_channel_event_channel_deleted">deleted channel</string>
+  <string name="rcv_channel_event_channel_deleted">deleted public group</string>
   <string name="rcv_group_event_updated_group_profile">updated group profile</string>
-  <string name="rcv_channel_event_updated_channel_profile">updated channel profile</string>
+  <string name="rcv_channel_event_updated_channel_profile">updated public group profile</string>
   <string name="rcv_group_event_invited_via_your_group_link">invited via your group link</string>
   <string name="rcv_group_event_member_created_contact">requested connection</string>
   <string name="rcv_group_event_new_member_pending_review">New member wants to join the group.</string>
@@ -1827,7 +1844,7 @@
   <string name="snd_group_event_member_deleted">you removed %1$s</string>
   <string name="snd_group_event_user_left">you left</string>
   <string name="snd_group_event_group_profile_updated">group profile updated</string>
-  <string name="snd_channel_event_channel_profile_updated">channel profile updated</string>
+  <string name="snd_channel_event_channel_profile_updated">public group profile updated</string>
   <string name="snd_group_event_member_accepted">you accepted this member</string>
   <string name="snd_group_event_user_pending_review">Please wait for group moderators to review your request to join the group.</string>
 
@@ -1836,7 +1853,7 @@
   <string name="rcv_group_event_3_members_connected">%s, %s and %s connected</string>
   <string name="rcv_group_event_n_members_connected">%s, %s and %d other members connected</string>
   <string name="rcv_group_events_count">%d group events</string>
-  <string name="rcv_channel_events_count">%d channel events</string>
+  <string name="rcv_channel_events_count">%d public group events</string>
   <string name="rcv_group_and_other_events">and %d other events</string>
   <string name="group_members_2">%s and %s</string>
   <string name="group_members_n">%s, %s and %d members</string>
@@ -1931,28 +1948,28 @@
   <string name="group_info_section_title_num_members">%1$s members</string>
   <string name="group_info_member_you">you: %1$s</string>
   <string name="button_delete_group">Delete group</string>
-  <string name="button_delete_channel">Delete channel</string>
-  <string name="button_cancel_and_delete_channel">Cancel and delete channel</string>
+  <string name="button_delete_channel">Delete public group</string>
+  <string name="button_cancel_and_delete_channel">Cancel and delete public group</string>
   <string name="button_delete_chat">Delete chat</string>
   <string name="delete_group_question">Delete group?</string>
-  <string name="delete_channel_question">Delete channel?</string>
+  <string name="delete_channel_question">Delete public group?</string>
   <string name="delete_chat_question">Delete chat?</string>
   <string name="delete_group_for_all_members_cannot_undo_warning">Group will be deleted for all members - this cannot be undone!</string>
-  <string name="delete_channel_for_all_subscribers_cannot_undo_warning">Channel will be deleted for all subscribers - this cannot be undone!</string>
+  <string name="delete_channel_for_all_subscribers_cannot_undo_warning">Public group will be deleted for all subscribers - this cannot be undone!</string>
   <string name="delete_chat_for_all_members_cannot_undo_warning">Chat will be deleted for all members - this cannot be undone!</string>
   <string name="delete_group_for_self_cannot_undo_warning">Group will be deleted for you - this cannot be undone!</string>
-  <string name="delete_channel_for_self_cannot_undo_warning">Channel will be deleted for you - this cannot be undone!</string>
+  <string name="delete_channel_for_self_cannot_undo_warning">Public group will be deleted for you - this cannot be undone!</string>
   <string name="delete_chat_for_self_cannot_undo_warning">Chat will be deleted for you - this cannot be undone!</string>
   <string name="button_leave_group">Leave group</string>
-  <string name="button_leave_channel">Leave channel</string>
+  <string name="button_leave_channel">Leave public group</string>
   <string name="button_leave_chat">Leave chat</string>
   <string name="button_edit_group_profile">Edit group profile</string>
-  <string name="button_edit_channel_profile">Edit channel profile</string>
+  <string name="button_edit_channel_profile">Edit public group profile</string>
   <string name="button_add_welcome_message">Add welcome message</string>
   <string name="button_welcome_message">Welcome message</string>
   <string name="group_link">Group link</string>
-  <string name="channel_link">Channel link</string>
-  <string name="channel_webpage">Channel webpage</string>
+  <string name="channel_link">Group link</string>
+  <string name="channel_webpage">Public group webpage</string>
   <string name="group_webpage">Group webpage</string>
   <string name="advanced_options">Advanced options</string>
   <string name="web_page_url_placeholder">https://</string>
@@ -1960,9 +1977,9 @@
   <string name="enter_webpage_url">Enter webpage URL</string>
   <string name="webpage_url_footer">It will be shown to subscribers and used to allow loading the preview.</string>
   <string name="webpage_code">Webpage code</string>
-  <string name="webpage_code_footer">Add this code to your webpage. It will display the preview of your channel / group.</string>
+  <string name="webpage_code_footer">Add this code to your webpage. It will display the preview of your public group / group.</string>
   <string name="copy_code">Copy code</string>
-  <string name="webpage_info">Create a webpage to show your channel preview to visitors before they subscribe. Host it yourself or use any static hosting.</string>
+  <string name="webpage_info">Create a webpage to show your public group preview to visitors before they subscribe. Host it yourself or use any static hosting.</string>
   <string name="relays_no_web_support">Used chat relays do not support webpages.</string>
   <string name="embed_any_webpage_can_show">Any webpage can show the preview.</string>
   <string name="embed_only_your_page">Only your page above can show the preview.</string>
@@ -1971,7 +1988,7 @@
   <string name="delete_link_question">Delete link?</string>
   <string name="delete_link">Delete link</string>
   <string name="you_can_share_group_link_anybody_will_be_able_to_connect">You can share a link or a QR code - anybody will be able to join the group. You won\'t lose members of the group if you later delete it.</string>
-  <string name="you_can_share_channel_link_anybody_will_be_able_to_connect">You can share a link or a QR code - anybody will be able to join the channel.</string>
+  <string name="you_can_share_channel_link_anybody_will_be_able_to_connect">You can share a link or a QR code. Anybody with it can join this public group and read its posts.</string>
   <string name="all_group_members_will_remain_connected">All group members will remain connected.</string>
   <string name="error_creating_link_for_group">Error creating group link</string>
   <string name="error_updating_link_for_group">Error updating group link</string>
@@ -1979,7 +1996,7 @@
   <string name="error_creating_member_contact">Error creating member contact</string>
   <string name="error_sending_message_contact_invitation">Error sending invitation</string>
   <string name="only_group_owners_can_change_prefs">Only group owners can change group preferences.</string>
-  <string name="only_channel_owners_can_change_prefs">Only channel owners can change channel preferences.</string>
+  <string name="only_channel_owners_can_change_prefs">Only public group owners can change public group preferences.</string>
   <string name="only_chat_owners_can_change_prefs">Only chat owners can change preferences.</string>
   <string name="address_section_title">Address</string>
   <string name="share_address">Share address</string>
@@ -2038,7 +2055,7 @@
   <string name="button_support_chat_member">Chat with member</string>
   <string name="button_send_direct_message">Send direct message</string>
   <string name="member_will_be_removed_from_group_cannot_be_undone">Member will be removed from group - this cannot be undone!</string>
-  <string name="subscriber_will_be_removed_from_channel_cannot_be_undone">Subscriber will be removed from channel - this cannot be undone!</string>
+  <string name="subscriber_will_be_removed_from_channel_cannot_be_undone">Subscriber will be removed from public group - this cannot be undone!</string>
   <string name="members_will_be_removed_from_group_cannot_be_undone">Members will be removed from group - this cannot be undone!</string>
   <string name="member_will_be_removed_from_chat_cannot_be_undone">Member will be removed from chat - this cannot be undone!</string>
   <string name="members_will_be_removed_from_chat_cannot_be_undone">Members will be removed from chat - this cannot be undone!</string>
@@ -2076,7 +2093,7 @@
   <string name="change_member_role_question">Change role?</string>
   <string name="member_role_will_be_changed_with_notification">The role will be changed to "%s". Everyone in the group will be notified.</string>
   <string name="member_role_will_be_changed_with_notification_chat">The role will be changed to "%s". Everyone in the chat will be notified.</string>
-  <string name="member_role_will_be_changed_with_notification_channel">The role will be changed to "%s". Everyone in the channel will be notified.</string>
+  <string name="member_role_will_be_changed_with_notification_channel">The role will be changed to "%s". Everyone in the public group will be notified.</string>
   <string name="member_role_will_be_changed_with_invitation">The role will be changed to "%s". The member will receive a new invitation.</string>
   <string name="connect_via_member_address_alert_title">Connect directly?</string>
   <string name="connect_via_member_address_alert_desc">Сonnection request will be sent to this group member.</string>
@@ -2133,7 +2150,7 @@
   <string name="group_is_decentralized">Fully decentralized – visible only to members.</string>
   <string name="group_display_name_field">Enter group name:</string>
   <string name="group_full_name_field">Group full name:</string>
-  <string name="channel_full_name_field">Channel full name:</string>
+  <string name="channel_full_name_field">Public group full name:</string>
   <string name="group_short_descr_field">Short description:</string>
   <string name="group_descr_too_large">Description too large</string>
   <string name="group_main_profile_sent">Your chat profile will be sent to group members</string>
@@ -2142,11 +2159,11 @@
 
   <!-- GroupProfileView.kt -->
   <string name="group_profile_is_stored_on_members_devices">Group profile is stored on members\' devices, not on the servers.</string>
-  <string name="channel_profile_is_stored_on_subscribers_devices">Channel profile is stored on subscribers\' devices and on the chat relays.</string>
+  <string name="channel_profile_is_stored_on_subscribers_devices">Public group profile is stored on subscribers\' devices and on the chat relays.</string>
   <string name="save_group_profile">Save group profile</string>
-  <string name="save_channel_profile">Save channel profile</string>
+  <string name="save_channel_profile">Save public group profile</string>
   <string name="error_saving_group_profile">Error saving group profile</string>
-  <string name="error_saving_channel_profile">Error saving channel profile</string>
+  <string name="error_saving_channel_profile">Error saving public group profile</string>
 
   <!-- NetworkAndServers.kt -->
   <string name="network_preset_servers_title">Preset servers</string>
@@ -2257,7 +2274,7 @@
   <string name="theme_system">System</string>
   <string name="theme_light">Light</string>
   <string name="theme_dark">Dark</string>
-  <string name="theme_simplex">Keyline</string>
+  <string name="theme_simplex">KeyLine</string>
   <string name="theme_black">Black</string>
 
   <!-- Languages -->
@@ -2332,7 +2349,7 @@
   <string name="chat_preferences">Chat preferences</string>
   <string name="contact_preferences">Contact preferences</string>
   <string name="group_preferences">Group preferences</string>
-  <string name="channel_preferences">Channel preferences</string>
+  <string name="channel_preferences">Public group preferences</string>
   <string name="set_group_preferences">Set group preferences</string>
   <string name="set_member_admission">Set member admission</string>
   <string name="your_preferences">Your preferences</string>
@@ -2342,7 +2359,7 @@
   <string name="message_reactions">Message reactions</string>
   <string name="voice_messages">Voice messages</string>
   <string name="files_and_media">Files and media</string>
-  <string name="simplex_links">Keyline links</string>
+  <string name="simplex_links">KeyLine links</string>
   <string name="recent_history">Visible history</string>
   <string name="audio_video_calls">Audio/video calls</string>
   <string name="feature_enabled">enabled</string>
@@ -2355,6 +2372,7 @@
   <string name="allow_your_contacts_to_send_disappearing_messages">Allow your contacts to send disappearing messages.</string>
   <string name="allow_disappearing_messages_only_if">Allow disappearing messages only if your contact allows them.</string>
   <string name="time_to_disappear_is_set_only_for_new_contacts">Time to disappear is set only for new contacts.</string>
+  <string name="contacts_can_still_copy_or_screenshot_messages">Contacts can still copy or screenshot messages.</string>
   <string name="prohibit_sending_disappearing_messages">Prohibit sending disappearing messages.</string>
   <string name="allow_your_contacts_irreversibly_delete">Allow your contacts to irreversibly delete sent messages. (24 hours)</string>
   <string name="allow_irreversible_message_deletion_only_if">Allow irreversible message deletion only if your contact allows it to you. (24 hours)</string>
@@ -2407,8 +2425,8 @@
   <string name="prohibit_message_reactions_group">Prohibit messages reactions.</string>
   <string name="allow_to_send_files">Allow to send files and media.</string>
   <string name="prohibit_sending_files">Prohibit sending files and media.</string>
-  <string name="allow_to_send_simplex_links">Allow to send Keyline links.</string>
-  <string name="prohibit_sending_simplex_links">Prohibit sending Keyline links</string>
+  <string name="allow_to_send_simplex_links">Allow to send KeyLine links.</string>
+  <string name="prohibit_sending_simplex_links">Prohibit sending KeyLine links</string>
   <string name="enable_sending_recent_history">Send up to 100 last messages to new members.</string>
   <string name="disable_sending_recent_history">Do not send history to new members.</string>
   <string name="enable_sending_member_reports">Allow to report messsages to moderators.</string>
@@ -2427,8 +2445,8 @@
   <string name="message_reactions_are_prohibited">Message reactions are prohibited.</string>
   <string name="group_members_can_send_files">Members can send files and media.</string>
   <string name="files_are_prohibited_in_group">Files and media are prohibited.</string>
-  <string name="group_members_can_send_simplex_links">Members can send Keyline links.</string>
-  <string name="simplex_links_are_prohibited_in_group">Keyline links are prohibited.</string>
+  <string name="group_members_can_send_simplex_links">Members can send KeyLine links.</string>
+  <string name="simplex_links_are_prohibited_in_group">KeyLine links are prohibited.</string>
   <string name="recent_history_is_sent_to_new_members">Up to 100 last messages are sent to new members.</string>
   <string name="recent_history_is_not_sent_to_new_members">History is not sent to new members.</string>
   <string name="group_members_can_send_reports">Members can report messsages to moderators.</string>
@@ -2438,7 +2456,7 @@
   <string name="prohibit_chat_with_admins">Prohibit chats with admins.</string>
   <string name="members_can_chat_with_admins">Members can chat with admins.</string>
   <string name="chat_with_admins_is_prohibited">Chats with admins are prohibited.</string>
-  <string name="chat_with_admins_relay_note">Chats with admins in public channels have no E2E encryption - use only with trusted chat relays.</string>
+  <string name="chat_with_admins_relay_note">Chats with admins in public public groups have no E2E encryption - use only with trusted chat relays.</string>
   <string name="enable_chats_with_admins_question">Enable chats with admins?</string>
   <string name="enable_chats_with_admins">Enable</string>
 
@@ -2455,7 +2473,7 @@
   <string name="group_members_can_add_message_reactions_channel">Subscribers can add message reactions.</string>
   <string name="group_members_can_send_voice_channel">Subscribers can send voice messages.</string>
   <string name="group_members_can_send_files_channel">Subscribers can send files and media.</string>
-  <string name="group_members_can_send_simplex_links_channel">Subscribers can send Keyline links.</string>
+  <string name="group_members_can_send_simplex_links_channel">Subscribers can send KeyLine links.</string>
   <string name="group_members_can_send_reports_channel">Subscribers can report messsages to moderators.</string>
   <string name="recent_history_is_sent_to_new_members_channel">Up to 100 last messages are sent to new subscribers.</string>
   <string name="recent_history_is_not_sent_to_new_members_channel">History is not sent to new subscribers.</string>
@@ -2518,7 +2536,7 @@
   <string name="whats_new_read_more">Read more</string>
   <string name="whats_new_learn_more">Learn more.</string>
   <string name="v4_2_security_assessment">Security assessment</string>
-  <string name="v4_2_security_assessment_desc">Keyline security was audited by Trail of Bits.</string>
+  <string name="v4_2_security_assessment_desc">SimpleX Chat security was audited by Trail of Bits.</string>
   <string name="v4_2_group_links">Group links</string>
   <string name="v4_2_group_links_desc">Admins can create the links to join groups.</string>
   <string name="v4_2_auto_accept_contact_requests">Auto-accept contact requests</string>
@@ -2660,7 +2678,7 @@
   <string name="v6_0_connection_servers_status">Control your network</string>
   <string name="v6_0_connection_servers_status_descr">Connection and servers status.</string>
   <string name="v6_1_better_security">Better security ✅</string>
-  <string name="v6_1_better_security_descr">Keyline protocols reviewed by Trail of Bits.</string>
+  <string name="v6_1_better_security_descr">SimpleX protocols reviewed by Trail of Bits.</string>
   <string name="v6_1_better_calls">Better calls</string>
   <string name="v6_1_better_calls_descr">Switch audio and video during the call.</string>
   <string name="v6_1_better_user_experience">Better user experience</string>
@@ -2701,10 +2719,10 @@
   <string name="v6_4_1_welcome_contacts_descr">Set profile bio and welcome message.</string>
   <string name="v6_4_1_keep_chats_clean">Keep your chats clean</string>
   <string name="v6_4_1_keep_chats_clean_descr">Enable disappearing messages by default.</string>
-  <string name="v6_4_1_short_address">Short Keyline address</string>
-  <string name="v6_4_1_short_address_create">Create your address</string>
-  <string name="v6_4_1_short_address_update">Update your address</string>
-  <string name="v6_4_1_short_address_share">Share your address</string>
+  <string name="v6_4_1_short_address">Short permanent contact link</string>
+  <string name="v6_4_1_short_address_create">Create your permanent contact link</string>
+  <string name="v6_4_1_short_address_update">Update your permanent contact link</string>
+  <string name="v6_4_1_short_address_share">Share your permanent contact link</string>
   <string name="v6_4_1_new_interface_languages">4 new interface languages</string>
   <string name="v6_4_1_new_interface_languages_descr">Catalan, Indonesian, Romanian and Vietnamese - thanks to our users!</string>
   <string name="v6_5_public_channels">Public channels - speak freely 🚀</string>
@@ -2717,14 +2735,14 @@
   <string name="v6_5_safe_web_links">Safe web links</string>
   <string name="v6_5_safe_web_links_descr">- opt-in to send link previews.\n- use SOCKS proxy if enabled.\n- prevent hyperlink phishing.\n- remove link tracking.</string>
   <string name="v6_5_non_profit_governance">Non-profit governance</string>
-  <string name="v6_5_non_profit_governance_descr">To make Keyline network last.</string>
+  <string name="v6_5_non_profit_governance_descr">To make SimpleX Network last.</string>
   <string name="v7_0_invest_descr" translatable="false">Crowdfunding on Wefunder.</string>
   <string name="v7_0_crowdfunding" translatable="false">Crowdfunding on Wefunder</string>
   <string name="v7_0_invest_learn_more" translatable="false">Learn more on Wefunder</string>
-  <string name="invest_banner_title" translatable="false">Invest in Keyline!</string>
+  <string name="invest_banner_title" translatable="false">Invest in SimpleX Chat!</string>
   <string name="invest_banner_subtitle" translatable="false">Crowdfunding on Wefunder</string>
-  <string name="invest_settings_title" translatable="false">Own a part of Keyline</string>
-  <string name="v7_0_simplex_names">Keyline public names (BETA)</string>
+  <string name="invest_settings_title" translatable="false">Own a part of SimpleX Chat</string>
+  <string name="v7_0_simplex_names">KeyLine public names (BETA)</string>
   <string name="v7_0_simplex_names_descr">Public names for your channel or business.</string>
   <string name="v7_0_channels">Better channels 📢</string>
   <string name="v7_0_channels_previews">Create web preview.</string>
@@ -2841,7 +2859,7 @@
   <string name="connect_plan_you_are_already_connecting_to_vName"><![CDATA[You are already connecting to <b>%1$s</b>.]]></string>
   <string name="connect_plan_already_connecting">Already connecting!</string>
   <string name="connect_plan_you_are_already_connecting_via_this_one_time_link">You are already connecting via this one-time link!</string>
-  <string name="connect_plan_this_is_your_own_simplex_address">This is your own Keyline address!</string>
+  <string name="connect_plan_this_is_your_own_simplex_address">This is your own permanent contact link!</string>
   <string name="connect_plan_repeat_connection_request">Repeat connection request?</string>
   <string name="connect_plan_you_have_already_requested_connection_via_this_address">You have already requested connection via this address!</string>
   <string name="connect_plan_join_your_group">Join your group?</string>
@@ -3039,7 +3057,7 @@
   <string name="enter_relay_name">Enter relay name…</string>
   <string name="use_relay">Use relay</string>
   <string name="test_relay">Test relay</string>
-  <string name="use_for_new_channels">Use for new channels</string>
+  <string name="use_for_new_channels">Use for new public groups</string>
   <string name="delete_relay">Delete relay</string>
   <string name="test_relay_to_retrieve_name"><![CDATA[<b>Test relay</b> to retrieve its name.]]></string>
   <string name="relay_test_failed_alert">Relay test failed!</string>
@@ -3058,12 +3076,12 @@
 
   <!-- OperatorView.kt / ProtocolServersView.kt -->
   <string name="chat_relays">Chat relays</string>
-  <string name="chat_relays_forward_messages_in_channels">Chat relays forward messages in channels you create.</string>
+  <string name="chat_relays_forward_messages_in_channels">Chat relays forward messages in public groups you create.</string>
 
   <!-- ChannelRelaysView.kt -->
   <string name="channel_relays_title">Chat relays</string>
   <string name="no_chat_relays">No chat relays</string>
-  <string name="chat_relays_forward_messages">Chat relays forward messages to channel subscribers.</string>
+  <string name="chat_relays_forward_messages">Chat relays forward messages to public group subscribers.</string>
   <string name="relay_conn_status_connected">connected</string>
   <string name="relay_conn_status_connecting">connecting</string>
   <string name="relay_conn_status_deleted">deleted</string>
@@ -3097,7 +3115,7 @@
   <string name="relay_bar_connected">%1$d/%2$d relays connected</string>
   <string name="relay_bar_no_relays">No relays</string>
   <string name="relay_bar_owner_no_delivery">Add relays to restore message delivery.</string>
-  <string name="relay_bar_subscriber_waiting">Waiting for channel owner to add relays.</string>
+  <string name="relay_bar_subscriber_waiting">Waiting for public group owner to add relays.</string>
 
   <!-- GroupMemberInfoView.kt channel-related -->
   <string name="member_info_section_title_relay">Relay</string>
@@ -3105,34 +3123,34 @@
   <string name="member_info_section_title_moderator">Moderator</string>
   <string name="member_info_section_title_contributor">Contributor</string>
   <string name="member_info_section_title_subscriber">Subscriber</string>
-  <string name="info_row_channel">Channel</string>
+  <string name="info_row_channel">Public group</string>
   <string name="info_row_relay_link">Relay link</string>
   <string name="info_row_relay_address">Relay address</string>
   <string name="via_relay_hostname">via %1$s</string>
   <string name="share_relay_address">Share relay address</string>
-  <string name="relay_section_footer_owner">Subscribers use relay link to connect to the channel.\nRelay address was used to set up this relay for the channel.</string>
-  <string name="relay_section_footer_subscriber">You connected to the channel via this relay link.</string>
+  <string name="relay_section_footer_owner">Subscribers use relay link to connect to the public group.\nRelay address was used to set up this relay for the public group.</string>
+  <string name="relay_section_footer_subscriber">You connected to the public group via this relay link.</string>
   <string name="button_remove_subscriber">Remove subscriber</string>
   <string name="button_remove_relay">Remove relay</string>
   <string name="button_remove_relay_question">Remove relay?</string>
-  <string name="relay_will_be_removed_from_channel">Relay will be removed from channel - this cannot be undone!</string>
+  <string name="relay_will_be_removed_from_channel">Relay will be removed from public group - this cannot be undone!</string>
   <string name="last_active_relay_warning">This is the last active relay. Removing it will prevent message delivery to subscribers.</string>
   <string name="block_subscriber_for_all_question">Block subscriber for all?</string>
 
   <!-- AddChannelView.kt -->
-  <string name="create_channel_title">Create public channel</string>
-  <string name="create_channel_button">Create public channel</string>
-  <string name="channel_display_name_field">Channel name</string>
-  <string name="creating_channel">Creating channel</string>
-  <string name="error_creating_channel">Error creating channel</string>
+  <string name="create_channel_title">New public group</string>
+  <string name="create_channel_button">Create public group</string>
+  <string name="channel_display_name_field">Public group name</string>
+  <string name="creating_channel">Creating public group</string>
+  <string name="error_creating_channel">Error creating public group</string>
   <string name="relay_results">Relay results:</string>
   <string name="connection_reached_limit_of_undelivered_messages">The connection reached the limit of undelivered messages</string>
   <string name="network_error">Network error</string>
   <string name="error_prefix">Error</string>
-  <string name="cancel_creating_channel_question">Cancel creating channel?</string>
-  <string name="cancel_channel_alert_msg">Your new channel %1$s is connected to %2$d of %3$d relays.\nIf you cancel, the channel will be deleted - you can create it again.</string>
-  <string name="enable_at_least_one_chat_relay">Enable at least one chat relay to create a channel.</string>
-  <string name="your_profile_shared_with_channel_relays">Your profile %1$s will be shared with channel relays and subscribers.\nRelays can access channel messages.</string>
+  <string name="cancel_creating_channel_question">Cancel creating public group?</string>
+  <string name="cancel_channel_alert_msg">Your new public group %1$s is connected to %2$d of %3$d relays.\nIf you cancel, the public group will be deleted - you can create it again.</string>
+  <string name="enable_at_least_one_chat_relay">Enable at least one chat relay to create a public group.</string>
+  <string name="your_profile_shared_with_channel_relays">Your profile %1$s will be shared with this group\'s relay servers and members.\nPublic groups aren\'t end-to-end encrypted. The relay servers can read posts, and anyone with the link can join. Use a private group for private conversations.</string>
   <string name="configure_relays">Configure relays</string>
   <string name="relay_status_failed">failed</string>
   <string name="add_relay_button">Add relay</string>
@@ -3146,16 +3164,16 @@
   <string name="relay_connection_failed">Relay connection failed</string>
   <string name="not_all_relays_connected">Not all relays connected</string>
   <string name="wait_verb">Wait</string>
-  <string name="channel_will_start_with_relays">Channel will start working with %1$d of %2$d relays. Continue?</string>
+  <string name="channel_will_start_with_relays">Public group will start working with %1$d of %2$d relays. Continue?</string>
 
   <!-- ConnectPlan.kt channel-related -->
   <string name="relay_address_alert_title">Relay address</string>
   <string name="relay_address_alert_message">This is a chat relay address, it cannot be used to connect.</string>
-  <string name="connect_plan_open_channel">Open channel</string>
+  <string name="connect_plan_open_channel">Open public group</string>
   <string name="connect_plan_you_are_subscriber">You are a subscriber</string>
   <string name="connect_plan_you_are_contributor">You are a contributor</string>
-  <string name="connect_plan_this_is_your_link_for_channel">Your channel</string>
-  <string name="connect_plan_this_is_your_link_for_channel_vName"><![CDATA[This is your link for channel <b>%1$s</b>!]]></string>
+  <string name="connect_plan_this_is_your_link_for_channel">Your public group</string>
+  <string name="connect_plan_this_is_your_link_for_channel_vName"><![CDATA[This is your link for public group <b>%1$s</b>!]]></string>
 
   <!-- ChatListNavLinkView.kt channel-related -->
   <string name="unblock_subscriber_for_all_question">Unblock subscriber for all?</string>
@@ -3172,15 +3190,15 @@
   <string name="close_behavior_dialog_text">If you choose Close, messages won\'t be received.\nYou can change it later in Appearance settings.</string>
   <string name="close_behavior_dialog_close">Close the app</string>
   <string name="close_behavior_dialog_minimize">Minimize to tray</string>
-  <string name="tray_show">Show Keyline</string>
-  <string name="tray_quit">Quit Keyline</string>
-  <string name="tray_tooltip">Keyline</string>
-  <string name="tray_tooltip_unread">Keyline — %d unread</string>
+  <string name="tray_show">Show KeyLine</string>
+  <string name="tray_quit">Quit KeyLine</string>
+  <string name="tray_tooltip">KeyLine</string>
+  <string name="tray_tooltip_unread">KeyLine — %d unread</string>
   <string name="appearance_minimize_to_tray">Close to tray</string>
   <string name="appearance_minimize_to_tray_desc">Runs in background to receive messages</string>
-  <string name="badge_supports_simplex">%s supports Keyline.</string>
-  <string name="badge_supported_simplex">%1$s supported Keyline. The badge expired on %2$s.</string>
-  <string name="badge_invested">%s invested in Keyline crowdfunding.</string>
+  <string name="badge_supports_simplex">%s supports SimpleX Chat.</string>
+  <string name="badge_supported_simplex">%1$s supported SimpleX Chat. The badge expired on %2$s.</string>
+  <string name="badge_invested">%s invested in SimpleX Chat crowdfunding.</string>
   <string name="badge_unverified_title">Unverified badge</string>
   <string name="badge_unverified_desc">This badge could not be verified and may not be genuine.</string>
   <string name="badge_unknown_key_title">Badge cannot be verified</string>
@@ -3209,9 +3227,9 @@
   <string name="badges_choose_your_badge_title">Choose your badge</string>
   <string name="badges_choose_your_badge_lede">Larger files that stay available longer.</string>
   <string name="badges_how_long_title">How long?</string>
-  <string name="badges_support_simplex_title">Support Keyline</string>
+  <string name="badges_support_simplex_title">Support SimpleX</string>
   <string name="badges_support_simplex_body">Get a badge to send larger files (2-5GB) that stay available longer (7-21 days), and to show it on your profile.</string>
-  <string name="badges_why_simplex_is_built">How Keyline works</string>
+  <string name="badges_why_simplex_is_built">How KeyLine works</string>
   <string name="badges_redeem_code_button">Redeem badge code</string>
   <string name="badges_continue">Continue</string>
   <string name="badges_how_it_works_button">How badges protect your privacy</string>
@@ -3221,10 +3239,10 @@
   <string name="badges_how_it_works_p3">Nobody can link two different proofs to each other or to the purchase.</string>
   <string name="badges_how_it_works_read_more_with_link"><![CDATA[Read more in <font color="#0088ff">our blog</font>.]]></string>
   <string name="badges_preview_my_nickname">My nickname</string>
-  <string name="badges_banner_title">Support Keyline</string>
+  <string name="badges_banner_title">Support SimpleX</string>
   <string name="badges_banner_subtitle">Get badge + better files</string>
-  <string name="badges_banner_dismiss_message">You can support Keyline later in Settings.</string>
-  <string name="badges_larger_files_longer">Support Keyline to send larger files that stay available longer</string>
+  <string name="badges_banner_dismiss_message">You can support SimpleX later in Settings.</string>
+  <string name="badges_larger_files_longer">Support SimpleX to send larger files that stay available longer</string>
   <string name="badges_purchase_error">Purchase error</string>
   <string name="badges_check_your_order_title">Check your order</string>
   <string name="badges_order_duration">Duration</string>
@@ -3361,13 +3379,13 @@
   <string name="badges_investor_offer_supporter">Not available.</string>
   <string name="badges_investor_offer_legend">Not available.</string>
   <string name="badges_investor_offer_learn_more">Learn more on Wefunder</string>
-  <string name="v7_1_invest">Own a part of Keyline! 🚀</string>
+  <string name="v7_1_invest">Own a part of SimpleX Chat! 🚀</string>
   <string name="v7_1_supporter_badge_title">Supporter badges</string>
   <string name="v7_1_supporter_badge_body">Send larger files\navailable for longer.</string>
   <string name="v7_1_supporter_badge_descr">Larger files available for longer.</string>
-  <string name="v7_1_supporter_badge_get">Support Keyline and get a badge.</string>
+  <string name="v7_1_supporter_badge_get">Support SimpleX and get a badge.</string>
   <string name="v7_1_supporter_badge_have">You already have a badge!</string>
-  <string name="v7_1_simplex_names">Keyline public names</string>
+  <string name="v7_1_simplex_names">KeyLine public names</string>
   <string name="v7_1_simplex_names_descr">Sale starts on December 12.</string>
   <string name="v7_1_channels">Safer channels</string>
   <string name="v7_1_channels_descr">Add moderators and sign every message.</string>
@@ -3382,4 +3400,16 @@
   <string name="keyline_chat_info">Contact info</string>
   <string name="keyline_call_when_connected">You can call once you are connected.</string>
   <string name="keyline_attach_when_connected">You can send photos and files once you are connected.</string>
+  <!-- Keyline 2.0: no-VPN call prompt. Copy approved by Legal (27 Nov 2026); swap wording here only. -->
+  <string name="keyline_novpn_title">No VPN detected</string>
+  <string name="keyline_novpn_body">The other person on this call may see your IP address. Always use relay hides it from them. The relay server sees both IP addresses and call times, but not the call, which is end-to-end encrypted.</string>
+  <string name="keyline_novpn_always_relay">Always use relay</string>
+  <string name="keyline_novpn_not_now">Not now</string>
+  <string name="keyline_novpn_learn_more">Learn more</string>
+  <!-- KeyLine 2.0 public-group labels: review option-3 wording, approved 27 Nov 2026 (legal-2.0/option3-replacements.md Table A) -->
+  <string name="keyline_public_group_label">Public groups aren\'t end-to-end encrypted. The relay servers can read posts, and anyone with the link can join. Use a private group for private conversations.</string>
+  <string name="keyline_join_public_group_title">Join this public group?</string>
+  <string name="keyline_join_public_group_join">Join</string>
+  <string name="keyline_new_public_group_sheet">New public group (Not end-to-end encrypted)</string>
+  <string name="keyline_relay_help">The relay is run by SimpleX Chat Ltd. It can see both IP addresses and call times, not the audio or video.</string>
 </resources>

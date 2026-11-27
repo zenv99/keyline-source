@@ -74,7 +74,8 @@ class CallActivity: ComponentActivity(), ServiceConnection {
           it?.remoteHostId == remoteHostId && it?.contact?.id == chatId
         }
         if (invitation != null) {
-          m.callManager.acceptIncomingCall(invitation = invitation)
+          // Keyline 1.0.5: notification Accept (lock screen) shows the video relay notice first; Cancel leaves it ringing
+          chat.simplex.common.views.call.keylineCallPrivacyGate(invitation.callType.media) { m.callManager.acceptIncomingCall(invitation = invitation) }
         }
       }
     }
@@ -354,7 +355,8 @@ fun IncomingCallLockScreenAlert(invitation: RcvCallInvitation, chatModel: ChatMo
     },
     acceptCall = {
       AppLock.recheckAuthState()
-      cm.acceptIncomingCall(invitation = invitation)
+      // Keyline 1.0.5: lock-screen Accept shows the video relay notice first (CallActivity hosts AlertManager)
+      chat.simplex.common.views.call.keylineCallPrivacyGate(invitation.callType.media) { cm.acceptIncomingCall(invitation = invitation) }
     },
     openApp = {
       val intent = Intent(context, MainActivity::class.java)

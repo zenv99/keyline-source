@@ -28,6 +28,7 @@ import chat.simplex.common.views.ProfileNameField
 import chat.simplex.common.views.helpers.*
 import chat.simplex.common.views.helpers.DatabaseUtils.ksAppPassword
 import chat.simplex.common.views.helpers.DatabaseUtils.ksSelfDestructPassword
+import chat.simplex.common.views.keyline.KeylinePrivacyFlags
 import chat.simplex.common.views.isValidDisplayName
 import chat.simplex.common.views.localauth.SetAppPasscodeView
 import chat.simplex.common.views.onboarding.ReadableText
@@ -618,9 +619,9 @@ fun SimplexLockView(
               SetAppPasscodeView(
                 passcodeKeychain = ksSelfDestructPassword,
                 prohibitedPasscodeKeychain = ksAppPassword,
-                reason = generalGetString(MR.strings.self_destruct),
+                reason = generalGetString(if (KeylinePrivacyFlags.enabled()) MR.strings.panic_wipe_pin else MR.strings.self_destruct),
                 submit = {
-                  selfDestructPasscodeAlert(generalGetString(MR.strings.self_destruct_passcode_changed))
+                  selfDestructPasscodeAlert(generalGetString(if (KeylinePrivacyFlags.enabled()) MR.strings.panic_wipe_pin_changed else MR.strings.self_destruct_passcode_changed))
                 }, cancel = {
                   passcodeAlert(generalGetString(MR.strings.passcode_not_changed))
                 },
@@ -694,7 +695,60 @@ fun SimplexLockView(
         }
       }
     }
-    if (performLA.value && laMode.value == LAMode.PASSCODE) {
+    if (KeylinePrivacyFlags.enabled()) {
+      SectionDividerSpaced()
+      SectionView(stringResource(MR.strings.panic_wipe_pin)) {
+        val passcodeLockOn = performLA.value && laMode.value == LAMode.PASSCODE
+        val openInfo = {
+          ModalManager.start.showModal {
+            SelfDestructInfoView()
+          }
+        }
+        if (passcodeLockOn) {
+          SettingsActionItemWithContent(null, null, click = openInfo) {
+            SharedPreferenceToggleWithIcon(
+              stringResource(MR.strings.enable_panic_wipe_pin),
+              painterResource(MR.images.ic_info),
+              openInfo,
+              remember { selfDestructPref.state }.value
+            ) {
+              toggleSelfDestruct(selfDestructPref)
+            }
+          }
+
+          if (remember { selfDestructPref.state }.value) {
+            Column(Modifier.padding(horizontal = DEFAULT_PADDING, vertical = DEFAULT_PADDING_HALF)) {
+              Text(
+                stringResource(MR.strings.panic_wipe_new_display_name),
+                fontSize = 16.sp,
+                modifier = Modifier.padding(bottom = DEFAULT_PADDING_HALF)
+              )
+              ProfileNameField(selfDestructDisplayName, "", { isValidDisplayName(it.trim()) })
+              LaunchedEffect(selfDestructDisplayName.value) {
+                val new = selfDestructDisplayName.value
+                if (isValidDisplayName(new) && selfDestructDisplayNamePref.get() != new) {
+                  selfDestructDisplayNamePref.set(new)
+                }
+              }
+            }
+            SectionItemView({ changeSelfDestructPassword() }) {
+              Text(
+                stringResource(MR.strings.change_panic_wipe_pin),
+                color = MaterialTheme.colors.primary
+              )
+            }
+          }
+        } else {
+          SectionItemView(openInfo) {
+            Text(
+              stringResource(MR.strings.panic_wipe_pin_requires_app_passcode),
+              color = MaterialTheme.colors.secondary
+            )
+          }
+        }
+      }
+    } else if (performLA.value && laMode.value == LAMode.PASSCODE) {
+      // Upstream self-destruct, original place and original strings (1.0.5 flag off).
       SectionDividerSpaced()
       SectionView(stringResource(MR.strings.self_destruct_passcode)) {
         val openInfo = {
@@ -742,16 +796,27 @@ fun SimplexLockView(
 }
 
 @Composable
-private fun SelfDestructInfoView() {
+fun SelfDestructInfoView() {
   ColumnWithScrollBar(
     Modifier.fillMaxWidth().padding(horizontal = DEFAULT_PADDING),
   ) {
-    AppBarTitle(stringResource(MR.strings.self_destruct), withPadding = false)
-    ReadableText(stringResource(MR.strings.if_you_enter_self_destruct_code))
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-      TextListItem("1.", stringResource(MR.strings.all_app_data_will_be_cleared))
-      TextListItem("2.", stringResource(MR.strings.app_passcode_replaced_with_self_destruct))
-      TextListItem("3.", stringResource(MR.strings.empty_chat_profile_is_created))
+    if (KeylinePrivacyFlags.enabled()) {
+      AppBarTitle(stringResource(MR.strings.panic_wipe_pin), withPadding = false)
+      ReadableText(stringResource(MR.strings.if_you_enter_panic_wipe_pin))
+      Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        TextListItem("1.", stringResource(MR.strings.panic_wipe_deletes_chats_keys_files))
+        TextListItem("2.", stringResource(MR.strings.app_passcode_replaced_with_panic_wipe_pin))
+        TextListItem("3.", stringResource(MR.strings.empty_chat_profile_after_panic_wipe))
+      }
+      ReadableText(stringResource(MR.strings.panic_wipe_sent_messages_remain_legal_notice))
+    } else {
+      AppBarTitle(stringResource(MR.strings.self_destruct), withPadding = false)
+      ReadableText(stringResource(MR.strings.if_you_enter_self_destruct_code))
+      Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        TextListItem("1.", stringResource(MR.strings.all_app_data_will_be_cleared))
+        TextListItem("2.", stringResource(MR.strings.app_passcode_replaced_with_self_destruct))
+        TextListItem("3.", stringResource(MR.strings.empty_chat_profile_is_created))
+      }
     }
     SectionBottomSpacer()
   }
@@ -764,10 +829,10 @@ private fun EnableSelfDestruct(
 ) {
   Surface(Modifier.fillMaxSize(), color = MaterialTheme.colors.background.copy(1f), contentColor = LocalContentColor.current) {
     SetAppPasscodeView(
-      passcodeKeychain = ksSelfDestructPassword, prohibitedPasscodeKeychain = ksAppPassword, title = generalGetString(MR.strings.set_passcode), reason = generalGetString(MR.strings.enabled_self_destruct_passcode),
+      passcodeKeychain = ksSelfDestructPassword, prohibitedPasscodeKeychain = ksAppPassword, title = generalGetString(MR.strings.set_passcode), reason = generalGetString(if (KeylinePrivacyFlags.enabled()) MR.strings.enabled_panic_wipe_pin else MR.strings.enabled_self_destruct_passcode),
       submit = {
         selfDestruct.set(true)
-        selfDestructPasscodeAlert(generalGetString(MR.strings.self_destruct_passcode_enabled))
+        selfDestructPasscodeAlert(generalGetString(if (KeylinePrivacyFlags.enabled()) MR.strings.panic_wipe_pin_enabled else MR.strings.self_destruct_passcode_enabled))
       },
       cancel = {},
       close = close
@@ -849,7 +914,11 @@ private fun passcodeAlert(title: String) {
 }
 
 private fun selfDestructPasscodeAlert(title: String) {
-  AlertManager.shared.showAlertMsg(title, generalGetString(MR.strings.if_you_enter_passcode_data_removed))
+  val body = generalGetString(
+    if (KeylinePrivacyFlags.enabled()) MR.strings.if_you_enter_panic_wipe_pin_data_removed
+    else MR.strings.if_you_enter_passcode_data_removed
+  )
+  AlertManager.shared.showAlertMsg(title, body)
 }
 
 fun laTurnedOnAlert() = AlertManager.shared.showAlertMsg(

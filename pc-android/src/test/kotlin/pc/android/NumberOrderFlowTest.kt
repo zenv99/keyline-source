@@ -23,10 +23,13 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class) @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 class NumberOrderFlowTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
+    // Keyline 2.0: Get a number is hidden in the app (KeylineFeatures.GET_A_NUMBER off); these tests still cover the hidden code.
+    @org.junit.Before fun showHiddenGetANumber() { pc.android.KeylineFeatures.getANumberForTests = true }
+    @org.junit.After fun hideGetANumberAgain() { pc.android.KeylineFeatures.getANumberForTests = false }
     private fun store() = NumberOrderStore(File(ApplicationProvider.getApplicationContext<android.content.Context>().noBackupFilesDir, "orders-" + System.nanoTime() + ".txt"))
     private fun text(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().config[SemanticsProperties.Text].joinToString { it.text }
 
-    @Ignore("Withdrawn Keyline-sold number plans are not in the customer UI; see docs/internal/legacy-plans.md")
+    @Ignore("Withdrawn KeyLine-sold number plans are not in the customer UI; see docs/internal/legacy-plans.md")
     @Test fun pick_us_number_order_is_saved_pending_never_active() {
         val st = store()
         rule.setContent { KeylineTheme { NumbersTab(MockNumberDirectoryProvider(), initialPage = "picker", sellsTelecom = true, initialCountry = "US", orderStore = st) } }
@@ -64,7 +67,7 @@ class NumberOrderFlowTest {
         assertEquals(pc.pstn.NumberOrderStatus.BURNED, st.load().orders.single().status)
     }
 
-    @Ignore("Withdrawn Keyline-sold number plans are not in the customer UI; see docs/internal/legacy-plans.md")
+    @Ignore("Withdrawn KeyLine-sold number plans are not in the customer UI; see docs/internal/legacy-plans.md")
     @Test fun non_nanp_country_orders_by_city_and_india_not_sold() {
         val st = store()
         rule.setContent { KeylineTheme { NumbersTab(MockNumberDirectoryProvider(), initialPage = "picker", sellsTelecom = true, initialCountry = "GB", orderStore = st) } }
@@ -88,7 +91,7 @@ class NumberOrderFlowTest {
         rule.onNodeWithText("Plus: 300 minutes + 100 texts a month", substring = true, useUnmergedTree = true).assertExists()
     }
 
-    @Ignore("Withdrawn Keyline-sold number plans are not in the customer UI; see docs/internal/legacy-plans.md")
+    @Ignore("Withdrawn KeyLine-sold number plans are not in the customer UI; see docs/internal/legacy-plans.md")
     @Test fun browse_pins_us_canada_popular_then_az_with_index() {
         rule.setContent { KeylineTheme { NumbersTab(MockNumberDirectoryProvider(), initialPage = "picker", sellsTelecom = true, orderStore = store()) } }
         rule.onNodeWithTag("kl-numbers-from", useUnmergedTree = true).assertExists()
@@ -177,7 +180,7 @@ class NumberOrderFlowTest {
         rule.setContent { KeylineTheme { NumbersTab(MockNumberDirectoryProvider(), initialPage = "add_saved", initialAddPartnerId = "maya", orderStore = st) } }
         rule.onNodeWithTag("kl-add-number").assertExists()
         rule.onNodeWithTag("kl-add-powered", useUnmergedTree = true).assertTextEquals("Powered by Maya Mobile")
-        rule.onNodeWithText("Keyline did not sell or provide the number", substring = true, useUnmergedTree = true).assertExists()
+        rule.onNodeWithText("KeyLine did not sell or provide the number", substring = true, useUnmergedTree = true).assertExists()
         rule.onNodeWithTag("kl-add-number-disclosure", useUnmergedTree = true).assertTextEquals(AffiliateLinks.DISCLOSURE)
         rule.onNodeWithTag("kl-add-number-input").performTextInput("+1 212 555 0100")
         rule.onNodeWithTag("kl-add-number-label").performTextInput("Work")

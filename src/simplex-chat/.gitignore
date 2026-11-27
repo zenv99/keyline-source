@@ -89,3 +89,18 @@ apps/android/app/release
 apps/multiplatform/.kotlin/sessions
 # anywhere in the tree: this file holds a real BTCPay api_key and webhook_secret
 badge_service.ini
+
+# KeyLine 2.0 pre-release (secret-scan-2.0.md): signing material, service credentials and keys never belong in git.
+# Upstream's tracked TLS test fixtures (tests/fixtures/tls/server.key etc.) are unaffected.
+*.jks
+*.keystore
+*.p12
+*.pfx
+key.properties
+keystore.properties
+*-keystore.properties
+google-services.json
+.env
+!.env.example
+*.p8
+hs_ed25519_secret_key

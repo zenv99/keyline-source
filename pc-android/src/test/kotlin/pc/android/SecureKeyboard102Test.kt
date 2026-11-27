@@ -37,7 +37,7 @@ class SecureKeyboard102Test {
     @Test fun card_copy_noPrice_dismiss() {
         rule.activity.getSharedPreferences("keyline_ui", 0).edit().clear().commit()
         rule.setContent { PcTheme(dark = true, dynamic = false) { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            KeylineTheme { KeylineSettingsTab(SettingsUi("Maya Demo", "@maya.demo", ProfileVisibility.ANONYMOUS, null, NotifChoice.values().first(), "Relays", "Keyline 1.0.2"), SettingsActions()) }
+            KeylineTheme { KeylineSettingsTab(SettingsUi("Maya Demo", "ID +0 1111 2222 3333 4444", null, NotifChoice.values().first(), "Relays", "KeyLine 1.0.2"), SettingsActions()) }
         } } }
         rule.onNodeWithText("Is your keyboard safe?").assertExists()
         rule.onNodeWithText(KeylineTeamApps.KEYBOARD_FACT, substring = true).assertExists()
@@ -57,7 +57,7 @@ class SecureKeyboard102Test {
     @Test fun team_section_logo_and_aplus_features() {
         rule.activity.getSharedPreferences("keyline_ui", 0).edit().clear().commit()
         rule.setContent { PcTheme(dark = true, dynamic = false) { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            KeylineTheme { KeylineSettingsTab(SettingsUi("Maya Demo", "@maya.demo", ProfileVisibility.ANONYMOUS, null, NotifChoice.values().first(), "Relays", "Keyline 1.0.2"), SettingsActions()) }
+            KeylineTheme { KeylineSettingsTab(SettingsUi("Maya Demo", "ID +0 1111 2222 3333 4444", null, NotifChoice.values().first(), "Relays", "KeyLine 1.0.2"), SettingsActions()) }
         } } }
         rule.onNodeWithContentDescription("Secure Keyboard", useUnmergedTree = true).assertExists()
         rule.onNodeWithText("Auto-translate across 20 languages", substring = true).assertExists()
@@ -75,7 +75,7 @@ class SecureKeyboard102Test {
         } } }
         rule.onNodeWithText("Weak signal. Send a voice message or text until it improves.", useUnmergedTree = true).assertExists()
         capture("1.0.2-call-weak-signal")
-        rule.onNodeWithTag("pc-poor-switch", useUnmergedTree = true).assertDoesNotExist() // no button
+        rule.onNodeWithTag("pc-poor-switch", useUnmergedTree = true).assertDoesNotExist() // the owner 11:11: no button
         rule.onAllNodesWithText("Message", useUnmergedTree = true).assertCountEquals(0)
     }
 }

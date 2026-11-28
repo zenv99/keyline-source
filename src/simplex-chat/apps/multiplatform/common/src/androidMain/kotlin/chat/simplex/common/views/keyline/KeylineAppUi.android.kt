@@ -726,6 +726,7 @@ private fun HomeHostContent(userPickerState: MutableStateFlow<AnimatedViewState>
           }
         },
         onAppearance = { settingsModal { AppearanceView(it) } },
+        onChatData = { settingsModal { chat.simplex.common.views.database.DatabaseView() } }, // 2.1: top-level Settings row
         onAllSettings = { ModalManager.start.showModalCloseable { close -> SettingsView(chatModel, AppLock::setPerformLA, close) } },
         onAbout = { ModalManager.fullscreen.showCustomModal { close -> KeylineTheme { AboutKeylineScreen(chat.simplex.common.PcBranding.DISPLAY_NAME, close) } } },
         onLegal = { ModalManager.fullscreen.showCustomModal { close -> KeylineTheme { LegalCreditsScreen(close, onFullLicense = ::openAgplLicence, version = chat.simplex.common.PcBranding.DISPLAY_NAME, consentRecord = KeylineConsentStore.record()) } } },
@@ -829,7 +830,9 @@ private fun HomeHostContent(userPickerState: MutableStateFlow<AnimatedViewState>
         if (label == "Invite link") issueInvite { link -> copy("Invite link", link) } else copy(label, v)
       }, onShare = { issueInvite { link -> clipboard.shareText(link) } },
         onCreateLink = { issueInvite() }, onClose = close,
-        creatingLink = creating, settings = { HomeSettings() }, onSavedNumbers = { openSavedNumbers() }) {
+        creatingLink = creating, settings = { HomeSettings() }, onSavedNumbers = { openSavedNumbers() },
+        // 2.1: name and profile photo, through the existing profile editor (photo picker, crop, size limit)
+        onEditProfile = { close(); ModalManager.fullscreen.showCustomModal { c -> chat.simplex.common.views.usersettings.UserProfileView(chatModel, c) } }) {
         QrScannerView(onResult = { code -> close()
           if (KeylineLink.isKeylineLink(code)) PcUiHooks.pendingLink.value = code
           else if (!handleScannedNonLink(code)) withBGApi { planAndConnect(chatModel.remoteHostId(), code, close = null) } })

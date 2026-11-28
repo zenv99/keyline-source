@@ -262,11 +262,34 @@ val keylineChatWaitingForConsent = androidx.compose.runtime.mutableStateOf(false
 fun keylineConsentBlocksStart(): Boolean =
   chat.simplex.common.PcBranding.KEYLINE && appPlatform.isAndroid && chatController.appPrefs.keylineConsentRecord.get().isNullOrEmpty()
 
-/** KeyLine 2.0: after "Agree and continue" on the 1.x sheet, start the engine the way initChatController would have. */
-suspend fun keylineStartAfterConsent() {
-  if (!keylineChatWaitingForConsent.value) return
-  val user = chatModel.currentUser.value ?: chatController.apiGetActiveUser(null) ?: return
+/**
+ * KeyLine 2.0: after "Agree and continue" on the 1.x sheet, start the engine the way initChatController would have.
+ * 2.0.1: runs in its own app-level job, not in the caller's. Saving the consent record removes the consent screen, which
+ * cancels that screen's coroutine scope; in 2.0 the start ran inside it and was cancelled at its first core call, so the
+ * engine stayed stopped and every chat failed to open (core: chatNotStarted) until the app was restarted.
+ */
+fun keylineStartAfterConsent(): Job? {
+  if (!keylineChatWaitingForConsent.value) return null
   keylineChatWaitingForConsent.value = false
-  chatController.startChat(user)
-  platform.androidChatInitializedAndStarted()
+  return keylineTurnOnChats()
+}
+
+/**
+ * KeyLine 2.0.1: starts the chat engine in its own app-level job. Used after Agree and by the chat list's
+ * "Chats are paused, tap to turn on" bar. Before consent it does nothing (the consent screen is shown instead).
+ */
+fun keylineTurnOnChats(): Job? {
+  if (keylineConsentBlocksStart()) return null
+  return withBGApi {
+    try {
+      val user = chatModel.currentUser.value ?: chatController.apiGetActiveUser(null)
+      if (user == null) { keylineChatWaitingForConsent.value = true; return@withBGApi }
+      chatController.startChat(user)
+      withContext(Dispatchers.Main) { chatModel.chatRunning.value = true } // also when the core was already running
+      platform.androidChatInitializedAndStarted()
+    } catch (e: Throwable) {
+      keylineChatWaitingForConsent.value = true
+      Log.e(TAG, "keylineTurnOnChats: ${e.stackTraceToString()}")
+    }
+  }
 }

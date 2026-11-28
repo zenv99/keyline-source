@@ -763,19 +763,12 @@ object ChatController {
       }
       apiStartChat()
       appPrefs.chatStopped.set(false)
-      // Keyline 1.0.5: an install that ran an earlier Keyline version has one of these set (fresh installs have neither).
-      val keylineUpgraded = appPrefs.keylineBrandMigrationDone.get() || appPrefs.keylineTeamCardSweepV2.get()
       if (chat.simplex.common.PcBranding.KEYLINE) {
         blockUpstreamTeamCard(null)
-        val presetChatsRemoved = sweepUpstreamTeamContacts(null)
-        if (!appPrefs.keylineCorrection105Shown.get()) {
-          if (keylineUpgraded || presetChatsRemoved > 0) withContext(Dispatchers.Main) {
-            chat.simplex.common.KeylineCorrection.show { appPrefs.keylineCorrection105Shown.set(true) }
-          } else {
-            // fresh install: nothing to correct; mark it so a later start (when the sweep pref is set) doesn't show it
-            appPrefs.keylineCorrection105Shown.set(true)
-          }
-        }
+        sweepUpstreamTeamContacts(null)
+        // 2.0.1 (owner, 28 Nov 2026): the in-app "What's new: a correction" pop-up is no longer shown. The old builds
+        // were withdrawn; the leftover preset chats are still deleted silently by the sweep above.
+        appPrefs.keylineCorrection105Shown.set(true)
         // Keyline 1.0.2: WhatsApp-style chat screen = chat header on top, not the upstream one-hand bottom toolbar.
         if (!appPrefs.keylineChatLayoutV1.get()) {
           appPrefs.oneHandUI.set(false)
@@ -1414,8 +1407,13 @@ object ChatController {
     val e = (r as? API.Error)?.err
     if (pagination is ChatPagination.Around && e is ChatError.ChatErrorStore && e.storeError is StoreError.ChatItemNotFound) {
       showQuotedItemDoesNotExistAlert()
+    } else if (chat.simplex.common.PcBranding.KEYLINE && e is ChatError.ChatErrorChat && e.errorType is ChatErrorType.ChatNotStarted) {
+      // KeyLine 2.0.1: engine not running -> no alert; the chat list shows "Chats are paused, tap to turn on".
+      withContext(Dispatchers.Main) { chatModel.chatRunning.value = false }
     } else {
-      AlertManager.shared.showAlertMsg(generalGetString(MR.strings.failed_to_parse_chat_title), generalGetString(MR.strings.contact_developers))
+      // KeyLine 2.0.1: name the reason in the alert (error type only: no message text or JSON), so a screenshot is enough to diagnose.
+      val reason = if (e != null && e !is ChatError.ChatErrorInvalidJSON) e.string else r.responseType
+      AlertManager.shared.showAlertMsg(generalGetString(MR.strings.failed_to_parse_chat_title), generalGetString(MR.strings.contact_developers) + "\n\n" + reason.take(200))
     }
     return null
   }

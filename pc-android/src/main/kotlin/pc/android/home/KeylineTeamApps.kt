@@ -11,12 +11,14 @@ object KeylineTeamApps {
     // 1.0.2: real features, taken word for word from the team's software page (A+ Social details). The old
     // "Free on Google Play" was wrong: the site says "Coming soon to App Store & Google Play"; it is a live web app.
     const val APLUS_SUBTITLE = "See who's nearby on a map and chat right away. No swiping, no matching."
-    const val APLUS_FEATURES = "Auto-translate across 20 languages. Messages erased after 7 days."
+    const val APLUS_FEATURES = "Messages can be translated into your language. Messages erased after 7 days."
     fun aplusSubtitle(): String = "$APLUS_SUBTITLE\n$APLUS_FEATURES"
     /** 1.3.7: the app is not on Google Play (the old Play link was a 404); the row opens the A+ Social site. */
     const val APLUS_URL = "https://aplussocial.tech"
-    /** 2.2.4: Download on the Social tab opens the A+ Social card on the software page. */
-    const val APLUS_SOFTWARE_URL = "https://www.archonaerospace.com/software#ventures"
+    /** Public A+ Social page (Social tab Download and any other A+ Social button). Live at aplussocial.tech. Not /app/ (web-app shell) and never the /android-beta Play testing page. */
+    const val APLUS_SOFTWARE_URL = "https://aplussocial.tech"
+    /** Archon software & ventures page. Used by the Social-tab credit line. Domain links only; no App Store or Play links. */
+    const val ARCHON_SOFTWARE_URL = "https://www.archonaerospace.com/software"
 
     /** 1.0.2: Secure Keyboard recommendation card (Settings, "More from our team"). Dismissible; dismissal is remembered. */
     const val KEYBOARD_TITLE = "Is your keyboard safe?"

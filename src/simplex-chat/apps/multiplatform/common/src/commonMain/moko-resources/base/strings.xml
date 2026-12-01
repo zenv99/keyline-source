@@ -393,6 +393,7 @@
   <string name="reply_verb">Reply</string>
   <string name="share_verb">Share</string>
   <string name="copy_verb">Copy</string>
+  <string name="copy_link">Copy link</string>
   <string name="save_simplex_name_question">Save public name?</string>
   <string name="get_simplex_name_beta">Get public name (BETA)</string>
   <string name="channel_simplex_name">Public group public name</string>
@@ -2167,6 +2168,13 @@
 
   <!-- NetworkAndServers.kt -->
   <string name="network_preset_servers_title">Preset servers</string>
+  <!-- KeyLine 2.2.6 proposal for Legal: Network & Servers clarity. -->
+  <string name="network_servers_leave_alone_footer">You can leave these as they are if you're not sure what they do.</string>
+  <string name="network_operator_preset_desc">The default relays. They carry your messages and files.</string>
+  <string name="network_operator_flux_desc">A second operator. With both on, your messages are designed to pass through both, so no single operator sees who talks to whom.</string>
+  <string name="network_operator_recommended">Recommended</string>
+  <string name="network_operator_on">On</string>
+  <string name="network_operator_off">Off</string>
   <string name="operator_review_conditions">Review conditions</string>
   <string name="operator_conditions_accepted">Accepted conditions</string>
   <string name="operator_conditions_accepted_for_enabled_operators_on">Conditions will be automatically accepted for enabled operators on: %s.</string>

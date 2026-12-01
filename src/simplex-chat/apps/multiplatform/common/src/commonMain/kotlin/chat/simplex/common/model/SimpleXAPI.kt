@@ -142,6 +142,8 @@ class AppPreferences {
   val keylineRelayDefaultMigrated = mkBoolPreference("KeylineRelayDefault20Migrated", false)
   /** No-VPN call prompt: "Not now" while the VPN is off; cleared when a VPN is seen on, so it shows again after VPN on -> off. */
   val keylineNoVpnPromptDismissed = mkBoolPreference("KeylineNoVpnPromptDismissed", false)
+  /** KeyLine 2.2.6: first-use "Do you use a VPN?" prompt was answered (Turn on relay, or I use a VPN). Never re-armed. */
+  val keylineHideIpVpnPromptShown = mkBoolPreference("KeylineHideIpVpnPromptShown226", false)
   /** KeyLine 2.0 consent record, on this device only: "conditionsId;termsVersion;privacyVersion;acceptedAtMs" (pc.android.home.KeylineConsent.Record). */
   val keylineConsentRecord = mkStrPreference("KeylineConsent20", null)
   val callOnLockScreen: SharedPreference<CallOnLockScreen> = mkSafeEnumPreference(SHARED_PREFS_WEBRTC_CALLS_ON_LOCK_SCREEN, CallOnLockScreen.default)
@@ -149,6 +151,16 @@ class AppPreferences {
   val laMode = mkEnumPreference(SHARED_PREFS_LA_MODE, LAMode.default) { LAMode.values().firstOrNull { it.name == this } }
   val laLockDelay = mkIntPreference(SHARED_PREFS_LA_LOCK_DELAY, 30)
   val laNoticeShown = mkBoolPreference(SHARED_PREFS_LA_NOTICE_SHOWN, false)
+  /** Written once in runMigrations, before the version-code bump: "new" or "upgrade". */
+  val keylineBioUnlockInstallKind = mkStrPreference("KeylineBioUnlockInstallKind226", null)
+  /** One-time default-on / upgrade-prompt policy has finished (enabled, asked, or no-credential notice shown). */
+  val keylineBioUnlockPolicyDone = mkBoolPreference("KeylineBioUnlockPolicyDone226", false)
+  /** One-time map of leftover short lock delays (10 s–10 min) to Every open (0). */
+  val keylineBioUnlockDelayMigrate226 = mkBoolPreference("KeylineBioUnlockDelayMigrate226", false)
+  /** Elapsed-realtime ms since boot at the last successful unlock (0 = never). Survives process death. */
+  val keylineLaLastUnlockElapsed = mkLongPreference("KeylineLaLastUnlockElapsed", 0L)
+  /** Wall-clock ms at the last successful unlock (0 = never). */
+  val keylineLaLastUnlockWall = mkLongPreference("KeylineLaLastUnlockWall", 0L)
   val webrtcIceServers = mkStrPreference(SHARED_PREFS_WEBRTC_ICE_SERVERS, null)
   val privacyProtectScreen = mkBoolPreference(SHARED_PREFS_PRIVACY_PROTECT_SCREEN, true)
   val privacyAcceptImages = mkBoolPreference(SHARED_PREFS_PRIVACY_ACCEPT_IMAGES, true)
@@ -2146,6 +2158,30 @@ object ChatController {
     return success
   }
 
+  /**
+   * 2.2.5: delete a pending invite in the core (drops the agent/relay queue). Already-gone is success.
+   * Never pops the raw `apiErrorAlert` body; callers show [chat.simplex.common.KeylinePendingDelete] copy.
+   */
+  suspend fun deletePendingContactConnection(rh: Long?, apiId: Long, chatId: String): chat.simplex.common.KeylinePendingDelete.Outcome {
+    val type = ChatType.ContactConnection
+    chatModel.deletedChats.value += rh to type.type + apiId
+    val r = sendCmd(rh, CC.ApiDeleteChat(type, apiId, ChatDeleteMode.Full(notify = false)))
+    val outcome = if (r.result is CR.ContactConnectionDeleted) {
+      chat.simplex.common.KeylinePendingDelete.Outcome.DELETED
+    } else {
+      chat.simplex.common.KeylinePendingDelete.classify(r.responseType, r.details)
+    }
+    if (chat.simplex.common.KeylinePendingDelete.listShouldRefresh(outcome)) {
+      withContext(Dispatchers.Main) {
+        chatModel.chatsContext.removeChat(rh, chatId)
+      }
+    } else {
+      Log.e(TAG, "deletePendingContactConnection: $outcome ${r.responseType} ${r.details}")
+    }
+    chatModel.deletedChats.value -= rh to type.type + apiId
+    return outcome
+  }
+
   suspend fun apiDeleteContact(rh: Long?, id: Long, chatDeleteMode: ChatDeleteMode = ChatDeleteMode.Full(notify = true)): Contact? {
     val type = ChatType.Direct
     chatModel.deletedChats.value += rh to type.type + id
@@ -3312,6 +3348,9 @@ object ChatController {
             withContext(Dispatchers.Main) {
               chatModel.secondaryChatsContext.value?.upsertChatItem(rhId, cInfo, cItem)
             }
+            if (chat.simplex.common.PcBranding.KEYLINE) {
+              chat.simplex.common.views.chat.KeylineViewOnce.onSentItemUpdated(cInfo.id, cItem)
+            }
           }
         }
       is CR.ChatItemUpdated ->
@@ -3967,6 +4006,9 @@ object ChatController {
       }
       withContext(Dispatchers.Main) {
         chatModel.secondaryChatsContext.value?.upsertChatItem(rh, cInfo, cItem)
+      }
+      if (chat.simplex.common.PcBranding.KEYLINE) {
+        chat.simplex.common.views.chat.KeylineViewOnce.onSentItemUpdated(cInfo.id, cItem)
       }
     }
   }
@@ -5698,7 +5740,15 @@ enum class SMPProxyMode {
   @SerialName("never") Never;
 
   companion object {
-    val default = Always
+    /**
+     * KeyLine 2.2.6 (owner, 1 Dec: "relay off by default, just encrypted over the internet ... tor is optional"):
+     * private message routing is OFF by default in KeyLine. Messages go straight to the recipient's SMP server,
+     * still end-to-end encrypted. Upstream SimpleX default (Always) is unchanged for non-KeyLine builds.
+     * This is the preference default, so it applies to new installs and to upgrades that never saved a routing
+     * choice (pref key absent). A stored value (any user save, or a network-settings save) is kept as is.
+     * Users can still turn private routing on in Network & servers > Advanced. No protocol or crypto change.
+     */
+    val default = if (chat.simplex.common.PcBranding.KEYLINE) Never else Always
   }
 }
 

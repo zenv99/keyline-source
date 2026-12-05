@@ -7,7 +7,7 @@ This file lists what was removed or reworded. It applies to every snapshot tag i
 ## What was not changed
 
 - No copyright, license, or SPDX notice was removed or altered in any upstream SimpleX Chat file (`src/simplex-chat/`), or in `LICENSE` or `NOTICE.md`.
-- No functional code, resource, or user-visible string was changed. The only line that looks like a code line is a trailing comment on an otherwise identical statement in a KeyLine test.
+- No functional code, resource, or user-visible string was changed. Several trailing comments were reworded on otherwise identical statements (4 lines in this snapshot: a KeyLine render test, KeylineTabs.kt, and two lines in scripts/check-keyline-no-upstream-brand.py).
 - `README.md` at the repository root (a KeyLine file, not an upstream file) was replaced by a short project readme. It still names the GNU AGPL v3.0 and credits SimpleX Chat Ltd.
 
 ## What was reworded (comments only)

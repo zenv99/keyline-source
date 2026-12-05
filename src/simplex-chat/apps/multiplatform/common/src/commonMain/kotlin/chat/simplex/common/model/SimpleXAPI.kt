@@ -128,6 +128,8 @@ class AppPreferences {
   val keylineMessageFadeIn = mkBoolPreference("KeylineMessageFadeIn", true)
   /** Keyline 2.2.1: Settings > Appearance > Time format. "phone" (default) | "12h" | "24h". See KeylineTimeFormat. */
   val keylineTimeFormat = mkStrPreference("KeylineTimeFormat", "phone")
+  /** Keyline 2.2.9: preset file servers KeyLine took off upload because a nearer one answered faster (one per line). See KeylineXftpFastest. */
+  val keylineXftpDemoted = mkStrPreference("KeylineXftpDemoted229", "")
   /** Keyline 2.2.1: one-time cleanup of phantom pending invites (KeylinePhantomInvites). Since = first start of 2.2.1 (ms). */
   val keylinePhantomInviteCleanupSince = mkLongPreference("KeylinePhantomInviteCleanupSince", 0L)
   val keylinePhantomInviteCleanupDone = mkBoolPreference("KeylinePhantomInviteCleanup221Done", false)
@@ -138,6 +140,9 @@ class AppPreferences {
   // Existing installs keep relay ON through the one-time migration in runMigrations (keylineMigrateRelayDefault).
   val webrtcPolicyRelay = mkBoolPreference(SHARED_PREFS_WEBRTC_POLICY_RELAY, false)
   /** True when the relay setting was ever written (by the user, an import, or the migration). */
+  /** KeyLine 2.2.10: send seen receipts to every contact that supports them (off: Trusted contacts only). */
+  val keylineSeenReceiptsAll = mkBoolPreference("KeylineSeenReceiptsAll", false)
+  val keylineTrustedExplainerShown = mkBoolPreference("KeylineTrustedExplainerShown", false)
   fun webrtcPolicyRelayStored(): Boolean = settings.hasKey(SHARED_PREFS_WEBRTC_POLICY_RELAY)
   val keylineRelayDefaultMigrated = mkBoolPreference("KeylineRelayDefault20Migrated", false)
   /** No-VPN call prompt: "Not now" while the VPN is off; cleared when a VPN is seen on, so it shows again after VPN on -> off. */
@@ -800,6 +805,8 @@ object ChatController {
         chat.simplex.common.KeylinePhantomInvites.migrateAndSweep(chatModel.chats.value.filter { it.remoteHostId == null })
       }
       withLongRunningApi { BadgeStore.presentUnfinished() }
+      // Keyline 2.2.9: upload voice notes and files to the nearest file server (event: chat start)
+      if (chat.simplex.common.PcBranding.KEYLINE) withBGApi { chat.simplex.common.KeylineXftpFastest.refresh(null) }
       if (appPrefs.shouldDeleteDatabaseBackups.get()) {
         deleteDatabaseBackups()
         appPrefs.shouldDeleteDatabaseBackups.set(false)
@@ -3311,6 +3318,10 @@ object ChatController {
         r.chatItems.forEach { chatItem ->
           val cInfo = chatItem.chatInfo
           val cItem = chatItem.chatItem
+          if (chat.simplex.common.views.chat.KeylineSeen.isSignal(cItem)) { // KeyLine 2.2.10: hidden seen signal
+            chat.simplex.common.views.chat.KeylineSeen.onSignalItem(rhId, cInfo, cItem)
+            return@forEach
+          }
           if (active(r.user)) {
             withContext(Dispatchers.Main) {
               chatModel.chatsContext.addChatItem(rhId, cInfo, cItem)
@@ -3341,7 +3352,7 @@ object ChatController {
         r.chatItems.forEach { chatItem ->
           val cInfo = chatItem.chatInfo
           val cItem = chatItem.chatItem
-          if (!cItem.isDeletedContent && active(r.user)) {
+          if (!cItem.isDeletedContent && active(r.user) && !chat.simplex.common.views.chat.KeylineSeen.isSignal(cItem)) {
             withContext(Dispatchers.Main) {
               chatModel.chatsContext.upsertChatItem(rhId, cInfo, cItem)
             }
@@ -3684,9 +3695,11 @@ object ChatController {
       }
       is CR.CallInvitation -> {
         val inv = r.callInvitation.copy(remoteHostId = rhId)
+        chat.simplex.common.views.call.KlCallTime.start("callee: invitation received (ringing)") // KeyLine 2.2.10
         if (chat.simplex.common.views.call.PcCallHooks.onInvitation?.invoke(inv) != true) chatModel.callManager.reportNewIncomingCall(inv)
       }
       is CR.CallOffer -> {
+        chat.simplex.common.views.call.KlCallTime.mark("caller: offer received") // KeyLine 2.2.10
         if (chat.simplex.common.views.call.PcCallHooks.onOffer?.invoke(r) != true) withCall(r, r.contact) { call ->
           chatModel.activeCall.value = call.copy(callState = CallState.OfferReceived, hasSharedKey = r.sharedKey != null)
           if (r.askConfirmation) {
@@ -3697,6 +3710,7 @@ object ChatController {
         }
       }
       is CR.CallAnswer -> {
+        chat.simplex.common.views.call.KlCallTime.mark("callee: answer received") // KeyLine 2.2.10
         if (chat.simplex.common.views.call.PcCallHooks.onAnswer?.invoke(r) != true) withCall(r, r.contact) { call ->
           chatModel.activeCall.value = call.copy(callState = CallState.AnswerReceived)
           chatModel.callCommand.add(WCallCommand.Answer(answer = r.answer.rtcSession, iceCandidates = r.answer.rtcIceCandidates))
@@ -3955,7 +3969,7 @@ object ChatController {
   }
 
   private fun processCallOffer(r: CR.CallOffer) {
-    val useRelay = appPrefs.webrtcPolicyRelay.get() || chat.simplex.common.views.call.PcCallHooks.forceRelay?.invoke() == true // Keyline 1.1.0
+    val useRelay = chat.simplex.common.views.chat.KeylineTrusted.startCallRelay(r.contact.contactId) // Keyline 1.1.0; 2.2.10: Trusted contacts try direct first
     val iceServers = getIceServers()
     chatModel.callCommand.add(WCallCommand.Offer(
       offer = r.offer.rtcSession,
@@ -4071,6 +4085,7 @@ object ChatController {
   private suspend fun chatItemUpdateNotify(rh: Long?, user: UserLike, aChatItem: AChatItem) {
     val cInfo = aChatItem.chatInfo
     val cItem = aChatItem.chatItem
+    if (chat.simplex.common.views.chat.KeylineSeen.isSignal(cItem)) return // KeyLine 2.2.10
     val notify = { ntfManager.notifyMessageReceived(rh, user, cInfo, cItem) }
     if (!activeUser(rh, user)) {
       notify()
@@ -9081,7 +9096,10 @@ data class AppSettings(
     if (privacyMediaBlurRadius != def.privacyMediaBlurRadius) { empty.privacyMediaBlurRadius = privacyMediaBlurRadius }
     if (notificationMode != def.notificationMode) { empty.notificationMode = notificationMode }
     if (notificationPreviewMode != def.notificationPreviewMode) { empty.notificationPreviewMode = notificationPreviewMode }
-    if (webrtcPolicyRelay != def.webrtcPolicyRelay) { empty.webrtcPolicyRelay = webrtcPolicyRelay }
+    // KeyLine: always include this field. Upstream AppSettings.defaults / the Haskell default is
+    // true, so omitting a user "off" lets apiGetAppSettings fill true and importIntoApp would
+    // turn Always use relay back on (e.g. after a backup import).
+    if (chat.simplex.common.PcBranding.KEYLINE || webrtcPolicyRelay != def.webrtcPolicyRelay) { empty.webrtcPolicyRelay = webrtcPolicyRelay }
     if (webrtcICEServers != def.webrtcICEServers) { empty.webrtcICEServers = webrtcICEServers }
     if (confirmRemoteSessions != def.confirmRemoteSessions) { empty.confirmRemoteSessions = confirmRemoteSessions }
     if (connectRemoteViaMulticast != def.connectRemoteViaMulticast) { empty.connectRemoteViaMulticast = connectRemoteViaMulticast }
@@ -9170,7 +9188,9 @@ data class AppSettings(
         privacyMediaBlurRadius = 0,
         notificationMode = AppSettingsNotificationMode.INSTANT,
         notificationPreviewMode = AppSettingsNotificationPreviewMode.MESSAGE,
-        webrtcPolicyRelay = true,
+        // KeyLine calls default to direct; upstream SimpleX default is true. Must match
+        // appPrefs.webrtcPolicyRelay's default so export/import cannot revive relay.
+        webrtcPolicyRelay = if (chat.simplex.common.PcBranding.KEYLINE) false else true,
         webrtcICEServers = emptyList(),
         confirmRemoteSessions = false,
         connectRemoteViaMulticast = true,

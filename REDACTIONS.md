@@ -28,5 +28,5 @@ Files that were only comments, and were never in the APK, include KeyLine unit t
 These were never part of the shipped APK:
 
 - `site/` — website files, including a mesh page and a video.
-- `.github/workflows/` — CI. The workflows were not used to publish official releases. They only referenced signing secret *names* (not values). The documented and official build path is `BUILDING.md`, `scripts/keyline-build-reproducible.sh`, and `tools/patch-libsimplex.py`. See also `build-scripts/` on later tags for the box assemble wrapper actually used for 2.2.8 and 2.2.9.
+- `.github/workflows/` — CI. The workflows were not used to publish official releases. They only referenced signing secret *names* (not values). The documented and official build path is `BUILDING.md`, `scripts/keyline-build-reproducible.sh`, and `tools/patch-libsimplex.py`. See also `build-scripts/` on later tags for the box assemble wrapper actually used for 2.2.8, 2.2.9 and 2.2.10.
 - The signing key, `keys-local/`, and other secrets were never in these snapshots.

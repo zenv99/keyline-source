@@ -65,12 +65,80 @@ import java.io.Closeable
 @SuppressLint("StaticFieldLeak")
 private var staticWebView: WebView? = null
 
+// KeyLine 2.2.10: call page loaded while the phone rings (no mic, no network), so Accept skips WebView start-up
+@SuppressLint("StaticFieldLeak")
+private var prewarmWebView: WebView? = null
+// KeyLine 2.2.10: where a pre-warmed page's WebRTCInterface delivers (its interface is bound before any CallView exists)
+@Volatile private var webRtcResponder: ((WVAPIMessage) -> Unit)? = null
+
+/** KeyLine 2.2.10: start loading call.html for an incoming call that is ringing. Main thread. Freed if the ringing ends unanswered. */
+fun prewarmCallWebView() = withApi {
+  if (staticWebView != null || prewarmWebView != null || chatModel.activeCall.value != null || chatModel.showCallView.value) return@withApi
+  val wv = try {
+    WebView(androidAppContext).apply {
+      reapplyLocale()
+      setupCallWebView(this, LocalContentWebViewClient(mutableStateOf(null), callAssetLoader(androidAppContext)))
+      addJavascriptInterface(WebRTCInterface { msg -> webRtcResponder?.invoke(msg) }, "WebRTCInterface")
+    }
+  } catch (e: Exception) {
+    Log.e(TAG, "prewarmCallWebView: ${e.message}")
+    return@withApi
+  }
+  prewarmWebView = wv
+  wv.loadUrl("file:android_asset/www/android/call.html")
+  KlCallTime.mark("webview pre-warm started")
+  // ringing ended without a call (missed, declined, cancelled): free it. A call that started uses it and frees it as usual.
+  fun idle() = chatModel.activeCallInvitation.value == null && chatModel.activeCall.value == null && !chatModel.showCallView.value
+  while (prewarmWebView === wv || staticWebView === wv) {
+    snapshotFlow { idle() }.first { it }
+    delay(2000)
+    if (!idle()) continue
+    if (prewarmWebView === wv || staticWebView === wv) {
+      if (prewarmWebView === wv) prewarmWebView = null
+      if (staticWebView === wv) staticWebView = null
+      wv.destroy()
+      Log.d(TAG, "prewarmCallWebView: unused, destroyed")
+    }
+    break
+  }
+}
+
+private fun callAssetLoader(ctx: Context) = WebViewAssetLoader.Builder()
+  .addPathHandler("/assets/www/", WebViewAssetLoader.AssetsPathHandler(ctx))
+  .build()
+
+@SuppressLint("SetJavaScriptEnabled")
+private fun setupCallWebView(wv: WebView, client: WebViewClient) = wv.apply {
+  layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+  webChromeClient = object: WebChromeClient() {
+    override fun onPermissionRequest(request: PermissionRequest) {
+      if (request.origin.toString().startsWith("file:/")) {
+        request.grant(request.resources)
+      } else {
+        Log.d(TAG, "Permission request from webview denied.")
+        request.deny()
+      }
+    }
+  }
+  webViewClient = client
+  clearHistory()
+  clearCache(true)
+  setBackgroundColor(android.graphics.Color.BLACK)
+  settings.allowFileAccess = true
+  settings.allowContentAccess = true
+  settings.javaScriptEnabled = true
+  settings.mediaPlaybackRequiresUserGesture = false
+  settings.cacheMode = WebSettings.LOAD_NO_CACHE
+}
+
 // WebView methods must be called on Main thread
 fun activeCallDestroyWebView() = withApi {
   // Stop it when call ended
   platform.androidCallServiceSafeStop()
   staticWebView?.destroy()
   staticWebView = null
+  prewarmWebView?.destroy() // KeyLine 2.2.10
+  prewarmWebView = null
   Log.d(TAG, "CallView: webview was destroyed")
 }
 
@@ -149,7 +217,9 @@ actual fun ActiveCallView() {
         when (val r = apiMsg.resp) {
           is WCallResponse.Capabilities -> withBGApi {
             val callType = CallType(call.initialCallType, r.capabilities)
+            KlCallTime.mark("caller: mic ready, sending invitation") // KeyLine 2.2.10
             chatModel.controller.apiSendCallInvitation(callRh, call.contact, callType)
+            KlCallTime.mark("caller: invitation queued")
             callState.outgoing = true
             updateActiveCall(call) { it.copy(callState = CallState.InvitationSent, localCapabilities = r.capabilities) }
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
@@ -162,7 +232,9 @@ actual fun ActiveCallView() {
             activeCallWaitDeliveryReceipt(scope)
           }
           is WCallResponse.Offer -> withBGApi {
+            KlCallTime.mark("callee: offer ready (mic + ICE)") // KeyLine 2.2.10
             chatModel.controller.apiSendCallOffer(callRh, call.contact, r.offer, r.iceCandidates, call.initialCallType, r.capabilities)
+            KlCallTime.mark("callee: offer queued")
             updateActiveCall(call) { it.copy(callState = CallState.OfferSent, localCapabilities = r.capabilities) }
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
               // Starting is delayed to make Android <= 11 working good with Bluetooth
@@ -172,11 +244,14 @@ actual fun ActiveCallView() {
             }
           }
           is WCallResponse.Answer -> withBGApi {
+            KlCallTime.mark("caller: answer ready (ICE)") // KeyLine 2.2.10
             chatModel.controller.apiSendCallAnswer(callRh, call.contact, r.answer, r.iceCandidates)
+            KlCallTime.mark("caller: answer queued")
             updateActiveCall(call) { it.copy(callState = CallState.Negotiated) }
             CallSoundsPlayer.stop()
           }
           is WCallResponse.Ice -> withBGApi {
+            KlCallTime.mark("extra ICE candidates sent") // KeyLine 2.2.10
             chatModel.controller.apiSendCallExtraInfo(callRh, call.contact, r.session, r.iceCandidates)
           }
           is WCallResponse.Connection ->
@@ -190,6 +265,7 @@ actual fun ActiveCallView() {
             } else try {
               val callStatus = json.decodeFromString<WebRTCCallStatus>("\"${r.state.connectionState}\"")
               if (callStatus == WebRTCCallStatus.Connected) {
+                KlCallTime.mark("connected") // KeyLine 2.2.10
                 if (call.callState == CallState.Reconnecting) {
                   CallSoundsPlayer.stop()
                 }
@@ -201,6 +277,7 @@ actual fun ActiveCallView() {
               Log.d(TAG,"call status ${r.state.connectionState} not used")
             }
           is WCallResponse.Connected -> {
+            KlCallTime.mark("path: local ${r.connectionInfo.localCandidateType?.value} / remote ${r.connectionInfo.remoteCandidateType?.value}") // KeyLine 2.2.10
             updateActiveCall(call) { it.copy(callState = CallState.Connected, connectionInfo = r.connectionInfo) }
           }
           is WCallResponse.PeerMedia -> {
@@ -318,13 +395,7 @@ private fun ActiveCallOverlay(call: Call, chatModel: ChatModel, callAudioDeviceM
         updateActiveCall(call) { it.copy(wantsToEnableCamera = true) }
       }
     },
-    toggleSound = {
-      val enableSpeaker = callAudioDeviceManager.currentDevice.value?.type == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE
-      val preferredInternalDevice = callAudioDeviceManager.devices.value.firstOrNull { it.type == if (enableSpeaker) AudioDeviceInfo.TYPE_BUILTIN_SPEAKER else AudioDeviceInfo.TYPE_BUILTIN_EARPIECE }
-      if (preferredInternalDevice != null) {
-        callAudioDeviceManager.selectDevice(preferredInternalDevice.id)
-      }
-    },
+    toggleSound = { callAudioDeviceManager.toggleSpeaker() },
     flipCamera = { chatModel.callCommand.add(WCallCommand.Camera(call.localCamera.flipped)) }
   )
 }
@@ -395,10 +466,10 @@ fun ActiveCallOverlayLayout(
           devices.none { it.id == currentDevice.value?.id }
         ) {
           val isSpeaker = currentDevice.value?.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
-          ToggleSoundButton(enabled, isSpeaker, !call.peerMediaSources.mic, toggleSound, size = size)
+          ToggleSoundButton(enabled, isSpeaker, false, toggleSound, size = size)
         } else {
           ExposedDropDownSettingWithIcon(
-            devices.map { Triple(it, if (call.peerMediaSources.mic) it.icon else MR.images.ic_volume_off, if (it.name != null) generalGetString(it.name!!) else it.productName.toString()) },
+            devices.map { Triple(it, it.icon, if (it.name != null) generalGetString(it.name!!) else it.productName.toString()) },
             currentDevice,
             fontSize = 18.sp,
             boxSize = size,
@@ -522,7 +593,9 @@ fun KeylineCallOverlayWhatsAppStyle(
       )
       Spacer(Modifier.height(10.dp))
       KeylineCallIpBadge(call)
-      Spacer(Modifier.height(10.dp))
+      Spacer(Modifier.height(6.dp))
+      Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { KeylineCallTrustedChip(call) } // KeyLine 2.2.10
+      Spacer(Modifier.height(6.dp))
       Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center,
@@ -563,7 +636,7 @@ fun KeylineCallOverlayWhatsAppStyle(
         } else {
           ControlButton(painterResource(MR.images.ic_videocam_off), MR.strings.icon_descr_video_on, enabled, toggleVideo, background = btnBg, size = 52.dp)
         }
-        ToggleSoundButton(enabled, isSpeaker, !call.peerMediaSources.mic, toggleSound, size = 52.dp)
+        ToggleSoundButton(enabled, isSpeaker, false, toggleSound, size = 52.dp)
         ToggleMicButton(call, enabled, toggleAudio, size = 52.dp)
         ControlButton(
           painterResource(MR.images.ic_call_end_filled),
@@ -892,35 +965,16 @@ fun WebRTCView(callCommand: SnapshotStateList<WCallCommand>, onResponse: (WVAPIM
     AndroidView(
       factory = {
         try {
-          (staticWebView ?: WebView(androidAppContext)).apply {
+          webRtcResponder = onResponse // KeyLine 2.2.10: a pre-warmed page delivers here
+          // KeyLine 2.2.10: a page pre-warmed on ring that is still loading: keep its load, our client marks it ready
+          val loading = if (staticWebView == null) prewarmWebView else null
+          prewarmWebView = null
+          (staticWebView ?: loading ?: WebView(androidAppContext)).apply {
             reapplyLocale()
-            layoutParams = ViewGroup.LayoutParams(
-              ViewGroup.LayoutParams.MATCH_PARENT,
-              ViewGroup.LayoutParams.MATCH_PARENT,
-            )
-            this.webChromeClient = object: WebChromeClient() {
-              override fun onPermissionRequest(request: PermissionRequest) {
-                if (request.origin.toString().startsWith("file:/")) {
-                  request.grant(request.resources)
-                } else {
-                  Log.d(TAG, "Permission request from webview denied.")
-                  request.deny()
-                }
-              }
-            }
-            this.webViewClient = LocalContentWebViewClient(webView, assetLoader)
-            this.clearHistory()
-            this.clearCache(true)
+            setupCallWebView(this, LocalContentWebViewClient(webView, assetLoader))
             this.addJavascriptInterface(WebRTCInterface(onResponse), "WebRTCInterface")
-            this.setBackgroundColor(android.graphics.Color.BLACK)
-            val webViewSettings = this.settings
-            webViewSettings.allowFileAccess = true
-            webViewSettings.allowContentAccess = true
-            webViewSettings.javaScriptEnabled = true
-            webViewSettings.mediaPlaybackRequiresUserGesture = false
-            webViewSettings.cacheMode = WebSettings.LOAD_NO_CACHE
             if (staticWebView == null) {
-              this.loadUrl("file:android_asset/www/android/call.html")
+              if (loading == null) this.loadUrl("file:android_asset/www/android/call.html")
             } else {
               webView.value = this
             }
@@ -984,10 +1038,12 @@ private class LocalContentWebViewClient(val webView: MutableState<WebView?>, pri
 
   override fun onPageFinished(view: WebView, url: String) {
     super.onPageFinished(view, url)
+    if (prewarmWebView === view) prewarmWebView = null // KeyLine 2.2.10: pre-warmed page is now the ready call page
     view.evaluateJavascript("sendMessageToNative = (msg) => WebRTCInterface.postMessage(JSON.stringify(msg))", null)
     webView.value = view
     staticWebView = view
     Log.d(TAG, "WebRTCView: webview ready")
+    KlCallTime.mark("webview ready") // KeyLine 2.2.10
     // for debugging
     // view.evaluateJavascript("sendMessageToNative = ({resp}) => WebRTCInterface.postMessage(JSON.stringify({command: resp}))", null)
   }

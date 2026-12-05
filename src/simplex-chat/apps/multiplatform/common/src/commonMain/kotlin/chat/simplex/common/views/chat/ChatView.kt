@@ -638,7 +638,7 @@ fun ChatView(
                 if (invitation == null) {
                   AlertManager.shared.showAlertMsg(generalGetString(MR.strings.call_already_ended))
                 } else {
-                  keylineCallPrivacyGate(invitation.callType.media) { chatModel.callManager.acceptIncomingCall(invitation = invitation) }
+                  keylineCallPrivacyGate(invitation.callType.media, invitation.contact.contactId) { chatModel.callManager.acceptIncomingCall(invitation = invitation) }
                 }
               }
             },
@@ -954,7 +954,7 @@ private fun connectingText(chatInfo: ChatInfo): String? {
 }
 
 fun startChatCall(remoteHostId: Long?, chatInfo: ChatInfo, media: CallMediaType) =
-  keylineCallPrivacyGate(media) { startChatCallNow(remoteHostId, chatInfo, media) } // Keyline 1.0.5: video relay notice first
+  keylineCallPrivacyGate(media, (chatInfo as? ChatInfo.Direct)?.contact?.contactId) { startChatCallNow(remoteHostId, chatInfo, media) } // Keyline 1.0.5: video relay notice first
 
 private fun startChatCallNow(remoteHostId: Long?, chatInfo: ChatInfo, media: CallMediaType) {
   withBGApi {
@@ -964,6 +964,7 @@ private fun startChatCallNow(remoteHostId: Long?, chatInfo: ChatInfo, media: Cal
       activeCall.value?.androidCallState?.close()
       chatModel.activeCall.value = Call(remoteHostId = remoteHostId, contact = chatInfo.contact, callUUID = null, callState = CallState.WaitCapabilities, initialCallType = media, userProfile = profile, androidCallState = platform.androidCreateActiveCallState())
       chatModel.showCallView.value = true
+      chat.simplex.common.views.call.KlCallTime.start("caller: call tapped") // KeyLine 2.2.10
       chatModel.callCommand.add(WCallCommand.Capabilities(media))
       chat.simplex.common.views.call.PcCallHooks.onOutgoing?.invoke(chatInfo.contact.contactId, media) // Keyline 1.1.0: start Tor while it rings
     }

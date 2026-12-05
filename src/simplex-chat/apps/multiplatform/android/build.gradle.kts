@@ -11,7 +11,7 @@ plugins {
 }
 
 // Keyline release version name; also used for the release APK file names (keyline-<version>-<abi>.apk).
-val keylineVersionName = "2.2.9"
+val keylineVersionName = "2.2.10"
 
 android {
     compileSdk = 36
@@ -176,9 +176,14 @@ android {
                     include("arm64-v8a", "armeabi-v7a")
                 } else {
                     include("arm64-v8a", "armeabi-v7a")
-                    isUniversalApk = false
+                    // KeyLine: -PkeylineUniversal=true also writes a universal APK (both ABIs) for sideload users.
+                    isUniversalApk = (project.findProperty("keylineUniversal") as String?) == "true"
                 }
             }
+        }
+        // The universal APK carries only the phone ABIs KeyLine ships a chat core for (no partial x86 / x86_64 libs).
+        if ((project.findProperty("keylineUniversal") as String?) == "true") {
+            packaging { jniLibs { excludes += listOf("lib/x86/**", "lib/x86_64/**") } }
         }
     }
 }
@@ -204,8 +209,10 @@ androidComponents {
     // KeyLine 2.2.6 (test): versionCode 432. Contacts A-Z, scan fixes, Settings regroup + Check for updates, relay toggle, Mesh/Gear, contact media + starred from the database.
     // KeyLine 2.2.6 release: versionCode 433 (432 was the 2.2.6 test build). Adds the app version under the username.
     // KeyLine 2.2.8: versionCode 437 (435 and 436 were used by test builds, so 2.2.7 could not install over them). Same code as 2.2.7 (chat core 7.1.6, simplexmq 7.1.1.1); only versionCode and versionName changed.
-    // KeyLine 2.2.9: versionCode 438. Faster call connect: Tor call path only while Tor is on, ICE candidates sent sooner. Same chat core (7.1.6).
-    onVariants(selector().all()) { v -> v.outputs.forEach { it.versionName.set(keylineVersionName); it.versionCode.set(438) } }
+    // KeyLine 2.2.10: versionCode 439. Call speaker button fix only. Same chat core (7.1.6).
+    // Test build 2.2.10-speed1 (speed-test-2210): also versionCode 439, so it installs over 2.2.9 (438) and the 2.2.10 speaker build (439). Next release must be 440 or higher.
+    // KeyLine 2.2.10 release candidate: versionCode 440, above every vc439 test build (speaker, speed1, combined).
+    onVariants(selector().all()) { v -> v.outputs.forEach { it.versionName.set(keylineVersionName); it.versionCode.set(440) } }
 }
 
 // The graph is checked rather than the requested task, because every aggregate task
@@ -254,6 +261,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     // Keyline brand guard: real chat-core fixtures decoded with the app model under Robolectric (KeylineCoreFreshProfileTest)
     testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("com.google.android.exoplayer:exoplayer:2.19.1") // 2.2.10 video viewer test: same version as :common
     testImplementation("fr.acinq.secp256k1:secp256k1-kmp-jni-jvm:0.19.0") // 1.0.2 connect-path test: host JNI for the username directory
     testImplementation("androidx.test:core:1.6.1")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")

@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Sanitized assemble wrapper used for official KeyLine 2.2.8 and 2.2.9 APKs.
-# One ABI at a time: arm64-v8a, then armeabi-v7a.
+# Sanitized assemble wrapper used for official KeyLine 2.2.8, 2.2.9 and 2.2.10 APKs.
+# 2.2.8 and 2.2.9: one ABI at a time (arm64-v8a, then armeabi-v7a).
+# 2.2.10: one run with "all": arm64-v8a, armeabi-v7a and universal APKs.
 # Usage (from the repository root, after following BUILDING.md):
 #   build-scripts/assemble-foss-pctest.sh arm64-v8a
 #   build-scripts/assemble-foss-pctest.sh armeabi-v7a
+#   build-scripts/assemble-foss-pctest.sh all
 # Optional: ANDROID_HOME, JAVA_HOME, OUT_DIR, KEYLINE_REPO_ROOT.
 set -euo pipefail
 
@@ -14,7 +16,7 @@ ABI="${1:-}"
 OUT="${OUT_DIR:-}"
 
 if [ -z "$ABI" ]; then
-  echo "usage: $0 <arm64-v8a|armeabi-v7a>" >&2
+  echo "usage: $0 <arm64-v8a|armeabi-v7a|all>" >&2
   exit 2
 fi
 if [ ! -d "$MP" ]; then
@@ -38,11 +40,12 @@ if [ ! -f "$MP/local.properties" ]; then
 fi
 
 cd "$MP"
-# Official 2.2.9 builds used a 3g heap and one Gradle worker, no daemon.
+if [ "$ABI" = "all" ]; then ABI_ARGS=(-PkeylineUniversal=true); else ABI_ARGS=(-PkeylineAbi="$ABI"); fi
+# Official 2.2.9 and 2.2.10 builds used a 3g heap and one Gradle worker, no daemon.
 ./gradlew --no-daemon --no-build-cache --no-configuration-cache \
   --max-workers=1 \
   -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
-  -PkeylineAbi="$ABI" \
+  "${ABI_ARGS[@]}" \
   :android:assembleFossPcTest \
   -x testFossPcTestUnitTest
 

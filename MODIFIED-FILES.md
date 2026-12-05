@@ -1,12 +1,11 @@
 # Files changed from SimpleX Chat v7.1.4
 
-Paths are relative to `src/simplex-chat/`. Upstream base: SimpleX Chat tag `v7.1.4` (commit `62ea5dc4afb73a0256ba0088f0ae85be750afc99`). Keyline changes are dated 23 to 26 November 2026.
+Paths are relative to `src/simplex-chat/`. Upstream base: SimpleX Chat tag `v7.1.4` (commit `62ea5dc4afb73a0256ba0088f0ae85be750afc99`). KeyLine changes in this snapshot are dated 23 November 2026 to 26 November 2026. This file is the prominent notice of modification required by GNU AGPL version 3, section 5(a).
 
-A = added by Keyline, M = modified by Keyline.
+A = added by KeyLine, M = modified by KeyLine. Upstream files that KeyLine deleted, and upstream directories not needed for the Android build (iOS, website, docs, tests and similar), are not included in this source tree. They remain available from the upstream repository.
 
 ```
 M	apps/multiplatform/android/build.gradle.kts
-A	apps/multiplatform/android/pc-test-rules.pro
 M	apps/multiplatform/android/src/main/AndroidManifest.xml
 M	apps/multiplatform/android/src/main/java/chat/simplex/app/CallService.kt
 M	apps/multiplatform/android/src/main/java/chat/simplex/app/MainActivity.kt
@@ -59,54 +58,20 @@ M	apps/multiplatform/android/src/main/res/mipmap-xxxhdpi/icon_foreground.png
 M	apps/multiplatform/android/src/main/res/mipmap-xxxhdpi/icon_round.png
 M	apps/multiplatform/android/src/main/res/values/icon_background.xml
 M	apps/multiplatform/android/src/main/res/values/icon_dark_blue_background.xml
-A	apps/multiplatform/android/src/main/res/xml/pc_data_extraction_rules.xml
-A	apps/multiplatform/android/src/main/res/xml/pc_network_security_config.xml
-A	apps/multiplatform/android/src/test/java/chat/simplex/app/Keyline138LinkTest.kt
-A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineAliasSave101.kt
-A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineBrandMessageTextTest.kt
-A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineBrandScreens.kt
-A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineChatIme103.kt
-A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineChatWa102.kt
-A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineConnectPaths102.kt
-A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineCoreFreshProfileTest.kt
-A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineHome103.kt
-A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineLinksTest.kt
-A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineMessageFadeInTest.kt
-A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineScreens101.kt
-A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineScreens137.kt
-A	apps/multiplatform/android/src/test/resources/keyline-core-fixtures/README.md
-A	apps/multiplatform/android/src/test/resources/keyline-core-fixtures/fresh-contact-chat.json
-A	apps/multiplatform/android/src/test/resources/keyline-core-fixtures/fresh-contact-list.json
-A	apps/multiplatform/android/src/test/resources/keyline-core-fixtures/fresh-group-chat.json
-A	apps/multiplatform/android/src/test/resources/keyline-core-fixtures/fresh-profile-chats.json
-A	apps/multiplatform/android/src/test/resources/keyline-core-fixtures/preset-operators.txt
-A	apps/multiplatform/android/src/test/resources/keyline-core-fixtures/preset-servers.txt
-A	apps/multiplatform/android/src/test/resources/keyline-core-fixtures/roundtrip-address.core
-A	apps/multiplatform/android/src/test/resources/keyline-core-fixtures/roundtrip-invitation.core
 M	apps/multiplatform/common/build.gradle.kts
 M	apps/multiplatform/common/src/androidMain/kotlin/chat/simplex/common/platform/Images.android.kt
-A	apps/multiplatform/common/src/androidMain/kotlin/chat/simplex/common/platform/KeylineImeInsets.android.kt
 M	apps/multiplatform/common/src/androidMain/kotlin/chat/simplex/common/platform/PlatformTextField.android.kt
 M	apps/multiplatform/common/src/androidMain/kotlin/chat/simplex/common/views/call/CallView.android.kt
-A	apps/multiplatform/common/src/androidMain/kotlin/chat/simplex/common/views/call/PcCallFlow.android.kt
-A	apps/multiplatform/common/src/androidMain/kotlin/chat/simplex/common/views/call/PcCallSecurity.android.kt
-A	apps/multiplatform/common/src/androidMain/kotlin/chat/simplex/common/views/keyline/KeylineAppUi.android.kt
 M	apps/multiplatform/common/src/androidMain/kotlin/chat/simplex/common/views/usersettings/Appearance.android.kt
 M	apps/multiplatform/common/src/androidMain/res/drawable/icon_foreground_android_common.png
 M	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/App.kt
 M	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/AppLock.kt
-A	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/KeylineBrand.kt
-A	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/KeylineLinks.kt
-A	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/KeylineMessageFadeIn.kt
-A	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/PcBranding.kt
 M	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/model/ChatModel.kt
 M	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/model/SimpleXAPI.kt
-A	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/platform/KeylineImeInsets.kt
 M	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/platform/NtfManager.kt
 M	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/ui/theme/Theme.kt
 M	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/views/badges/BadgesYourBadgeView.kt
 M	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/views/call/CallManager.kt
-A	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/views/call/PcCallHooks.kt
 M	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/views/call/WebRTC.kt
 M	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/views/chat/ChatInfoView.kt
 M	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/views/chat/ChatItemInfoView.kt
@@ -130,7 +95,6 @@ M	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/views/help
 M	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/views/helpers/ModalView.kt
 M	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/views/helpers/TextEditor.kt
 M	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/views/helpers/Utils.kt
-A	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/views/keyline/PcUiHooks.kt
 M	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/views/newchat/ConnectPlan.kt
 M	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/views/newchat/NewChatView.kt
 M	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/views/newchat/OnboardingCards.kt
@@ -203,9 +167,45 @@ M	apps/multiplatform/common/src/commonMain/moko-resources/vi/strings.xml
 M	apps/multiplatform/common/src/commonMain/moko-resources/zh-rCN/strings.xml
 M	apps/multiplatform/common/src/commonMain/moko-resources/zh-rTW/strings.xml
 M	apps/multiplatform/common/src/commonMain/resources/assets/www/desktop/call.html
-A	apps/multiplatform/common/src/desktopMain/kotlin/chat/simplex/common/platform/KeylineImeInsets.desktop.kt
 M	apps/multiplatform/gradle.properties
 M	apps/multiplatform/settings.gradle.kts
 M	packages/simplex-chat-webrtc/src/desktop/call.html
 M	src/Simplex/Chat/Library/Internal.hs
+A	apps/multiplatform/android/pc-test-rules.pro
+A	apps/multiplatform/android/src/main/res/xml/pc_data_extraction_rules.xml
+A	apps/multiplatform/android/src/main/res/xml/pc_network_security_config.xml
+A	apps/multiplatform/android/src/test/java/chat/simplex/app/Keyline138LinkTest.kt
+A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineAliasSave101.kt
+A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineBrandMessageTextTest.kt
+A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineBrandScreens.kt
+A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineChatIme103.kt
+A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineChatWa102.kt
+A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineConnectPaths102.kt
+A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineCoreFreshProfileTest.kt
+A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineHome103.kt
+A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineLinksTest.kt
+A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineMessageFadeInTest.kt
+A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineScreens101.kt
+A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineScreens137.kt
+A	apps/multiplatform/android/src/test/resources/keyline-core-fixtures/README.md
+A	apps/multiplatform/android/src/test/resources/keyline-core-fixtures/fresh-contact-chat.json
+A	apps/multiplatform/android/src/test/resources/keyline-core-fixtures/fresh-contact-list.json
+A	apps/multiplatform/android/src/test/resources/keyline-core-fixtures/fresh-group-chat.json
+A	apps/multiplatform/android/src/test/resources/keyline-core-fixtures/fresh-profile-chats.json
+A	apps/multiplatform/android/src/test/resources/keyline-core-fixtures/preset-operators.txt
+A	apps/multiplatform/android/src/test/resources/keyline-core-fixtures/preset-servers.txt
+A	apps/multiplatform/android/src/test/resources/keyline-core-fixtures/roundtrip-address.core
+A	apps/multiplatform/android/src/test/resources/keyline-core-fixtures/roundtrip-invitation.core
+A	apps/multiplatform/common/src/androidMain/kotlin/chat/simplex/common/platform/KeylineImeInsets.android.kt
+A	apps/multiplatform/common/src/androidMain/kotlin/chat/simplex/common/views/call/PcCallFlow.android.kt
+A	apps/multiplatform/common/src/androidMain/kotlin/chat/simplex/common/views/call/PcCallSecurity.android.kt
+A	apps/multiplatform/common/src/androidMain/kotlin/chat/simplex/common/views/keyline/KeylineAppUi.android.kt
+A	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/KeylineBrand.kt
+A	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/KeylineLinks.kt
+A	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/KeylineMessageFadeIn.kt
+A	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/PcBranding.kt
+A	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/platform/KeylineImeInsets.kt
+A	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/views/call/PcCallHooks.kt
+A	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/views/keyline/PcUiHooks.kt
+A	apps/multiplatform/common/src/desktopMain/kotlin/chat/simplex/common/platform/KeylineImeInsets.desktop.kt
 ```

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Sanitized assemble wrapper used for official KeyLine 2.2.8, 2.2.9 and 2.2.10 APKs.
+# Sanitized assemble wrapper used for official KeyLine 2.2.8, 2.2.9, 2.2.10 and 2.2.11 APKs.
 # 2.2.8 and 2.2.9: one ABI at a time (arm64-v8a, then armeabi-v7a).
-# 2.2.10: one run with "all": arm64-v8a, armeabi-v7a and universal APKs.
+# 2.2.10 and 2.2.11: one run with "all": arm64-v8a, armeabi-v7a and universal APKs.
 # Usage (from the repository root, after following BUILDING.md):
 #   build-scripts/assemble-foss-pctest.sh arm64-v8a
 #   build-scripts/assemble-foss-pctest.sh armeabi-v7a
@@ -41,10 +41,11 @@ fi
 
 cd "$MP"
 if [ "$ABI" = "all" ]; then ABI_ARGS=(-PkeylineUniversal=true); else ABI_ARGS=(-PkeylineAbi="$ABI"); fi
-# Official 2.2.9 and 2.2.10 builds used a 3g heap and one Gradle worker, no daemon.
+# Official 2.2.9 and 2.2.10 builds used a 3g heap and one Gradle worker, no daemon. 2.2.11 used a 2g heap
+# (KEYLINE_GRADLE_HEAP=2g), same single worker. Heap size does not change the output.
 ./gradlew --no-daemon --no-build-cache --no-configuration-cache \
   --max-workers=1 \
-  -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
+  -Dorg.gradle.jvmargs="-Xmx${KEYLINE_GRADLE_HEAP:-3g} -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
   "${ABI_ARGS[@]}" \
   :android:assembleFossPcTest \
   -x testFossPcTestUnitTest

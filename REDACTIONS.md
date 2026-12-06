@@ -18,6 +18,7 @@ About 54 KeyLine files, across the snapshots, had comment or documentation text 
 - a personal first name in comments was replaced with "owner" or "the owner's".
 - A timezone label and one city-timezone name were dropped from comments. Dates themselves were kept.
 - A note that said not to message other bots was dropped from a comment.
+- An internal ticket number was dropped from four 2.2.11 comments (speaker button fix).
 
 A small leftover of one timezone edit remains in a comment (`~ with` where a clock time had been). That text is comment-only and was not rewritten after publication.
 
@@ -28,5 +29,5 @@ Files that were only comments, and were never in the APK, include KeyLine unit t
 These were never part of the shipped APK:
 
 - `site/` — website files, including a mesh page and a video.
-- `.github/workflows/` — CI. The workflows were not used to publish official releases. They only referenced signing secret *names* (not values). The documented and official build path is `BUILDING.md`, `scripts/keyline-build-reproducible.sh`, and `tools/patch-libsimplex.py`. See also `build-scripts/` on later tags for the box assemble wrapper actually used for 2.2.8, 2.2.9 and 2.2.10.
+- `.github/workflows/` — CI. The workflows were not used to publish official releases. They only referenced signing secret *names* (not values). The documented and official build path is `BUILDING.md`, `scripts/keyline-build-reproducible.sh`, and `tools/patch-libsimplex.py`. See also `build-scripts/` on later tags for the box assemble wrapper actually used for 2.2.8, 2.2.9, 2.2.10 and 2.2.11.
 - The signing key, `keys-local/`, and other secrets were never in these snapshots.

@@ -400,7 +400,8 @@ fun KeylineSettingsTab(ui: SettingsUi, a: SettingsActions) {
         }
         SectionHeader("Network")
         Group {
-            SettingRow(KeylineIcons.Shield, EXTRA_TOR_TITLE, extraTorSub(ui), "kl-set-extra-tor", subMaxLines = 10, // Legal review subtitle is 3 sentences: never truncate
+            // 2.2.11: the whole row toggles (like the hide-my-IP row below), not only the small switch
+            SettingRow(KeylineIcons.Shield, EXTRA_TOR_TITLE, extraTorSub(ui), "kl-set-extra-tor", onClick = { a.onExtraSecurityTor(!ui.extraSecurityTor) }, subMaxLines = 10, // Legal review subtitle is 3 sentences: never truncate
                 trailing = { Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton({ privacyInfo = true }, Modifier.testTag("kl-extra-tor-info")) { Icon(Icons.Default.Info, YOUR_PRIVACY_INFO_DESC, tint = KeylineColors.Muted) }
                     Switch(ui.extraSecurityTor, { a.onExtraSecurityTor(it) },
@@ -861,7 +862,7 @@ const val KEYLINE_UPSTREAM_ATTRIBUTION = "Based on SimpleX Chat, copyright Simpl
 /** Public source repo (one commit and one v<versionName>-source tag per released version). Keep KEYLINE_SOURCE_TAG equal to the app's versionName + "-source" (KeylineSourceLink2210Test checks it). */
 const val KEYLINE_SOURCE_REPO = "github.com/zenv99/keyline-source"
 const val KEYLINE_SOURCE_URL = "https://$KEYLINE_SOURCE_REPO"
-const val KEYLINE_SOURCE_TAG = "v2.2.10-source"
+const val KEYLINE_SOURCE_TAG = "v2.2.11-source"
 
 val OPEN_SOURCE_CREDITS = listOf(
     Triple("SimpleX Chat", "© SimpleX Chat Ltd and contributors", "AGPL-3.0. KeyLine is a modified version of the SimpleX Chat app and its core. Complete source for this version: $KEYLINE_SOURCE_REPO (tag $KEYLINE_SOURCE_TAG)."),

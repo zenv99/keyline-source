@@ -1,6 +1,6 @@
 # Files changed from SimpleX Chat v7.1.4
 
-Paths are relative to `src/simplex-chat/`. Upstream base: SimpleX Chat tag `v7.1.4` (commit `62ea5dc4afb73a0256ba0088f0ae85be750afc99`). KeyLine changes in this snapshot are dated 23 November 2026 to 5 December 2026. This file is the prominent notice of modification required by GNU AGPL version 3, section 5(a).
+Paths are relative to `src/simplex-chat/`. Upstream base: SimpleX Chat tag `v7.1.4` (commit `62ea5dc4afb73a0256ba0088f0ae85be750afc99`). KeyLine changes in this snapshot are dated 23 November 2026 to 6 December 2026. This file is the prominent notice of modification required by GNU AGPL version 3, section 5(a).
 
 Chat core: the following files are taken unchanged from upstream tag `v7.1.6` (commit `f01bfa84e2963e5218639406bbeddded5682a521`, simplexmq 7.1.1.1), matching the v7.1.6 `libsimplex.so`: `cabal.project`, `scripts/nix/sha256map.nix`, `simplex-chat.cabal`, `src/Simplex/Chat/Remote.hs`.
 
@@ -371,4 +371,10 @@ M	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/views/chat
 A	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/views/chat/KeylineSeen.kt
 A	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/views/chat/KeylineTrusted.kt
 A	apps/multiplatform/common/src/desktopMain/kotlin/chat/simplex/common/platform/VideoCompat.desktop.kt
+A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineCallPath2211Test.kt
+A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineHandshake2211Test.kt
+A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylinePq2211Test.kt
+A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineSpeakerFix2211Test.kt
+A	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/views/chat/KeylinePq.kt
+A	packages/simplex-chat-webrtc/test/keyline-callpath.test.js
 ```

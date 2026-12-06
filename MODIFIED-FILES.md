@@ -377,4 +377,5 @@ A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylinePq2211Test.kt
 A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineSpeakerFix2211Test.kt
 A	apps/multiplatform/common/src/commonMain/kotlin/chat/simplex/common/views/chat/KeylinePq.kt
 A	packages/simplex-chat-webrtc/test/keyline-callpath.test.js
+A	apps/multiplatform/android/src/test/java/chat/simplex/app/KeylineHostUpgrade2211Test.kt
 ```
